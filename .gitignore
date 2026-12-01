@@ -22,3 +22,4 @@ data/
 .DS_Store
 # Práctica personal (no publicar)
 notebooks/00_practice.ipynb
+.vscode/
