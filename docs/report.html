@@ -792,7 +792,7 @@
         <!-- ===================== 1. Summary ===================== -->
         <section id="summary" class="card glass card-overall prose">
           <h2><span class="section-num">1</span><span data-i18n="s1_title">Summary</span></h2>
-          <p data-i18n="s1_intro">Five findings from every Formula 1 World Championship race from 1950 to the 2026 Brazilian Grand Prix.</p>
+          <p data-i18n="s1_intro">Five findings from every Formula 1 World Championship race from 1950 to the end of the 2026 season (Abu Dhabi Grand Prix).</p>
           <ol class="findings">
             <li data-i18n="s1_f1"><strong>Dominance comes in waves.</strong> The results fall into six eras, and every one of them has come to an end. Ferrari is the only team with eras of dominance in very different periods of F1.</li>
             <li data-i18n="s1_f2"><strong>Mercedes in 2014-2016 is the most dominant team spell.</strong> It won 86.3% of races on the 3-year average centred on 2015, the highest peak of any team, and took a record eight consecutive Constructors' Championships (2014-2021).</li>
@@ -842,7 +842,7 @@
           <h3><span class="era-years">2010-2026</span><span data-i18n="s3_e6_title">Red Bull and Mercedes</span></h3>
           <p data-i18n="s3_e6_p1"><strong>Red Bull</strong> improved quickly and dominated 2010-2013 with Sebastian Vettel. Then <strong>Mercedes</strong> began the most dominant period in F1 history, with Lewis Hamilton: 86.3% of races won on the 3-year average centred on 2015, and a record eight consecutive Constructors' Championships (2014-2021).</p>
           <p data-i18n="s3_e6_p2">Red Bull caught up in the early 2020s with Max Verstappen, peaking at 74.2% in 2022. Ferrari and McLaren remained top teams, generally well behind both. McLaren improved and won the 2025 Constructors' Championship.</p>
-          <p data-i18n="s3_e6_p3">After a sharp decline, Mercedes is dominant again. In 2026 (provisional, 20 races so far) it has won 60% of the races, ahead of McLaren and Red Bull (15% each) and Ferrari (10%).</p>
+          <p data-i18n="s3_e6_p3">After a sharp decline, Mercedes is dominant again. In 2026 (full season, 23 races) it won 57% of the races (13), ahead of Red Bull (22%, 5 wins), McLaren (13%, 3) and Ferrari (9%, 2).</p>
 
           <div class="table-block">
             <p class="label" data-i18n="team_table_label">Dominant teams: peaks on the 3-year moving average</p>
@@ -1377,14 +1377,14 @@
           <h2><span class="section-num">7</span><span data-i18n="s7_title">Methodology, decisions and limitations</span></h2>
           <p data-i18n="s7_intro">Every number in this report depends on these choices. They are all in the notebook, next to the code that applies them.</p>
           <ul class="method-list">
-            <li data-i18n="m_source"><strong>Source:</strong> F1DB release v2026.20.0 (data up to the 2026 Brazilian Grand Prix), licensed under CC BY 4.0.</li>
+            <li data-i18n="m_source"><strong>Source:</strong> F1DB release v2026.23.0 (the full 2026 season, up to the Abu Dhabi Grand Prix), licensed under CC BY 4.0.</li>
             <li data-i18n="m_metric"><strong>Metric: % of races won per season</strong>, not points. Points systems and the number of races per season have changed many times, so points are not comparable across eras.</li>
             <li data-i18n="m_indy"><strong>Indianapolis 500 excluded (1950-1960).</strong> It counted for the World Championship, but it was a separate American race with different cars and teams. Keeping it would understate the dominance of F1 teams (e.g. Alfa Romeo in 1950: 6/6 = 100% instead of 6/7). It was filtered by Grand Prix, not by circuit, to keep the 2000-2007 United States Grands Prix held at Indianapolis. This takes the count from 1,169 races to 1,158.</li>
             <li data-i18n="m_shared"><strong>Shared-car wins counted once.</strong> In three races (1951, 1956, 1957), two drivers of the same team shared the winning car and both are credited with the win. Each race counts as one win for the team: 1,158 race wins in total.</li>
             <li data-i18n="m_names"><strong>Teams counted by official constructor name, not by factory.</strong> For example, Toro Rosso and AlphaTauri are counted separately, Lotus (1958-1994) and Lotus F1 (2012-2015) are different teams, and "mercedes" covers both the 1950s works team and the current team.</li>
             <li data-i18n="m_average"><strong>3-year centred moving average</strong> to show eras instead of year-to-year noise. It smooths peaks (McLaren 1988: 93.75% becomes 58.3%) and is less reliable at the edges (1950 and 2026).</li>
             <li data-i18n="m_threshold"><strong>Dominant = a peak of at least 40%</strong> on the moving average. Selecting the teams with the most total wins was biased towards long-lived teams and hid short eras of dominance, such as Alfa Romeo's. The 40% threshold is a judgement call, and the same one is used for engines and factories.</li>
-            <li data-i18n="m_2026"><strong>The 2026 season is incomplete</strong> (20 races so far), so its values are provisional.</li>
+            <li data-i18n="m_2026"><strong>2026, the last season in the data,</strong> is complete (23 races), but its moving average can only use 2025 and 2026, so it is less reliable than the seasons in the middle.</li>
             <li data-i18n="m_engines"><strong>Engines counted by their official name.</strong> Honda's recent era with Red Bull is split between "honda" and "honda-rbpt" (Red Bull Powertrains, built by Honda), so it looks smaller than it really was.</li>
             <li data-i18n="m_factories"><strong>Factories defined by the F1DB constructors chronology</strong>, matched by name and year and labelled "first name → last name". "The same factory" is a definition, not an absolute truth: the Tyrrell of 1971 and the Mercedes of 2015 shared a factory, but not owners, people or budgets.</li>
           </ul>
@@ -1393,7 +1393,7 @@
         <!-- ===================== 8. Data and reproducibility ===================== -->
         <section id="data" class="card glass prose">
           <h2><span class="section-num">8</span><span data-i18n="s8_title">Data and reproducibility</span></h2>
-          <p data-i18n="s8_p1">All the data comes from <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a>, an open database of Formula 1 history, release <strong>v2026.20.0</strong>, which covers every race up to the 2026 Brazilian Grand Prix. It is published under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence, which allows reuse with attribution.</p>
+          <p data-i18n="s8_p1">All the data comes from <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a>, an open database of Formula 1 history, release <strong>v2026.23.0</strong>, which covers every race up to the end of the 2026 season (Abu Dhabi Grand Prix). It is published under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence, which allows reuse with attribution.</p>
           <p data-i18n="s8_p2">The code is on GitHub at <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">AliR-lab/f1-analytics</a>. The whole analysis lives in a single notebook, <code>notebooks/01_dominant_teams.ipynb</code>. To repeat it:</p>
           <ol class="steps">
             <li>
@@ -1403,8 +1403,8 @@ cd f1-analytics
 uv sync</code></pre>
             </li>
             <li>
-              <!-- REVIEW: comprueba que la release v2026.20.0 de F1DB publica los CSV en un zip (normalmente f1db-csv.zip) en esta URL. -->
-              <span data-i18n="s8_step2">Download the CSV files of <a href="https://github.com/f1db/f1db/releases/tag/v2026.20.0" target="_blank" rel="noopener">F1DB release v2026.20.0</a> and unzip them into <code>data/raw/f1db/</code>. The <code>data/</code> folder is not in the repository. The notebook uses three files: <code>f1db-races-race-results.csv</code>, <code>f1db-races.csv</code> and <code>f1db-constructors-chronology.csv</code>.</span>
+              
+              <span data-i18n="s8_step2">Download the CSV files of <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0" target="_blank" rel="noopener">F1DB release v2026.23.0</a> and unzip them into <code>data/raw/f1db/</code>. The <code>data/</code> folder is not in the repository. The notebook uses three files: <code>f1db-races-race-results.csv</code>, <code>f1db-races.csv</code> and <code>f1db-constructors-chronology.csv</code>.</span>
             </li>
             <li>
               <span data-i18n="s8_step3">Open JupyterLab and run every cell of the notebook, from top to bottom:</span>
@@ -1415,7 +1415,7 @@ uv sync</code></pre>
               <span data-i18n="s8_step4">The notebook saves the charts in <code>figures/</code> and builds the dashboard and this report in <code>docs/</code>.</span>
             </li>
           </ol>
-          <p data-i18n="s8_p3">With the same release you should get exactly the same numbers. A newer release will add races and change the 2026 values, which are still provisional.</p>
+          <p data-i18n="s8_p3">With the same release you should get exactly the same numbers. A newer release (from the 2027 season onwards) will add races and change the most recent values.</p>
         </section>
 
       </article>
@@ -1611,7 +1611,7 @@ uv sync</code></pre>
         s8_short: "Datos",
 
         s1_title: "Resumen",
-        s1_intro: "Cinco hallazgos a partir de todas las carreras del Campeonato del Mundo de Fórmula 1, desde 1950 hasta el Gran Premio de Brasil de 2026.",
+        s1_intro: "Cinco hallazgos a partir de todas las carreras del Campeonato del Mundo de Fórmula 1, desde 1950 hasta el final de la temporada 2026 (Gran Premio de Abu Dabi).",
         s1_f1: "<strong>El dominio llega por oleadas.</strong> Los resultados se agrupan en seis eras, y todas han acabado tarde o temprano. Ferrari es el único equipo con eras de dominio en épocas muy distintas de la F1.",
         s1_f2: "<strong>Mercedes en 2014-2016 es la racha más dominante de un equipo.</strong> Ganó el 86,3% de las carreras en la media de tres años centrada en 2015, el pico más alto de cualquier equipo, y logró un récord de ocho Campeonatos de Constructores seguidos (2014-2021).",
         s1_f3: "<strong>Pero el pico más alto de todos es el de un motor.</strong> Entre las tres miradas (equipos, motores y fábricas), el valor máximo es el 87,8% del motor <strong>Ford</strong> en 1973, justo por encima del 86,3% de Mercedes en 2015. Ford pasó además 16 temporadas en el 40% o más, más que nadie en cualquiera de las tres miradas.",
@@ -1647,7 +1647,7 @@ uv sync</code></pre>
         s3_e6_title: "Red Bull y Mercedes",
         s3_e6_p1: "<strong>Red Bull</strong> mejoró rápido y dominó 2010-2013 con Sebastian Vettel. Después, <strong>Mercedes</strong> inició el periodo más dominante de la historia de la F1, con Lewis Hamilton: un 86,3% de carreras ganadas en la media de tres años centrada en 2015 y un récord de ocho Campeonatos de Constructores seguidos (2014-2021).",
         s3_e6_p2: "Red Bull volvió a alcanzarlo a principios de los 2020 con Max Verstappen, con un pico del 74,2% en 2022. Ferrari y McLaren siguieron entre los mejores, por lo general muy por detrás de ambos. McLaren mejoró y ganó el Campeonato de Constructores de 2025.",
-        s3_e6_p3: "Tras una fuerte caída, Mercedes vuelve a dominar. En 2026 (provisional, 20 carreras por ahora) ha ganado el 60% de las carreras, por delante de McLaren y Red Bull (15% cada uno) y Ferrari (10%).",
+        s3_e6_p3: "Tras una fuerte caída, Mercedes vuelve a dominar. En 2026 (temporada completa, 23 carreras) ganó el 57% de las carreras (13), por delante de Red Bull (22%, 5 victorias), McLaren (13%, 3) y Ferrari (9%, 2).",
         team_table_label: "Equipos dominantes: picos en la media móvil de tres años",
         team_table_note: "«Temporadas en el 40% o más» cuenta las temporadas en las que la media móvil de tres años llega al 40%. Las 10 temporadas de «mercedes» mezclan el equipo de los años 50 y el actual (ver la sección 5).",
 
@@ -1698,25 +1698,25 @@ uv sync</code></pre>
 
         s7_title: "Metodología, decisiones y limitaciones",
         s7_intro: "Todas las cifras de este informe dependen de estas decisiones. Están todas en el notebook, junto al código que las aplica.",
-        m_source: "<strong>Fuente:</strong> F1DB versión v2026.20.0 (datos hasta el Gran Premio de Brasil de 2026), con licencia CC BY 4.0.",
+        m_source: "<strong>Fuente:</strong> F1DB versión v2026.23.0 (toda la temporada 2026, hasta el Gran Premio de Abu Dabi), con licencia CC BY 4.0.",
         m_metric: "<strong>Métrica: % de carreras ganadas por temporada</strong>, no puntos. El sistema de puntuación y el número de carreras por temporada han cambiado muchas veces, así que los puntos no son comparables entre épocas.",
         m_indy: "<strong>Se excluyen las 500 Millas de Indianápolis (1950-1960).</strong> Puntuaban para el Campeonato del Mundo, pero eran una carrera estadounidense aparte, con otros coches y otros equipos. Mantenerlas rebajaría el dominio de los equipos de F1 (por ejemplo, Alfa Romeo en 1950: 6/6 = 100% en lugar de 6/7). Se filtraron por Gran Premio, no por circuito, para conservar los Grandes Premios de Estados Unidos de 2000-2007 disputados en Indianápolis. Así se pasa de 1.169 carreras a 1.158.",
         m_shared: "<strong>Las victorias en coche compartido cuentan una vez.</strong> En tres carreras (1951, 1956, 1957), dos pilotos del mismo equipo compartieron el coche ganador y a los dos se les atribuye la victoria. Cada carrera cuenta como una victoria para el equipo: 1.158 victorias en total.",
         m_names: "<strong>Los equipos se cuentan por el nombre oficial del constructor, no por fábrica.</strong> Por ejemplo, Toro Rosso y AlphaTauri se cuentan por separado, Lotus (1958-1994) y Lotus F1 (2012-2015) son equipos distintos, y «mercedes» abarca tanto el equipo oficial de los años 50 como el actual.",
         m_average: "<strong>Media móvil centrada de tres años</strong>, para ver eras en lugar del ruido de un año a otro. Suaviza los picos (McLaren 1988: el 93,75% se queda en 58,3%) y es menos fiable en los extremos (1950 y 2026).",
         m_threshold: "<strong>Dominante = un pico de al menos el 40%</strong> en la media móvil. Elegir los equipos con más victorias totales favorecía a los equipos longevos y escondía eras de dominio cortas, como la de Alfa Romeo. El umbral del 40% es una decisión de criterio, y es el mismo para motores y fábricas.",
-        m_2026: "<strong>La temporada 2026 está incompleta</strong> (20 carreras por ahora), así que sus valores son provisionales.",
+        m_2026: "<strong>2026, la última temporada de los datos,</strong> está completa (23 carreras), pero su media móvil solo puede usar 2025 y 2026, así que es menos fiable que las temporadas del medio.",
         m_engines: "<strong>Los motores se cuentan por su nombre oficial.</strong> La era reciente de Honda con Red Bull se reparte entre «honda» y «honda-rbpt» (Red Bull Powertrains, fabricado por Honda), así que parece más pequeña de lo que fue.",
         m_factories: "<strong>Las fábricas se definen con la cronología de constructores de F1DB</strong>, asignadas por nombre y año y etiquetadas como «primer nombre → último nombre». «La misma fábrica» es una definición, no una verdad absoluta: el Tyrrell de 1971 y el Mercedes de 2015 compartían fábrica, pero no dueños, personas ni presupuestos.",
 
         s8_title: "Datos y reproducibilidad",
-        s8_p1: "Todos los datos proceden de <a href=\"https://github.com/f1db/f1db\" target=\"_blank\" rel=\"noopener\">F1DB</a>, una base de datos abierta de la historia de la Fórmula 1, versión <strong>v2026.20.0</strong>, que cubre todas las carreras hasta el Gran Premio de Brasil de 2026. Se publica con licencia <a href=\"https://creativecommons.org/licenses/by/4.0/deed.es\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, que permite reutilizarlos citando la fuente.",
+        s8_p1: "Todos los datos proceden de <a href=\"https://github.com/f1db/f1db\" target=\"_blank\" rel=\"noopener\">F1DB</a>, una base de datos abierta de la historia de la Fórmula 1, versión <strong>v2026.23.0</strong>, que cubre todas las carreras hasta el final de la temporada 2026 (Gran Premio de Abu Dabi). Se publica con licencia <a href=\"https://creativecommons.org/licenses/by/4.0/deed.es\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, que permite reutilizarlos citando la fuente.",
         s8_p2: "El código está en GitHub, en <a href=\"https://github.com/AliR-lab/f1-analytics\" target=\"_blank\" rel=\"noopener\">AliR-lab/f1-analytics</a>. Todo el análisis está en un único notebook, <code>notebooks/01_dominant_teams.ipynb</code>. Para repetirlo:",
         s8_step1: "Clona el repositorio e instala las dependencias con <a href=\"https://docs.astral.sh/uv/\" target=\"_blank\" rel=\"noopener\">uv</a>:",
-        s8_step2: "Descarga los archivos CSV de la <a href=\"https://github.com/f1db/f1db/releases/tag/v2026.20.0\" target=\"_blank\" rel=\"noopener\">versión v2026.20.0 de F1DB</a> y descomprímelos en <code>data/raw/f1db/</code>. La carpeta <code>data/</code> no está en el repositorio. El notebook usa tres archivos: <code>f1db-races-race-results.csv</code>, <code>f1db-races.csv</code> y <code>f1db-constructors-chronology.csv</code>.",
+        s8_step2: "Descarga los archivos CSV de la <a href=\"https://github.com/f1db/f1db/releases/tag/v2026.23.0\" target=\"_blank\" rel=\"noopener\">versión v2026.23.0 de F1DB</a> y descomprímelos en <code>data/raw/f1db/</code>. La carpeta <code>data/</code> no está en el repositorio. El notebook usa tres archivos: <code>f1db-races-race-results.csv</code>, <code>f1db-races.csv</code> y <code>f1db-constructors-chronology.csv</code>.",
         s8_step3: "Abre JupyterLab y ejecuta todas las celdas del notebook, de arriba abajo:",
         s8_step4: "El notebook guarda los gráficos en <code>figures/</code> y genera el panel y este informe en <code>docs/</code>.",
-        s8_p3: "Con la misma versión deberías obtener exactamente las mismas cifras. Una versión más reciente añadirá carreras y cambiará los valores de 2026, que todavía son provisionales.",
+        s8_p3: "Con la misma versión deberías obtener exactamente las mismas cifras. Una versión más reciente (a partir de la temporada 2027) añadirá carreras y cambiará los valores más recientes.",
 
         footer_data: "Datos:",
         footer_analysis: "Análisis completo",

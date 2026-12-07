@@ -35,7 +35,7 @@ Dominance measured as the percentage of races won each season (1950-2026), seen 
 ## Reproduce
 
 1. Clone the repo and install the environment: `uv sync`
-2. Download `f1db-csv.zip` from the [F1DB releases](https://github.com/f1db/f1db/releases) (v2026.20.0) and unzip it into `data/raw/f1db/`
+2. Download `f1db-csv.zip` from the [F1DB releases](https://github.com/f1db/f1db/releases) (v2026.23.0) and unzip it into `data/raw/f1db/`
 3. Run any notebook from top to bottom: `uv run jupyter lab`
 
 ## Data
