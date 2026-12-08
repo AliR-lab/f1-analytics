@@ -1,0 +1,296 @@
+/* =====================================================================
+   theme.css: base design system shared by every page of the site.
+
+   All tokens use the "--ds-" prefix on purpose: the Case 1 pages still
+   define their own variables (--text, --accent, --glass...) and must not be
+   restyled in this phase, so the two sets have to coexist without clashing.
+
+   The theme is driven by data-theme="light|dark" on <html>, which each page
+   sets in a tiny inline script before first paint (no colour flash).
+   ===================================================================== */
+
+/* ---------- Tokens shared by both themes ---------- */
+:root {
+  /* System fonts only: nothing is downloaded and nothing third-party can track
+     visitors. "Variable" faces (SF Pro, Segoe UI Variable) render thin weights well. */
+  --ds-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Segoe UI Variable Display", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Thin headings give the "techy" look; body text stays at 400 for legibility. */
+  --ds-weight-thin: 300;
+  --ds-weight-regular: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-bold: 600;
+
+  /* Fluid type scale: grows with the viewport but never below a readable size. */
+  --ds-text-xs: 0.75rem;
+  --ds-text-sm: 0.875rem;
+  --ds-text-md: 1rem;
+  --ds-text-lg: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
+  --ds-text-xl: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
+  --ds-text-display: clamp(2.4rem, 1.4rem + 5vw, 4.5rem);
+  --ds-tracking-tight: -0.03em;
+  --ds-tracking-wide: 0.12em;
+
+  /* Spacing scale ("lots of air"): multiples of 4px. */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+  --ds-space-8: 72px;
+
+  /* Very rounded corners are part of the liquid-glass style. */
+  --ds-radius-sm: 10px;
+  --ds-radius-md: 18px;
+  --ds-radius-lg: 28px;
+  --ds-radius-pill: 999px;
+
+  /* Two blur strengths: the decorative layer can afford more blur than panels. */
+  --ds-blur-deco: blur(28px) saturate(170%);
+  --ds-blur-solid: blur(18px) saturate(140%);
+
+  /* Motion tokens: set to 0 under prefers-reduced-motion (see below). */
+  --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ds-dur-fast: 150ms;
+  --ds-dur-slow: 300ms;
+
+  /* Minimum touch target (WCAG 2.5.5 / Apple HIG). */
+  --ds-hit: 44px;
+}
+
+/* ---------- Light theme (default): sand and soft rose, deep amber accent ---------- */
+/* Every text colour was checked for WCAG AA (4.5:1) against the page background,
+   both glass levels and the strongest background glow. */
+:root {
+  --ds-bg: #f6eee7;
+  --ds-bg-2: #f1e0dc;
+  --ds-glow-1: rgba(236, 195, 166, 0.55);
+  --ds-glow-2: rgba(226, 176, 184, 0.40);
+
+  --ds-text: #2a221d;
+  --ds-text-muted: #584a40;
+  --ds-accent: #7a4307;
+  --ds-accent-soft: rgba(122, 67, 7, 0.10);
+  --ds-on-accent: #fffaf3;
+
+  /* Level 1, decorative: very translucent, for chrome such as the nav pill. */
+  --ds-surface-deco: rgba(255, 250, 245, 0.42);
+  /* Level 2, content: more opaque, for text, tables and charts. */
+  --ds-surface-solid: rgba(255, 251, 247, 0.80);
+  /* Solid fallbacks, used when blur is unsupported or transparency is reduced. */
+  --ds-surface-deco-fallback: #fbf4ee;
+  --ds-surface-solid-fallback: #fffaf6;
+
+  --ds-border: rgba(255, 255, 255, 0.70);
+  --ds-border-strong: rgba(90, 60, 40, 0.14);
+  --ds-highlight: rgba(255, 255, 255, 0.75);
+  --ds-shadow-sm: 0 2px 8px rgba(90, 60, 40, 0.08);
+  --ds-shadow-md: 0 10px 36px rgba(90, 60, 40, 0.14);
+  --ds-focus: rgba(122, 67, 7, 0.55);
+
+  color-scheme: light;
+}
+
+/* ---------- Dark theme: amber and gold on graphite ---------- */
+:root[data-theme="dark"] {
+  --ds-bg: #131215;
+  --ds-bg-2: #1c1a1f;
+  --ds-glow-1: rgba(240, 180, 76, 0.16);
+  --ds-glow-2: rgba(200, 120, 70, 0.10);
+
+  --ds-text: #f4eee5;
+  --ds-text-muted: #b5ab9f;
+  --ds-accent: #f0b44c;
+  --ds-accent-soft: rgba(240, 180, 76, 0.12);
+  --ds-on-accent: #1c1408;
+
+  --ds-surface-deco: rgba(42, 39, 46, 0.42);
+  --ds-surface-solid: rgba(30, 28, 33, 0.82);
+  --ds-surface-deco-fallback: #221f25;
+  --ds-surface-solid-fallback: #1e1c21;
+
+  --ds-border: rgba(255, 240, 220, 0.12);
+  --ds-border-strong: rgba(255, 240, 220, 0.18);
+  --ds-highlight: rgba(255, 240, 220, 0.08);
+  --ds-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --ds-shadow-md: 0 12px 40px rgba(0, 0, 0, 0.50);
+  --ds-focus: rgba(240, 180, 76, 0.60);
+
+  color-scheme: dark;
+}
+
+/* ---------- Accessibility overrides on the tokens ---------- */
+
+/* Browsers without backdrop-filter would show text over an unblurred, busy
+   background: swap the translucent surfaces for solid ones. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, :root[data-theme="dark"] {
+    --ds-surface-deco: var(--ds-surface-deco-fallback);
+    --ds-surface-solid: var(--ds-surface-solid-fallback);
+  }
+}
+
+/* People who ask the OS for less transparency get solid panels and no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="dark"] {
+    --ds-surface-deco: var(--ds-surface-deco-fallback);
+    --ds-surface-solid: var(--ds-surface-solid-fallback);
+    --ds-blur-deco: none;
+    --ds-blur-solid: none;
+  }
+}
+
+/* People who ask for less motion see every change instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-dur-fast: 0ms;
+    --ds-dur-slow: 0ms;
+  }
+}
+
+/* =====================================================================
+   Opt-in building blocks. They are classes, not element selectors, so the
+   Case 1 pages (which only load this file for the nav) are not affected.
+   ===================================================================== */
+
+/* Page shell: background made only of gradients (no photos, no logos). */
+.ds-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--ds-font-sans);
+  font-weight: var(--ds-weight-regular);
+  line-height: 1.6;
+  color: var(--ds-text);
+  background: var(--ds-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed layer behind everything: it is what the glass panels blur. */
+.ds-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60vmax 50vmax at 10% 0%, var(--ds-glow-1), transparent 60%),
+    radial-gradient(55vmax 45vmax at 95% 85%, var(--ds-glow-2), transparent 60%),
+    linear-gradient(160deg, var(--ds-bg), var(--ds-bg-2));
+}
+
+.ds-page *, .ds-page *::before, .ds-page *::after { box-sizing: border-box; }
+
+.ds-page a { color: var(--ds-accent); text-underline-offset: 0.2em; }
+
+.ds-page :focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 3px;
+}
+
+/* Centred column with comfortable side gutters (16px on phones). */
+.ds-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--ds-space-4);
+}
+
+/* Shared glass recipe: thin light border, inner top highlight, soft drop shadow. */
+.ds-glass,
+.ds-panel {
+  border: 1px solid var(--ds-border);
+  box-shadow: inset 0 1px 0 var(--ds-highlight), var(--ds-shadow-md);
+}
+
+/* Level 1: decorative glass (more transparent, stronger blur). */
+.ds-glass {
+  background: var(--ds-surface-deco);
+  -webkit-backdrop-filter: var(--ds-blur-deco);
+  backdrop-filter: var(--ds-blur-deco);
+  border-radius: var(--ds-radius-lg);
+}
+
+/* Level 2: content glass (more opaque, so long text stays easy to read). */
+.ds-panel {
+  background: var(--ds-surface-solid);
+  -webkit-backdrop-filter: var(--ds-blur-solid);
+  backdrop-filter: var(--ds-blur-solid);
+  border-radius: var(--ds-radius-lg);
+}
+
+/* Small uppercase label above titles. */
+.ds-eyebrow {
+  margin: 0;
+  color: var(--ds-accent);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+}
+
+.ds-display {
+  margin: 0;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-display);
+  font-weight: var(--ds-weight-thin);
+  letter-spacing: var(--ds-tracking-tight);
+  line-height: 1.05;
+}
+
+.ds-lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-thin);
+}
+
+/* Pill-shaped button; the filled variant carries the single accent colour. */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-hit);
+  padding: 0 var(--ds-space-5);
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-strong);
+  color: var(--ds-text);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  text-decoration: none;
+  transition: transform var(--ds-dur-fast) var(--ds-ease),
+    background-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+.ds-page a.ds-btn { color: var(--ds-text); text-decoration: none; }
+
+.ds-btn:hover { background: var(--ds-accent-soft); }
+
+.ds-page a.ds-btn--accent,
+.ds-btn--accent {
+  border-color: transparent;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+.ds-btn--accent:hover { background: var(--ds-accent); transform: translateY(-1px); }
+
+/* Small status badge ("Under construction", "Coming soon"). */
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-accent-soft);
+  color: var(--ds-text);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+  letter-spacing: 0.02em;
+}
