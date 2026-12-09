@@ -1,13 +1,16 @@
 <!doctype html>
-<!-- Drivers (Case 2 in the README and the notebooks). Provisional page: the real one
-     (charts, findings) comes in a later phase.
-     data-langs: the languages this page is written in; nav.js reads it. -->
-<html lang="en" data-langs="en,es,fr">
+<!-- Drivers (Case 2 in the README and the notebooks): who is the best driver once the car
+     is taken out of the equation?
+     Built from the approved design canvas (pilotos-mockup.dc.html). Every number on the page
+     is read at load time from ./data/*.json, which notebook 02 writes (section 11); the few
+     figures that are not in those files are marked with a comment naming their notebook cell.
+     data-langs: the languages this page is written in (Spanish only for now); nav.js reads it. -->
+<html lang="es" data-langs="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title data-i18n="doc_title">Drivers · Still Point Lab</title>
-  <meta name="description" content="Who is the best driver once you take the car out of the equation? Page under construction." data-i18n-attr="content:meta_description">
+  <title>Pilotos · Still Point Lab</title>
+  <meta name="description" content="¿Quién es el mejor piloto de Fórmula 1 si quitamos el efecto del coche? Un ranking basado en los duelos entre compañeros de equipo, 1950–2026.">
 
   <script>
     // Sets the theme before the first paint (inline on purpose: an external file
@@ -25,102 +28,873 @@
   <link rel="stylesheet" href="../assets/nav.css">
 
   <style>
-    /* Same look as the home page, without the circuit: the default .ds-page background
-       (theme colours and a soft coral glow) is enough for a temporary page. */
+    /* ---------- Page column ----------
+       Content is 984px wide on desktop, as in the mockup. --page-max is the column
+       width minus one side padding, so nav.css lines the bar up with the content. */
+    :root { --page-max: 1032px; --toc-h: 46px; --label-accent: var(--ds-accent); }
 
-    /* Blob positions for this page: around the centred card, so its glass has colour to blur. */
-    .ds-ambient span:nth-child(1) { --x: 25vw; --y: 30vh; --size: 60vmax; --dx: 8vw;  --dy: 6vh; }
-    .ds-ambient span:nth-child(2) { --x: 80vw; --y: 70vh; --size: 55vmax; --dx: -8vw; --dy: -6vh; }
-    .ds-ambient span:nth-child(3) { --x: 70vw; --y: 20vh; --size: 40vmax; --dx: -6vw; --dy: 8vh; }
-    .ds-ambient span:nth-child(4) { --x: 20vw; --y: 85vh; --size: 40vmax; --dx: 6vw;  --dy: -6vh; }
+    /* Small coral labels (rule tags, surprise numbers): at night the theme coral gave
+       3.8:1 on the glass over the coral blob at 10–12px; a lighter coral passes AA. */
+    :root[data-theme="dark"] { --label-accent: #ffb3b6; }
 
-    /* Centre the card in the space left under the nav. */
-    .wip {
-      display: grid;
-      place-items: center;
-      min-height: calc(100vh - 2 * var(--bar-h) - var(--ds-space-4));
-      min-height: calc(100svh - 2 * var(--bar-h) - var(--ds-space-4));
-      padding-bottom: var(--ds-space-7);
-    }
+    html { scroll-padding-top: calc(var(--bar-h) + var(--toc-h) + 24px); }
 
-    .wip__card {
+    /* Blob positions: the same as the Teams pages, so both sections feel like one site. */
+    .ds-ambient span:nth-child(1) { --x: 12vw; --y: 22vh; --size: 60vmax; --dx: 8vw;  --dy: 6vh; }
+    .ds-ambient span:nth-child(2) { --x: 88vw; --y: 72vh; --size: 55vmax; --dx: -8vw; --dy: -6vh; }
+    .ds-ambient span:nth-child(3) { --x: 78vw; --y: 14vh; --size: 40vmax; --dx: -6vw; --dy: 8vh; }
+    .ds-ambient span:nth-child(4) { --x: 22vw; --y: 90vh; --size: 42vmax; --dx: 6vw;  --dy: -6vh; }
+
+    .page {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: 12px 14px 0;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: var(--ds-space-4);
-      width: min(640px, 100%);
-      padding: clamp(28px, 5vw, 48px);
+      gap: 18px;
     }
 
-    .wip__title { font-size: clamp(1.9rem, 1.3rem + 2.5vw, 3rem); }
+    @media (min-width: 960px) { .page { padding: 28px 24px 0; gap: 32px; } }
 
-    .wip__question {
-      margin: 0;
-      font-size: var(--ds-text-lg);
-      font-weight: var(--ds-weight-bold);
-      line-height: 1.3;
+    .mono { font-family: var(--ds-font-mono); font-weight: 500; }
+    .muted { color: var(--ds-text-muted); }
+    p, h1, h2, h3, ol, ul { margin: 0; }
+    ol, ul { padding: 0; list-style: none; }
+
+    /* Dashed chip that tells the visitor something can be tapped (not a button). */
+    .hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border: 1px dashed var(--ds-text-muted);
+      border-radius: var(--ds-radius-pill);
+      color: var(--ds-text-muted);
+      font-family: var(--ds-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .hint svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    /* ---------- Page index (floating pill under the nav) ---------- */
+    .toc {
+      position: sticky;
+      top: calc(var(--bar-h) + 8px);
+      z-index: 900;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      margin-top: -4px;
+      pointer-events: none;
+    }
+
+    /* Middle glass, not the clear bubble fill: at night, white text on 8% white over the
+       light "limits" box scrolling underneath gave 3.7:1. */
+    .toc__list {
+      background: var(--ds-g-mid);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      max-width: 100%;
+      padding: 4px;
+      border-radius: var(--ds-radius-pill);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .toc__list::-webkit-scrollbar { display: none; }
+
+    .toc a {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: var(--ds-radius-pill);
+      color: var(--ds-text);
+      font-size: 13px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    @media (min-width: 960px) { .toc a { font-size: 14px; } }
+
+    .toc a:hover { background: color-mix(in srgb, transparent, var(--ds-g-active) 40%); }
+
+    /* The section on screen: denser fill, hairline and bold (not the fill alone). */
+    .toc a[aria-current="true"] {
+      color: var(--ds-text-active);
+      font-weight: 600;
+      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
+      background: var(--ds-g-active);
+    }
+
+    .ds-page .toc a.toc__report { padding: 0 14px; font-weight: 600; background: var(--ds-accent); color: var(--ds-on-accent); }
+
+    /* ---------- Hero ---------- */
+    .hero { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+    @media (min-width: 960px) { .hero { padding-top: 24px; } }
+
+    .hero__label { font-size: 11px; letter-spacing: 0.12em; }
+
+    .hero h1 {
+      max-width: 860px;
+      color: var(--ds-accent);
+      font-size: 32px;
+      font-weight: var(--ds-weight-medium);
+      letter-spacing: -0.02em;
+      line-height: 1.06;
       text-wrap: balance;
     }
 
-    .wip__text { margin: 0; font-weight: var(--ds-weight-thin); }
+    .hero__lead { max-width: 680px; font-size: 15.5px; font-weight: 300; line-height: 1.5; }
 
-    .wip__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--ds-space-2);
-      margin-top: var(--ds-space-2);
+    /* Coral thin text over the coral blob gave 4.1:1 by day: text colour, coral underline. */
+    .ds-page .hero__lead a { color: inherit; text-decoration-color: var(--ds-accent); text-decoration-thickness: 2px; }
+
+    @media (min-width: 960px) {
+      .hero h1 { font-size: 52px; }
+      .hero__lead { font-size: 18px; }
     }
+
+    /* ---------- Cards ---------- */
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    @media (min-width: 960px) { .card { padding: 26px; } }
+
+    .card h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+    /* ---------- The path (numbered steps joined by a thin line) ---------- */
+    .steps li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
+    .steps__rail { display: flex; flex-direction: column; align-items: center; }
+
+    .steps__num {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--ds-g-edge-top);
+      border-radius: 50%;
+      background: var(--ds-g-active);
+      font-size: 12px;
+    }
+
+    .steps__line { flex: 1; width: 1.5px; min-height: 16px; background: var(--ds-g-edge); }
+    .steps li:last-child .steps__line { background: transparent; }
+    .steps__body { padding-bottom: 18px; }
+    .steps__q { margin: 4px 0; font-size: 16px; font-weight: 300; line-height: 1.4; }
+    .steps__a { font-size: 16px; font-weight: 600; line-height: 1.4; }
+
+    /* ---------- The rules ---------- */
+    .grid3 { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 28px; }
+    @media (min-width: 960px) { .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .rule { padding: 14px 0; border-top: 1px solid var(--ds-g-edge); }
+    .rule__tag { margin-bottom: 6px; color: var(--label-accent); font-size: 10.5px; letter-spacing: 0.1em; }
+    .rule__title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+    .rule__text { margin-top: 4px; font-size: 13px; font-weight: 300; line-height: 1.4; }
+
+    .limits { margin-top: 6px; padding: 18px 20px; border-radius: var(--ds-radius-md); background: var(--ds-g-edge); }
+    .limits h3 { margin-bottom: 12px; font-size: 17px; font-weight: 700; }
+    .limits ul { row-gap: 14px; }
+    .limits__title { margin-bottom: 4px; font-size: 15px; font-weight: 600; }
+    .limits__text { font-size: 14px; font-weight: 300; line-height: 1.45; }
+
+    /* ---------- The ranking ---------- */
+    .rank__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .rank__tabs { display: flex; gap: 2px; padding: 4px; border-radius: var(--ds-radius-pill); }
+    .rank__tabs .ds-tab { padding: 7px 14px; font-size: 14px; }
+    .rank__tabs .ds-tab[aria-selected="true"] {
+      color: var(--ds-text-active);
+      font-weight: 600;
+      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
+      background: var(--ds-g-active);
+    }
+
+    .rank__note { font-size: 13.5px; font-weight: 300; }
+    .rank__list { display: flex; flex-direction: column; gap: 4px; }
+    .rank__row { border-radius: 12px; background: var(--ds-g-edge); }
+    .rank__row.is-open { background: var(--ds-g-active); }
+
+    /* One row: position · name · bar · value · chevron. General has no position column
+       (tied drivers share a place, so the order is shown by the list itself). */
+    .rank__btn {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) 44px 40px 14px;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 12px;
+      background: none;
+      color: var(--ds-text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rank__list--nopos .rank__btn { grid-template-columns: minmax(0, 1fr) 44px 40px 14px; }
+
+    @media (min-width: 600px) {
+      .rank__btn { grid-template-columns: 34px minmax(0, 1fr) 160px 56px 18px; gap: 10px; padding: 0 12px; min-height: 40px; }
+      .rank__list--nopos .rank__btn { grid-template-columns: minmax(0, 1fr) 160px 56px 18px; }
+    }
+
+    .rank__btn:hover { background: color-mix(in srgb, transparent, var(--ds-g-active) 45%); }
+    .rank__pos, .rank__val { font-size: 13px; }
+    .rank__val { text-align: right; }
+    .rank__name { font-size: 14.5px; font-weight: 600; line-height: 1.15; }
+    .bar { display: block; height: 6px; border-radius: 3px; background: var(--ds-g-edge); overflow: hidden; }
+    .bar > span { display: block; height: 100%; border-radius: 3px; background: var(--ds-accent); }
+    .bar--thick { height: 8px; border-radius: 4px; }
+    .rank__chev { width: 14px; height: 14px; transition: transform var(--ds-dur-fast) var(--ds-ease); }
+    .rank__row.is-open .rank__chev { transform: rotate(180deg); }
+
+    .rank__detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 12px 14px; }
+    .rank__detail[hidden] { display: none; }
+    @media (min-width: 600px) { .rank__detail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-left: 56px; } }
+    .rank__list--nopos .rank__detail { padding-left: 12px; }
+
+    .detail__label { margin-bottom: 6px; font-size: 10.5px; letter-spacing: 0.08em; }
+    .detail__value { margin-bottom: 6px; font-size: 15px; font-weight: 600; }
+    .detail__value--total { font-weight: 700; }
+    .detail__note { grid-column: 1 / -1; font-size: 12px; font-weight: 300; line-height: 1.45; }
+
+    .rank__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+    .rank__count { font-size: 12.5px; font-weight: 300; }
+    .rank__more { min-height: 40px; padding: 0 16px; }
+
+    /* ---------- Surprises ---------- */
+    .surprises h2 { margin-bottom: 10px; }
+    .surprise { padding: 20px 0; border-top: 1px solid var(--ds-g-edge); }
+    .surprise:first-child { padding-top: 6px; border-top: 0; }
+    .surprise:last-child { padding-bottom: 4px; }
+    .surprise__num { margin-bottom: 8px; color: var(--label-accent); font-size: 12px; }
+    .surprise h3 { margin-bottom: 6px; font-size: 19px; font-weight: 700; line-height: 1.25; }
+    .surprise__text { max-width: 760px; font-size: 14.5px; font-weight: 300; line-height: 1.5; }
+
+    .surprise--chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 28px; }
+    @media (min-width: 960px) { .surprise--chart { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .surprise__copy { display: flex; flex-direction: column; gap: 8px; }
+    .surprise__copy h3 { margin-bottom: 0; }
+    .surprise__small { font-size: 13px; font-weight: 300; line-height: 1.45; }
+    .slope__info { min-height: 22px; color: var(--label-accent); font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+    /* Slope chart: two columns of names (HTML buttons, so they wrap, zoom and take focus)
+       and an SVG between them with one line per driver who is in both top 10s. */
+    .slope {
+      --row: 24px;
+      display: grid;
+      grid-template-columns: max-content minmax(28px, 1fr) max-content;
+      grid-template-rows: auto auto;
+      align-self: center;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 960px) { .slope { --row: 26px; padding-top: 22px; } }
+
+    .slope__head { padding: 0 6px 6px; font-size: 10px; letter-spacing: 0.1em; }
+    .slope__head--q { text-align: right; }
+    .slope__col { display: flex; flex-direction: column; }
+
+    .slope__name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: var(--row);
+      padding: 0 6px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: var(--ds-text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    @media (min-width: 960px) { .slope__name { font-size: 12.5px; } }
+    .slope__col--q .slope__name { justify-content: flex-end; }
+    .slope__name .mono { font-size: 11px; }
+    .slope__name.is-solo { color: var(--ds-text-muted); font-weight: 300; }
+    .slope__name[aria-pressed="true"] { color: var(--label-accent); font-weight: 700; }
+    .slope__name:hover { background: color-mix(in srgb, transparent, var(--ds-g-active) 45%); }
+    .slope svg { display: block; width: 100%; overflow: visible; }
+
+    /* ---------- Full report ---------- */
+    .report { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .report__copy { max-width: 560px; }
+    .report h2 { margin-bottom: 6px; font-size: 22px; }
+    .report p { font-size: 14.5px; font-weight: 300; line-height: 1.5; }
+    .report .ds-btn { font-size: 15px; }
+
+    .page-footer { padding: 0 0 24px; font-size: 12.5px; font-weight: 300; text-align: center; }
+    .page-footer a { color: inherit; text-decoration-color: var(--ds-accent); text-decoration-thickness: 2px; }
+
+    .load-error { padding: 14px 18px; border-radius: var(--ds-radius-md); background: var(--ds-accent-soft); font-size: 14px; }
+    .load-error[hidden] { display: none; }
   </style>
 </head>
 <body class="ds-page">
-  <!-- Coloured blobs behind the glass (theme.css). No circuit here, so they can roam freely. -->
+  <!-- Coloured blobs behind the glass (theme.css). Decorative. -->
   <div class="ds-ambient" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
-  <!-- Empty on purpose: nav.js fills it with the floating pill. -->
+  <!-- Empty on purpose: nav.js fills it with the shared bar ("Pilotos" active). -->
   <header id="site-nav" class="site-nav"></header>
 
-  <main class="ds-container wip">
-    <section class="wip__card ds-glass-card ds-glass-card--mid" aria-labelledby="wip-title">
-      <p class="ds-eyebrow" data-i18n="eyebrow">Drivers</p>
-      <h1 class="ds-display wip__title" id="wip-title" data-i18n="title">Page under construction</h1>
-      <p class="wip__question" data-i18n="question">Who is the best driver once you take the car out of the equation?</p>
-      <p class="wip__text" data-i18n="text">The analysis is finished and its page is coming soon. In the meantime, you can read it in full in the notebook.</p>
-      <div class="wip__actions">
-        <a class="ds-btn ds-btn--accent" href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener"><span data-i18n="notebook">Read the notebook</span> <span aria-hidden="true">↗</span></a>
-        <a class="ds-btn" href="../" data-i18n="back">← Back to home</a>
+  <!-- Page index: stays under the nav while scrolling; the script marks the section on screen. -->
+  <nav class="toc" aria-label="En esta página">
+    <div class="toc__list ds-bubble">
+      <a href="#camino">El camino</a>
+      <a href="#reglas">Las reglas</a>
+      <a href="#ranking">El ranking</a>
+      <a href="#sorpresas">Sorpresas</a>
+      <a href="#informe" class="toc__report">Informe completo →</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="title">
+      <!-- Years: key_figures.json (first_year, last_year). -->
+      <p class="hero__label mono">PILOTOS<span data-fill="years"></span></p>
+      <h1 id="title">¿Quién es el mejor piloto si quitamos el efecto del coche?</h1>
+      <p class="hero__lead">En la Fórmula 1, el coche pesa más que el piloto en el resultado, como muestra la sección <a href="../teams/">Escuderías</a>. Por eso las victorias y los títulos no sirven para comparar a los pilotos entre sí. Hace falta compararlos con alguien que llevara exactamente el mismo coche.</p>
+      <noscript><p class="load-error">Esta página necesita JavaScript para mostrar las cifras y el ranking.</p></noscript>
+      <p class="load-error" id="load-error" role="alert" hidden>No se han podido cargar los datos de la página. Si la has abierto como archivo, sírvela con un servidor local (por ejemplo, <code>uv run python -m http.server</code>).</p>
+    </section>
+
+    <section id="camino" class="card ds-glass-card ds-glass-card--mid" aria-labelledby="camino-title">
+      <h2 id="camino-title">El camino</h2>
+      <ol class="steps">
+        <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">01</span><span class="steps__line"></span></div>
+          <div class="steps__body"><p class="steps__q">Para medir al piloto hay que quitar el coche de la ecuación.</p><p class="steps__a">La única comparación justa es con quien llevaba el mismo coche: su compañero de equipo.</p></div></li>
+        <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">02</span><span class="steps__line"></span></div>
+          <div class="steps__body"><p class="steps__q">En los primeros años, equipos distintos compraban el mismo chasis y el mismo motor.</p><p class="steps__a">Por eso solo cuenta como compañero quien corre en el mismo equipo inscrito.</p></div></li>
+        <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">03</span><span class="steps__line"></span></div>
+          <div class="steps__body"><p class="steps__q">Ganar a un compañero poco competitivo no demuestra lo mismo que ganar a uno muy rápido.</p><p class="steps__a">Cada duelo se puntúa con el sistema Elo, el del ajedrez: cuanto más fuerte es el rival, más puntos da la victoria.</p></div></li>
+        <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">04</span><span class="steps__line"></span></div>
+          <div class="steps__body"><p class="steps__q">Una temporada aislada puede deberse a la suerte o a un compañero débil.</p><p class="steps__a">Cada piloto se valora por su mejor etapa de cinco temporadas disputadas.</p></div></li>
+        <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">05</span><span class="steps__line"></span></div>
+          <div class="steps__body"><p class="steps__q">La clasificación mide la velocidad a una vuelta. La carrera añade la salida, los adelantamientos, el cuidado de los neumáticos y la fiabilidad.</p><p class="steps__a">Por eso hay un ranking de cada una y uno general que combina los dos.</p></div></li>
+      </ol>
+    </section>
+
+    <!-- Method parameters (30 races, five seasons, Indianapolis 500): analysis decisions
+         of notebook 02 (Decisions 4, 7, 8 and 9), not results, so they are written here. -->
+    <section id="reglas" class="card ds-glass-card ds-glass-card--mid" aria-labelledby="reglas-title">
+      <h2 id="reglas-title">Las reglas</h2>
+      <div class="grid3">
+        <div class="rule"><p class="rule__tag mono">DUELOS</p><p class="rule__title">Mismo equipo inscrito</p><p class="rule__text">Mismo equipo, mismo motor y mismos neumáticos en esa carrera.</p></div>
+        <div class="rule"><p class="rule__tag mono">PUNTUACIÓN</p><p class="rule__title">Sistema Elo</p><p class="rule__text">Cada duelo suma o resta puntos según la fuerza del rival.</p></div>
+        <div class="rule"><p class="rule__tag mono">ETAPA</p><p class="rule__title">Mejor media de cinco temporadas</p><p class="rule__text">Premia la constancia, no un año aislado. Si el piloto no corrió algún año, la etapa abarca más años de calendario.</p></div>
+        <div class="rule"><p class="rule__tag mono">MÍNIMO</p><p class="rule__title">30 carreras</p><p class="rule__text">Con menos, la puntuación todavía no es estable.</p></div>
+        <div class="rule"><p class="rule__tag mono">CARRERA</p><p class="rule__title">Solo duelos con un ganador claro</p><p class="rule__text">Un abandono por avería no cuenta; uno por error del piloto, sí.</p></div>
+        <div class="rule"><p class="rule__tag mono">FUERA</p><p class="rule__title">Las 500 Millas de Indianápolis</p><p class="rule__text">Puntuaban para el campeonato, pero se corrían con otros coches y otros equipos.</p></div>
+      </div>
+      <div class="limits">
+        <h3>Lo que este estudio no puede medir</h3>
+        <ul class="grid3">
+          <li><p class="limits__title">Órdenes de equipo</p><p class="limits__text">Si el equipo pide a un piloto que deje pasar a su compañero, el duelo no refleja quién era más rápido. Los datos no registran esas órdenes.</p></li>
+          <li><p class="limits__title">Coches no del todo iguales</p><p class="limits__text">Dentro de un mismo equipo, un piloto puede estrenar piezas antes o correr con otra estrategia.</p></li>
+          <!-- Share: race_retirements.json (race_duels.with_winner / race_duels.all_duels). -->
+          <li><p class="limits__title">Menos datos en carrera</p><p class="limits__text">Solo <span data-fill="race-share">una parte</span> de los duelos de carrera tiene un ganador claro. Por eso ese ranking es menos estable que el de clasificación.</p></li>
+        </ul>
       </div>
     </section>
+
+    <section id="ranking" class="card ds-glass-card ds-glass-card--mid" aria-labelledby="ranking-title">
+      <div class="rank__head">
+        <h2 id="ranking-title">El ranking</h2>
+        <div class="rank__tabs ds-bubble" role="tablist" aria-label="Ranking">
+          <button type="button" class="ds-tab" role="tab" id="tab-combined" data-tab="combined" aria-controls="rank-panel" aria-selected="true">General</button>
+          <button type="button" class="ds-tab" role="tab" id="tab-qualifying" data-tab="qualifying" aria-controls="rank-panel" aria-selected="false" tabindex="-1">Clasificación</button>
+          <button type="button" class="ds-tab" role="tab" id="tab-race" data-tab="race" aria-controls="rank-panel" aria-selected="false" tabindex="-1">Carrera</button>
+        </div>
+      </div>
+      <div id="rank-panel" role="tabpanel" aria-labelledby="tab-combined" class="rank__panel" style="display: flex; flex-direction: column; gap: 14px">
+        <p class="rank__note" id="rank-note">Posición media en los rankings de clasificación y de carrera (menos es mejor).</p>
+        <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg>Toca un piloto para ver sus duelos</p>
+        <ol class="rank__list" id="rank-list"></ol>
+        <div class="rank__foot">
+          <p class="rank__count" id="rank-count" aria-live="polite"></p>
+          <button type="button" class="ds-btn rank__more" id="rank-more" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sorpresas" class="card ds-glass-card ds-glass-card--mid surprises" aria-labelledby="sorpresas-title">
+      <h2 id="sorpresas-title">Sorpresas</h2>
+      <ol>
+        <li class="surprise surprise--chart">
+          <div class="surprise__copy">
+            <p class="surprise__num mono" style="margin: 0">01</p>
+            <h3>La clasificación no predice la carrera</h3>
+            <!-- Both sentences are written by the script from rankings.json (qualifying, race). -->
+            <p class="surprise__text" id="slope-text"></p>
+            <p class="surprise__small">El gráfico muestra el top 10 de cada ranking. Las líneas unen a quien aparece en los dos; en gris, quien solo aparece en uno.</p>
+            <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg>Toca un nombre del gráfico</p>
+            <p class="slope__info" id="slope-info" aria-live="polite"></p>
+          </div>
+          <div class="slope" id="slope" role="group" aria-label="Top 10 de clasificación y top 10 de carrera">
+            <p class="slope__head slope__head--q mono" aria-hidden="true">CLASIFICACIÓN</p>
+            <span aria-hidden="true"></span>
+            <p class="slope__head mono" aria-hidden="true">CARRERA</p>
+            <div class="slope__col slope__col--q" id="slope-q"></div>
+            <svg id="slope-svg" aria-hidden="true" preserveAspectRatio="none"></svg>
+            <div class="slope__col" id="slope-r"></div>
+          </div>
+        </li>
+        <li class="surprise">
+          <p class="surprise__num mono">02</p>
+          <!-- Name and position: rankings.json (combined). -->
+          <h3><span data-fill="russell-name">George Russell</span>, <span data-fill="russell-pos"></span></h3>
+          <!-- 55 of 57, 19 of 24 (in 2024) and 39 years: notebooks/02_best_driver.ipynb,
+               section 9, markdown cell "### Final conclusions" (cell id 7fc2a47c), list
+               "Surprises", first item. They are not in the exported JSON files. -->
+          <p class="surprise__text">En Williams ganó 55 de sus 57 duelos de clasificación y en 2024 superó a Hamilton en 19 de 24. Ese Hamilton, sin embargo, tenía 39 años y disputaba su última temporada en Mercedes.</p>
+        </li>
+        <li class="surprise">
+          <p class="surprise__num mono">03</p>
+          <!-- Share: key_figures.json (false_duels_pct). Clark: robustness.json
+               (old_teammate_rule → main). -->
+          <h3 id="false-title">Una parte de los duelos no era entre compañeros</h3>
+          <p class="surprise__text" id="false-text"></p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="informe" class="card ds-glass-card ds-glass-card--mid report" aria-labelledby="informe-title">
+      <div class="report__copy">
+        <h2 id="informe-title">El informe completo</h2>
+        <p>Las diez decisiones del estudio, cómo funciona la puntuación Elo, las comprobaciones de cada decisión y los rankings completos.</p>
+      </div>
+      <a class="ds-btn ds-btn--accent" href="report.html">Leer el informe completo →</a>
+    </section>
+
+    <footer class="page-footer">
+      Datos: <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB (CC BY 4.0)</a> · Proyecto personal, sin relación con la Fórmula 1
+    </footer>
   </main>
 
   <!-- After the content and before the page script (which uses SiteNav). -->
   <script src="../assets/nav.js"></script>
 
   <script>
-    // English lives in the HTML; nav.js's helper reads it and falls back to it.
-    var translations = {
-      es: {
-        doc_title: "Pilotos · Still Point Lab",
-        meta_description: "¿Quién es el mejor piloto si quitamos el efecto del coche? Página en construcción.",
-        eyebrow: "Pilotos",
-        title: "Página en construcción",
-        question: "¿Quién es el mejor piloto si quitamos el efecto del coche?",
-        text: "El análisis ya está terminado y su página llega muy pronto. Mientras tanto, puedes leerlo entero en el notebook.",
-        notebook: "Leer el notebook",
-        back: "← Volver a la portada"
-      },
-      fr: {
-        doc_title: "Pilotes · Still Point Lab",
-        meta_description: "Qui est le meilleur pilote une fois l'effet de la voiture retiré ? Page en construction.",
-        eyebrow: "Pilotes",
-        title: "Page en construction",
-        question: "Qui est le meilleur pilote une fois l'effet de la voiture retiré ?",
-        text: "L'analyse est terminée et sa page arrive bientôt. En attendant, vous pouvez la lire en entier dans le notebook.",
-        notebook: "Lire le notebook",
-        back: "← Retour à l'accueil"
-      }
-    };
+  (function () {
+    "use strict";
 
-    if (window.SiteNav) window.SiteNav.translatePage(translations);
+    // ---------- Formatting (Spanish) ----------
+    var NBSP = " ";
+    function ord(n) { return n + ".º"; }
+    function pct(part, whole) { return Math.round(part / whole * 100); }
+    function oneDecimal(v) { return v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+    var NUMBER_WORDS = { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez" };
+
+    // Surname for "Russell ganó 39 de 68": drops "Jr." and keeps particles ("de la Rosa").
+    function surname(full) {
+      var words = full.replace(/\s+(Jr|Sr)\.?$/, "").split(" ");
+      var i = words.length - 1;
+      while (i > 1 && /^(de|da|di|del|la|van|von|der|dos)$/.test(words[i - 1])) i--;
+      return words.slice(i).join(" ");
+    }
+
+    // "algo más de la mitad (53 %)": words for the share, the exact figure in brackets.
+    function shareInWords(p) {
+      var exact = " (" + p + NBSP + "%)";
+      if (p >= 48 && p <= 52) return "la mitad" + exact;
+      if (p > 52 && p < 60) return "algo más de la mitad" + exact;
+      if (p >= 40 && p < 48) return "algo menos de la mitad" + exact;
+      return "el " + p + NBSP + "%";
+    }
+
+    function el(tag, attrs, children) {
+      var node = document.createElement(tag);
+      Object.keys(attrs || {}).forEach(function (k) {
+        if (k === "text") node.textContent = attrs[k];
+        else if (k === "class") node.className = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+      (children || []).forEach(function (c) { if (c) node.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+      return node;
+    }
+
+    function fill(name, text) {
+      document.querySelectorAll('[data-fill="' + name + '"]').forEach(function (n) { n.textContent = text; });
+    }
+
+    // ---------- Page index: mark the section on screen ----------
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+    var tocList = document.querySelector(".toc__list");
+    var tocTicking = false;
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function syncToc() {
+      tocTicking = false;
+      var line = document.querySelector(".toc").getBoundingClientRect().bottom + 40;
+      var current = null;
+      tocLinks.forEach(function (a) {
+        var target = document.querySelector(a.getAttribute("href"));
+        if (target && target.getBoundingClientRect().top <= line) current = a;
+      });
+      // At the very bottom the last section may never reach the line.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = tocLinks[tocLinks.length - 1];
+      tocLinks.forEach(function (a) {
+        if (a === current) {
+          if (a.getAttribute("aria-current") !== "true") {
+            a.setAttribute("aria-current", "true");
+            // Keep the active item visible inside the (scrollable) pill on phones,
+            // without moving the page itself.
+            var left = a.offsetLeft - (tocList.clientWidth - a.offsetWidth) / 2;
+            tocList.scrollTo({ left: left, behavior: reducedMotion.matches ? "auto" : "smooth" });
+          }
+        } else {
+          a.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    window.addEventListener("scroll", function () {
+      if (tocTicking) return;
+      tocTicking = true;
+      requestAnimationFrame(syncToc);
+    }, { passive: true });
+    syncToc();
+
+    // ---------- Data ----------
+    function getJSON(name) {
+      return fetch("data/" + name).then(function (r) {
+        if (!r.ok) throw new Error(name + ": " + r.status);
+        return r.json();
+      });
+    }
+
+    Promise.all(["key_figures.json", "rankings.json", "drivers.json", "robustness.json", "race_retirements.json"].map(getJSON))
+      .then(function (files) { render(files[0], files[1], files[2], files[3], files[4]); })
+      .catch(function (err) {
+        console.error(err);
+        document.getElementById("load-error").hidden = false;
+      });
+
+    function render(key, rankings, drivers, robustness, retirements) {
+      // Details by driver and session: details.qualifying["george-russell"].
+      var details = { qualifying: {}, race: {} };
+      drivers.forEach(function (d) { details[d.session][d.driver] = d; });
+
+      // ---------- Hero and limits ----------
+      fill("years", " · " + key.first_year + "–" + key.last_year);
+      var rd = retirements.race_duels;
+      fill("race-share", shareInWords(pct(rd.with_winner, rd.all_duels)));
+
+      renderRanking(rankings, details, key);
+      renderSlope(rankings);
+
+      // ---------- Surprise 02: Russell's place in the general ranking ----------
+      var russell = rankings.combined.filter(function (r) { return r.driver === "george-russell"; })[0];
+      if (russell) {
+        fill("russell-name", russell.name);
+        fill("russell-pos", ord(russell.position));
+      }
+
+      // ---------- Surprise 03: duels between drivers of different entrants ----------
+      var falsePct = Math.round(key.false_duels_pct);
+      var oneIn = Math.round(100 / key.false_duels_pct);
+      if (NUMBER_WORDS[oneIn]) {
+        document.getElementById("false-title").textContent = "Uno de cada " + NUMBER_WORDS[oneIn] + " duelos no era entre compañeros";
+      }
+      var clark = robustness.filter(function (r) { return r.driver === "jim-clark"; })[0];
+      var text = "Al revisar los datos, el " + falsePct + NBSP + "% de los duelos enfrentaba a pilotos de equipos distintos que solo compartían modelo de coche.";
+      if (clark) text += " Al descartarlos, " + clark.name + " pasa del " + ord(clark.old_teammate_rule) + " al " + ord(clark.main) + " puesto.";
+      document.getElementById("false-text").textContent = text;
+
+      syncToc();
+    }
+
+    // ---------- The ranking ----------
+    function renderRanking(rankings, details, key) {
+      var TOP = 20;
+      var NOTES = {
+        combined: "Posición media en los rankings de clasificación y de carrera (menos es mejor).",
+        qualifying: "Puntuación Elo de su mejor etapa de cinco temporadas, solo con duelos de clasificación.",
+        race: "Puntuación Elo de su mejor etapa de cinco temporadas, solo con duelos de carrera con un ganador claro."
+      };
+      var TOTALS = { combined: key.drivers_combined, qualifying: key.drivers_qualifying, race: key.drivers_race };
+      var DETAIL_NOTES = {
+        combined: "Duelos ganados a sus compañeros de equipo en toda su trayectoria. En carrera solo cuentan los duelos con un ganador claro.",
+        qualifying: "Duelos de clasificación ganados a sus compañeros de equipo en toda su trayectoria. La mejor etapa son las cinco temporadas disputadas que dan su puntuación; si no corrió algún año, abarca más años de calendario. El compañero más duro es aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos.",
+        race: "Duelos de carrera con un ganador claro, ganados a sus compañeros de equipo en toda su trayectoria. La mejor etapa son las cinco temporadas disputadas que dan su puntuación; si no corrió algún año, abarca más años de calendario. El compañero más duro es aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos."
+      };
+
+      var state = { tab: "combined", all: false, open: null };
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panel = document.getElementById("rank-panel");
+      var list = document.getElementById("rank-list");
+      var note = document.getElementById("rank-note");
+      var count = document.getElementById("rank-count");
+      var more = document.getElementById("rank-more");
+
+      // Bar length, relative to the leader of each list:
+      // - Elo: points won above the starting rating of every driver, 1500 (notebook 02,
+      //   Elo cells: ratings.get(driver, 1500)); a driver below 1500 gets an empty bar.
+      // - General: inversely proportional to the average position (half the bar = twice
+      //   the leader's average position).
+      var ELO_START = 1500;
+      function barScale(tab) {
+        var rows = rankings[tab];
+        if (tab === "combined") {
+          var best = Math.min.apply(null, rows.map(function (r) { return r.avg_position; }));
+          return function (r) { return best / r.avg_position; };
+        }
+        var max = Math.max.apply(null, rows.map(function (r) { return r.elo; }));
+        return function (r) { return (r.elo - ELO_START) / (max - ELO_START); };
+      }
+
+      function bar(share, thick) {
+        var inner = el("span");
+        inner.style.width = Math.max(0, Math.min(1, share)) * 100 + "%";
+        return el("span", { "class": "bar" + (thick ? " bar--thick" : ""), "aria-hidden": "true" }, [inner]);
+      }
+
+      function block(label, value, share, total) {
+        return el("div", {}, [
+          el("p", { "class": "detail__label mono", text: label }),
+          el("p", { "class": "detail__value" + (total ? " detail__value--total" : ""), text: value }),
+          share === null ? null : bar(share, true)
+        ]);
+      }
+
+      function duelText(won, duels) { return won + " de " + duels + " · " + pct(won, duels) + NBSP + "%"; }
+
+      function detailFor(tab, row) {
+        var parts;
+        if (tab === "combined") {
+          var q = details.qualifying[row.driver], r = details.race[row.driver];
+          var won = q.won + r.won, duels = q.duels + r.duels;
+          parts = [
+            block("CLASIFICACIÓN", duelText(q.won, q.duels), q.won / q.duels),
+            block("CARRERA", duelText(r.won, r.duels), r.won / r.duels),
+            block("TOTAL", duelText(won, duels), won / duels, true)
+          ];
+        } else {
+          var d = details[tab][row.driver];
+          var rival = d.rival
+            ? d.rival_name + " · " + surname(d.name) + " ganó " + d.rival_won + " de " + d.rival_duels
+            : "Ningún compañero con 10 duelos o más";
+          parts = [
+            block("DUELOS GANADOS", duelText(d.won, d.duels), d.won / d.duels),
+            block("MEJOR ETAPA", d.first_year + "–" + d.last_year, null),
+            block("COMPAÑERO MÁS DURO", rival, null)
+          ];
+        }
+        parts.push(el("p", { "class": "detail__note", text: DETAIL_NOTES[tab] }));
+        return parts;
+      }
+
+      function drawList() {
+        var tab = state.tab;
+        var rows = rankings[tab];
+        var shown = state.all ? rows : rows.slice(0, TOP);
+        var scale = barScale(tab);
+        var isGeneral = tab === "combined";
+
+        list.classList.toggle("rank__list--nopos", isGeneral);
+        list.textContent = "";
+        shown.forEach(function (row) {
+          var open = state.open === row.driver;
+          var id = "detail-" + tab + "-" + row.driver;
+          var value = isGeneral ? oneDecimal(row.avg_position) : String(Math.round(row.elo));
+          var label = isGeneral
+            ? row.name + ", posición media " + value
+            : ordText(row.position) + " " + row.name + ", " + value + " puntos Elo";
+
+          var btn = el("button", { type: "button", "class": "rank__btn", "aria-expanded": String(open), "aria-controls": id, "aria-label": label }, [
+            isGeneral ? null : el("span", { "class": "rank__pos mono", text: String(row.position) }),
+            el("span", { "class": "rank__name", text: row.name }),
+            bar(scale(row)),
+            el("span", { "class": "rank__val mono", text: value }),
+            chevron()
+          ]);
+          var detail = el("div", { "class": "rank__detail", id: id }, open ? detailFor(tab, row) : []);
+          detail.hidden = !open;
+          var li = el("li", { "class": "rank__row" + (open ? " is-open" : "") }, [btn, detail]);
+
+          btn.addEventListener("click", function () {
+            var opening = btn.getAttribute("aria-expanded") !== "true";
+            // One row open at a time, as in the mockup.
+            list.querySelectorAll(".rank__row.is-open").forEach(function (other) {
+              other.classList.remove("is-open");
+              other.querySelector(".rank__btn").setAttribute("aria-expanded", "false");
+              other.querySelector(".rank__detail").hidden = true;
+            });
+            if (opening) {
+              detail.textContent = "";
+              detailFor(tab, row).forEach(function (n) { detail.appendChild(n); });
+              detail.hidden = false;
+              li.classList.add("is-open");
+              btn.setAttribute("aria-expanded", "true");
+            }
+            state.open = opening ? row.driver : null;
+          });
+          list.appendChild(li);
+        });
+
+        note.textContent = NOTES[tab];
+        count.textContent = "Se muestran " + shown.length + " de " + TOTALS[tab] + " pilotos.";
+        more.hidden = rows.length <= TOP;
+        more.textContent = state.all ? "Ver solo los " + TOP + " primeros" : "Ver la lista completa (" + rows.length + ")";
+      }
+
+      function ordText(n) { return n + ".º,"; }
+
+      // Drawn, not a "▾" character: Saira has no such glyph.
+      function chevron() {
+        var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("class", "rank__chev");
+        s.setAttribute("aria-hidden", "true");
+        s.innerHTML = '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+        return s;
+      }
+
+      function selectTab(tab, focus) {
+        state.tab = tab;
+        tabs.forEach(function (t) {
+          var on = t.dataset.tab === tab;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          if (on) {
+            panel.setAttribute("aria-labelledby", t.id);
+            if (focus) t.focus();
+          }
+        });
+        drawList();
+      }
+
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { selectTab(t.dataset.tab); });
+        // Arrow keys move between tabs (WAI-ARIA tabs pattern); Home/End jump to the ends.
+        t.addEventListener("keydown", function (e) {
+          var next = null;
+          if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+          else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+          else if (e.key === "Home") next = tabs[0];
+          else if (e.key === "End") next = tabs[tabs.length - 1];
+          if (next) { e.preventDefault(); selectTab(next.dataset.tab, true); }
+        });
+      });
+
+      more.addEventListener("click", function () {
+        state.all = !state.all;
+        drawList();
+        if (!state.all) document.getElementById("ranking").scrollIntoView();
+      });
+
+      selectTab("combined");
+    }
+
+    // ---------- Surprise 01: slope chart of the two top 10s ----------
+    function renderSlope(rankings) {
+      var N = 10;
+      var q = rankings.qualifying, r = rankings.race;
+      var qPos = {}, rPos = {}, names = {};
+      q.forEach(function (d) { qPos[d.driver] = d.position; names[d.driver] = d.name; });
+      r.forEach(function (d) { rPos[d.driver] = d.position; names[d.driver] = d.name; });
+      var qTop = q.slice(0, N), rTop = r.slice(0, N);
+      var inRTop = {}; rTop.forEach(function (d) { inRTop[d.driver] = true; });
+      var inQTop = {}; qTop.forEach(function (d) { inQTop[d.driver] = true; });
+      var both = qTop.filter(function (d) { return inRTop[d.driver]; }).map(function (d) { return d.driver; });
+
+      // The text: how many of the qualifying top 10 hold the same place in the race
+      // ranking, and the driver in both top 10s who gains the most places.
+      var same = qTop.filter(function (d) { return rPos[d.driver] === d.position; }).length;
+      var first = same === 0 ? "Ningún piloto del top 10 de clasificación ocupa el mismo puesto en el de carrera."
+        : same === 1 ? "Solo un piloto del top 10 de clasificación ocupa el mismo puesto en el de carrera."
+        : "Solo " + same + " pilotos del top 10 de clasificación ocupan el mismo puesto en el de carrera.";
+      var clearest = null;
+      both.forEach(function (id) {
+        var gain = qPos[id] - rPos[id];
+        if (gain > 0 && (!clearest || gain > clearest.gain)) clearest = { id: id, gain: gain };
+      });
+      var text = first;
+      if (clearest) {
+        text += " " + names[clearest.id] + " es el caso más claro: " + ord(qPos[clearest.id]) + " a una vuelta y " + ord(rPos[clearest.id]) + " en carrera.";
+      }
+      document.getElementById("slope-text").textContent = text;
+
+      var colQ = document.getElementById("slope-q");
+      var colR = document.getElementById("slope-r");
+      var svg = document.getElementById("slope-svg");
+      var info = document.getElementById("slope-info");
+      var SVGNS = "http://www.w3.org/2000/svg";
+      var picked = clearest ? clearest.id : null;
+      var buttons = [];
+
+      function where(pos, ranking) {
+        return pos ? ord(pos) + " en " + ranking : "fuera del ranking de " + ranking;
+      }
+
+      function label(d, side) {
+        var solo = !(side === "q" ? inRTop[d.driver] : inQTop[d.driver]);
+        var num = el("span", { "class": "mono", text: String(d.position) });
+        var name = el("span", { text: d.name });
+        var btn = el("button", {
+          type: "button", "class": "slope__name" + (solo ? " is-solo" : ""), "data-driver": d.driver,
+          "aria-label": d.name + ", " + ord(d.position) + " en " + (side === "q" ? "clasificación" : "carrera")
+        }, side === "q" ? [name, num] : [num, name]);
+        btn.addEventListener("click", function () { pick(picked === d.driver ? null : d.driver); });
+        buttons.push(btn);
+        return btn;
+      }
+
+      qTop.forEach(function (d) { colQ.appendChild(label(d, "q")); });
+      rTop.forEach(function (d) { colR.appendChild(label(d, "r")); });
+
+      // Lines in a 100 × (10 rows) box stretched to the column; strokes keep their width.
+      svg.setAttribute("viewBox", "0 0 100 " + N);
+      svg.style.height = "calc(var(--row) * " + N + ")";
+      var lines = both.map(function (id) {
+        var line = document.createElementNS(SVGNS, "line");
+        line.setAttribute("x1", "0");
+        line.setAttribute("x2", "100");
+        line.setAttribute("y1", String(qPos[id] - 0.5));
+        line.setAttribute("y2", String(rPos[id] - 0.5));
+        line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.appendChild(line);
+        return { id: id, node: line, up: rPos[id] < qPos[id] };
+      });
+
+      function pick(id) {
+        picked = id;
+        buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.driver === id)); });
+        lines.forEach(function (l) {
+          var sel = l.id === id;
+          // As in the mockup: coral for the picked driver and for those who rise in the race
+          // ranking, grey for the rest; the others fade while someone is picked.
+          l.node.style.stroke = sel || l.up ? "var(--ds-accent)" : "var(--ds-text-muted)";
+          l.node.setAttribute("stroke-width", sel ? "3.5" : "1.6");
+          l.node.style.opacity = id && !sel ? "0.3" : "1";
+          if (sel) svg.appendChild(l.node);   // drawn last, on top
+        });
+        info.textContent = id ? names[id] + ": " + where(qPos[id], "clasificación") + " · " + where(rPos[id], "carrera") : "";
+      }
+
+      pick(picked);
+    }
+  })();
   </script>
 </body>
 </html>

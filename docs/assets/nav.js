@@ -143,15 +143,18 @@
 
   // Rule for the whole site: a saved choice is used if this page has it; otherwise
   // English, without overwriting the choice; with no choice, the browser language.
+  // A page not written in English (Drivers is Spanish only) falls back to its first language.
+  var fallbackLang = pageLangs.indexOf("en") !== -1 ? "en" : pageLangs[0];
+
   function resolveLang() {
     var saved = load(KEY_LANG);
-    if (saved) return pageLangs.indexOf(saved) !== -1 ? saved : "en";
+    if (saved) return pageLangs.indexOf(saved) !== -1 ? saved : fallbackLang;
     var browser = navigator.languages || [navigator.language || ""];
     for (var i = 0; i < browser.length; i++) {
       var code = String(browser[i]).slice(0, 2).toLowerCase();
       if (pageLangs.indexOf(code) !== -1) return code;
     }
-    return "en";
+    return fallbackLang;
   }
 
   var currentLang = resolveLang();

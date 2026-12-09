@@ -316,6 +316,11 @@
     transform: none;
   }
 
+  /* Night: 7% white let light content scrolling underneath show through, and white
+     text in the pill's buttons dropped to 4.2:1 (Drivers page, over the "limits" box).
+     The graphite glass of the night cards keeps it at AA over anything. */
+  :root[data-theme="dark"] .site-nav__bar { background: rgba(34, 34, 42, 0.55); }
+
   .site-nav__links,
   .site-nav__about-pill,
   .site-nav__end > .site-nav__github,
