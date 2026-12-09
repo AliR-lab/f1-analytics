@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- Provisional page for Case 2: the real one (charts, findings) comes in the next phase.
+     data-langs: the languages this page is written in; nav.js reads it. -->
+<html lang="en" data-langs="en,es,fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="doc_title">Case 2 · Still Point Lab</title>
+  <meta name="description" content="Who is the best driver once you take the car out of the equation? Page under construction." data-i18n-attr="content:meta_description">
+
+  <script>
+    // Sets the theme before the first paint (inline on purpose: an external file
+    // would run too late and a dark-mode visitor would see a light flash).
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    })();
+  </script>
+
+  <link rel="icon" href="../assets/brand/pebble.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/nav.css">
+
+  <style>
+    /* Same look as the home page, without the circuit: the default .ds-page background
+       (theme colours and a soft coral glow) is enough for a temporary page. */
+
+    /* Blob positions for this page: around the centred card, so its glass has colour to blur. */
+    .ds-ambient span:nth-child(1) { --x: 25vw; --y: 30vh; --size: 60vmax; --dx: 8vw;  --dy: 6vh; }
+    .ds-ambient span:nth-child(2) { --x: 80vw; --y: 70vh; --size: 55vmax; --dx: -8vw; --dy: -6vh; }
+    .ds-ambient span:nth-child(3) { --x: 70vw; --y: 20vh; --size: 40vmax; --dx: -6vw; --dy: 8vh; }
+    .ds-ambient span:nth-child(4) { --x: 20vw; --y: 85vh; --size: 40vmax; --dx: 6vw;  --dy: -6vh; }
+
+    /* Centre the card in the space left under the nav. */
+    .wip {
+      display: grid;
+      place-items: center;
+      min-height: calc(100vh - 2 * var(--bar-h) - var(--ds-space-4));
+      min-height: calc(100svh - 2 * var(--bar-h) - var(--ds-space-4));
+      padding-bottom: var(--ds-space-7);
+    }
+
+    .wip__card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--ds-space-4);
+      width: min(640px, 100%);
+      padding: clamp(28px, 5vw, 48px);
+    }
+
+    .wip__title { font-size: clamp(1.9rem, 1.3rem + 2.5vw, 3rem); }
+
+    .wip__question {
+      margin: 0;
+      font-size: var(--ds-text-lg);
+      font-weight: var(--ds-weight-bold);
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    .wip__text { margin: 0; font-weight: var(--ds-weight-thin); }
+
+    .wip__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ds-space-2);
+      margin-top: var(--ds-space-2);
+    }
+  </style>
+</head>
+<body class="ds-page">
+  <!-- Coloured blobs behind the glass (theme.css). No circuit here, so they can roam freely. -->
+  <div class="ds-ambient" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- Empty on purpose: nav.js fills it with the floating pill. -->
+  <header id="site-nav" class="site-nav"></header>
+
+  <main class="ds-container wip">
+    <section class="wip__card ds-glass-card ds-glass-card--mid" aria-labelledby="wip-title">
+      <p class="ds-eyebrow" data-i18n="eyebrow">Case 2</p>
+      <h1 class="ds-display wip__title" id="wip-title" data-i18n="title">Page under construction</h1>
+      <p class="wip__question" data-i18n="question">Who is the best driver once you take the car out of the equation?</p>
+      <p class="wip__text" data-i18n="text">The analysis is finished and its page is coming soon. In the meantime, you can read it in full in the notebook.</p>
+      <div class="wip__actions">
+        <a class="ds-btn ds-btn--accent" href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener"><span data-i18n="notebook">Read the notebook</span> <span aria-hidden="true">↗</span></a>
+        <a class="ds-btn" href="../" data-i18n="back">← Back to home</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- After the content and before the page script (which uses SiteNav). -->
+  <script src="../assets/nav.js"></script>
+
+  <script>
+    // English lives in the HTML; nav.js's helper reads it and falls back to it.
+    var translations = {
+      es: {
+        doc_title: "Caso 2 · Still Point Lab",
+        meta_description: "¿Quién es el mejor piloto si quitamos el efecto del coche? Página en construcción.",
+        eyebrow: "Caso 2",
+        title: "Página en construcción",
+        question: "¿Quién es el mejor piloto si quitamos el efecto del coche?",
+        text: "El análisis ya está terminado y su página llega muy pronto. Mientras tanto, puedes leerlo entero en el notebook.",
+        notebook: "Leer el notebook",
+        back: "← Volver a la portada"
+      },
+      fr: {
+        doc_title: "Cas 2 · Still Point Lab",
+        meta_description: "Qui est le meilleur pilote une fois l'effet de la voiture retiré ? Page en construction.",
+        eyebrow: "Cas 2",
+        title: "Page en construction",
+        question: "Qui est le meilleur pilote une fois l'effet de la voiture retiré ?",
+        text: "L'analyse est terminée et sa page arrive bientôt. En attendant, vous pouvez la lire en entier dans le notebook.",
+        notebook: "Lire le notebook",
+        back: "← Retour à l'accueil"
+      }
+    };
+
+    if (window.SiteNav) window.SiteNav.translatePage(translations);
+  </script>
+</body>
+</html>

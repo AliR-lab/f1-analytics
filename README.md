@@ -1,6 +1,10 @@
-# F1 Analytics
+# Still Point Lab
+
+*Repository: `f1-analytics`.*
 
 A hands-on learning project in data analytics, big data and AI, using Formula 1 as the common thread. Each case answers a real question with real data, step by step, from simple analysis on my laptop to pipelines, machine learning and real-time telemetry.
+
+**Website:** [alir-lab.github.io/f1-analytics](https://alir-lab.github.io/f1-analytics/)
 
 [![F1 Dominance dashboard](figures/dashboard_preview.png)](https://alir-lab.github.io/f1-analytics/case-1/)
 
@@ -9,7 +13,7 @@ A hands-on learning project in data analytics, big data and AI, using Formula 1 
 | # | Question | Explore | Status |
 |---|---|---|---|
 | 1 | Which teams dominated each era of F1? | [Dashboard](https://alir-lab.github.io/f1-analytics/case-1/) · [Report](https://alir-lab.github.io/f1-analytics/case-1/report.html) · [Notebook](notebooks/01_dominant_teams.ipynb) | ✅ Done |
-| 2 | Who is the best driver once you remove the effect of the car? | Coming soon | 🟡 In progress |
+| 2 | Who is the best driver once you remove the effect of the car? | [Notebook](notebooks/02_best_driver.ipynb) · web page coming soon | ✅ Done |
 
 ### Case 1 in a nutshell
 

@@ -1,41 +1,58 @@
 /* =====================================================================
-   theme.css: base design system shared by every page of the site.
+   theme.css: base design system of Still Point Lab, shared by every page.
 
    All tokens use the "--ds-" prefix on purpose: the Case 1 pages still
    define their own variables (--text, --accent, --glass...) and must not be
-   restyled in this phase, so the two sets have to coexist without clashing.
+   restyled yet, so the two sets have to coexist without clashing.
 
    The theme is driven by data-theme="light|dark" on <html>, which each page
    sets in a tiny inline script before first paint (no colour flash).
+   Glass values come from the approved mockups (.glass, .bubble, .t-day/.t-night).
    ===================================================================== */
+
+/* ---------- Typefaces (all SIL Open Font License, licences in fonts/OFL-*.txt) ---------- */
+/* Self-hosted: no request ever leaves the site, so no third party can track visitors.
+   Static, subset woff2 files. font-display: swap shows text at once in a system font
+   and swaps when the file arrives. URLs are relative to this file.
+   - DM Sans 400: only the brand name (subset to the letters of "still point lab").
+   - Saira 200/300/600/700: text and headings; 500: the home headline.
+   - JetBrains Mono 500: labels, figures and the split-flap board.
+   - Instrument Serif Italic: kept for later pages. */
+@font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("fonts/saira-200.woff2") format("woff2"); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("fonts/saira-300.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("fonts/saira-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("fonts/saira-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("fonts/saira-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 /* ---------- Tokens shared by both themes ---------- */
 :root {
-  /* System fonts only: nothing is downloaded and nothing third-party can track
-     visitors. "Variable" faces (SF Pro, Segoe UI Variable) render thin weights well. */
-  --ds-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --ds-font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "Segoe UI Variable Display", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ds-font-brand: "DM Sans", "Saira", system-ui, sans-serif;
+  --ds-font-sans: "Saira", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+  --ds-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ds-font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
 
-  /* Thin headings give the "techy" look; body text stays at 400 for legibility. */
+  /* Only the weights that exist as files (any other would be faked or substituted). */
+  --ds-weight-hair: 200;
   --ds-weight-thin: 300;
-  --ds-weight-regular: 400;
+  --ds-weight-regular: 300;
   --ds-weight-medium: 500;
   --ds-weight-bold: 600;
+  --ds-weight-black: 700;
 
-  /* Fluid type scale: grows with the viewport but never below a readable size. */
-  --ds-text-xs: 0.75rem;
-  --ds-text-sm: 0.875rem;
-  --ds-text-md: 1rem;
-  --ds-text-lg: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
-  --ds-text-xl: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
-  --ds-text-display: clamp(2.4rem, 1.4rem + 5vw, 4.5rem);
-  --ds-tracking-tight: -0.03em;
-  --ds-tracking-wide: 0.12em;
+  --ds-text-xs: 0.78rem;
+  --ds-text-sm: 0.9rem;
+  --ds-text-md: 1.02rem;
+  --ds-text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  --ds-text-xl: clamp(1.45rem, 1.15rem + 1.3vw, 2rem);
+  --ds-text-display: clamp(2rem, 1.2rem + 3.4vw, 4rem);
+  --ds-tracking-tight: -0.015em;
+  --ds-tracking-wide: 0.14em;
 
-  /* Spacing scale ("lots of air"): multiples of 4px. */
   --ds-space-1: 4px;
   --ds-space-2: 8px;
   --ds-space-3: 12px;
@@ -43,193 +60,158 @@
   --ds-space-5: 24px;
   --ds-space-6: 32px;
   --ds-space-7: 48px;
-  --ds-space-8: 72px;
+  --ds-space-8: 80px;
 
-  /* Very rounded corners are part of the liquid-glass style. */
   --ds-radius-sm: 10px;
   --ds-radius-md: 18px;
-  --ds-radius-lg: 28px;
+  --ds-radius-lg: 24px;
+  --ds-radius-xl: 32px;
   --ds-radius-pill: 999px;
 
-  /* Two blur strengths: the decorative layer can afford more blur than panels. */
-  --ds-blur-deco: blur(28px) saturate(170%);
-  --ds-blur-solid: blur(18px) saturate(140%);
+  /* Glass blur from the mockups: cards 22px, small bubbles 16px, both saturated 190%. */
+  --ds-g-blur: blur(22px) saturate(190%);
+  --ds-g-blur-bubble: blur(16px) saturate(190%);
 
-  /* Motion tokens: set to 0 under prefers-reduced-motion (see below). */
   --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ds-dur-fast: 150ms;
-  --ds-dur-slow: 300ms;
+  --ds-dur-slow: 320ms;
 
-  /* Minimum touch target (WCAG 2.5.5 / Apple HIG). */
   --ds-hit: 44px;
 }
 
-/* ---------- Light theme (default): sand and soft rose, deep amber accent ---------- */
-/* Every text colour was checked for WCAG AA (4.5:1) against the page background,
-   both glass levels and the strongest background glow. */
+/* ---------- Day theme (mockup .t-day) ---------- */
+/* --ds-bg is the measured border colour of the day photos (#F2E3E7), so the page and
+   the photo meet without a visible edge. The accent is the coral red of the kerbs,
+   darkened until it passes WCAG AA as text. */
 :root {
-  --ds-bg: #f6eee7;
-  --ds-bg-2: #f1e0dc;
-  --ds-glow-1: rgba(236, 195, 166, 0.55);
-  --ds-glow-2: rgba(226, 176, 184, 0.40);
+  --ds-bg: #f2e3e7;
+  --ds-text: #2a2124;
+  --ds-text-muted: #5e4d52;
+  --ds-accent: #b8323f;
+  --ds-accent-soft: rgba(184, 50, 63, 0.10);
+  --ds-on-accent: #f2e3e7;
+  --ds-focus: #b8323f;
 
-  --ds-text: #2a221d;
-  --ds-text-muted: #584a40;
-  --ds-accent: #7a4307;
-  --ds-accent-soft: rgba(122, 67, 7, 0.10);
-  --ds-on-accent: #fffaf3;
+  /* Logo: a matt pebble, black by day (radial gradient + elliptic shadow). */
+  --ds-ink1: #5a585f;
+  --ds-ink2: #1f1e23;
+  --ds-ink-shadow: rgba(60, 30, 40, 0.18);
 
-  /* Level 1, decorative: very translucent, for chrome such as the nav pill. */
-  --ds-surface-deco: rgba(255, 250, 245, 0.42);
-  /* Level 2, content: more opaque, for text, tables and charts. */
-  --ds-surface-solid: rgba(255, 251, 247, 0.80);
-  /* Solid fallbacks, used when blur is unsupported or transparency is reduced. */
-  --ds-surface-deco-fallback: #fbf4ee;
-  --ds-surface-solid-fallback: #fffaf6;
+  /* Glass recipe. */
+  --ds-g-clear: rgba(255, 255, 255, 0.16);   /* nav, bubbles, "clear" card */
+  --ds-g-mid: rgba(255, 255, 255, 0.55);     /* middle card */
+  --ds-g-solid: rgba(255, 255, 255, 0.78);   /* raised pills, "Ver más" */
+  --ds-g-dark: rgba(22, 20, 26, 0.63);       /* dark card (light text): 52% in the
+                                                mockup, raised to 63% for AA, see below */
+  --ds-g-hair: rgba(255, 255, 255, 0.65);    /* 1px border and side glints */
+  --ds-g-rim: rgba(255, 255, 255, 0.95);     /* polished top edge */
+  --ds-g-sheen: rgba(255, 255, 255, 0.45);   /* diagonal reflection, top-left */
+  --ds-g-sheen2: rgba(255, 255, 255, 0.18);  /* small glint, bottom-right */
+  --ds-g-edge: rgba(120, 70, 84, 0.18);      /* separators, tower rows, frame border */
+  --ds-g-depth: rgba(110, 60, 75, 0.22);     /* inner shadow at the bottom */
+  --ds-g-shadow: 0 2px 6px rgba(80, 40, 50, 0.08), 0 28px 60px -18px rgba(80, 40, 50, 0.30);
+  --ds-g-opaque: rgba(255, 255, 255, 0.94);  /* cards opened over text (menu, about) */
 
-  --ds-border: rgba(255, 255, 255, 0.70);
-  --ds-border-strong: rgba(90, 60, 40, 0.14);
-  --ds-highlight: rgba(255, 255, 255, 0.75);
-  --ds-shadow-sm: 0 2px 8px rgba(90, 60, 40, 0.08);
-  --ds-shadow-md: 0 10px 36px rgba(90, 60, 40, 0.14);
-  --ds-focus: rgba(122, 67, 7, 0.55);
+  --ds-blob1: rgba(232, 115, 127, 0.34);     /* coral */
+  --ds-blob2: rgba(242, 170, 192, 0.45);     /* cherry pink */
+  --ds-blob3: rgba(124, 196, 200, 0.28);     /* water teal */
 
   color-scheme: light;
 }
 
-/* ---------- Dark theme: amber and gold on graphite ---------- */
+/* ---------- Night theme (mockup .t-night) ---------- */
 :root[data-theme="dark"] {
-  --ds-bg: #131215;
-  --ds-bg-2: #1c1a1f;
-  --ds-glow-1: rgba(240, 180, 76, 0.16);
-  --ds-glow-2: rgba(200, 120, 70, 0.10);
+  --ds-bg: #2e2e37;
+  --ds-text: #f4f0f1;
+  --ds-text-muted: #c4bcc0;
+  --ds-accent: #ff8a8f;
+  --ds-accent-soft: rgba(255, 138, 143, 0.13);
+  --ds-on-accent: #2e2e37;
+  --ds-focus: #ff8a8f;
 
-  --ds-text: #f4eee5;
-  --ds-text-muted: #b5ab9f;
-  --ds-accent: #f0b44c;
-  --ds-accent-soft: rgba(240, 180, 76, 0.12);
-  --ds-on-accent: #1c1408;
+  --ds-ink1: #ffffff;
+  --ds-ink2: #cfcacd;
+  --ds-ink-shadow: rgba(0, 0, 0, 0.35);
 
-  --ds-surface-deco: rgba(42, 39, 46, 0.42);
-  --ds-surface-solid: rgba(30, 28, 33, 0.82);
-  --ds-surface-deco-fallback: #221f25;
-  --ds-surface-solid-fallback: #1e1c21;
+  --ds-g-clear: rgba(255, 255, 255, 0.07);
+  --ds-g-mid: rgba(34, 34, 42, 0.58);
+  --ds-g-solid: rgba(34, 34, 42, 0.80);
+  --ds-g-dark: rgba(22, 20, 26, 0.52);
+  --ds-g-hair: rgba(255, 255, 255, 0.24);
+  --ds-g-rim: rgba(255, 255, 255, 0.38);
+  --ds-g-sheen: rgba(255, 255, 255, 0.16);
+  --ds-g-sheen2: rgba(255, 255, 255, 0.06);
+  --ds-g-edge: rgba(255, 255, 255, 0.14);
+  --ds-g-depth: rgba(0, 0, 0, 0.45);
+  --ds-g-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 30px 64px -18px rgba(0, 0, 0, 0.65);
+  --ds-g-opaque: rgba(36, 36, 43, 0.95);
 
-  --ds-border: rgba(255, 240, 220, 0.12);
-  --ds-border-strong: rgba(255, 240, 220, 0.18);
-  --ds-highlight: rgba(255, 240, 220, 0.08);
-  --ds-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --ds-shadow-md: 0 12px 40px rgba(0, 0, 0, 0.50);
-  --ds-focus: rgba(240, 180, 76, 0.60);
+  --ds-blob1: rgba(255, 138, 143, 0.22);
+  --ds-blob2: rgba(230, 150, 175, 0.18);
+  --ds-blob3: rgba(90, 170, 176, 0.18);
 
   color-scheme: dark;
 }
 
 /* ---------- Accessibility overrides on the tokens ---------- */
-
-/* Browsers without backdrop-filter would show text over an unblurred, busy
-   background: swap the translucent surfaces for solid ones. */
+/* Browsers without backdrop-filter, or people who ask for less transparency: every
+   glass surface becomes solid (the text keeps its contrast on the page colour). */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root, :root[data-theme="dark"] {
-    --ds-surface-deco: var(--ds-surface-deco-fallback);
-    --ds-surface-solid: var(--ds-surface-solid-fallback);
-  }
+  :root { --ds-g-clear: rgba(255, 255, 255, 0.85); --ds-g-mid: rgba(255, 255, 255, 0.9); }
+  :root[data-theme="dark"] { --ds-g-clear: rgba(40, 40, 48, 0.92); --ds-g-mid: rgba(40, 40, 48, 0.94); }
 }
 
-/* People who ask the OS for less transparency get solid panels and no blur. */
 @media (prefers-reduced-transparency: reduce) {
-  :root, :root[data-theme="dark"] {
-    --ds-surface-deco: var(--ds-surface-deco-fallback);
-    --ds-surface-solid: var(--ds-surface-solid-fallback);
-    --ds-blur-deco: none;
-    --ds-blur-solid: none;
-  }
+  :root { --ds-g-clear: #fbf6f7; --ds-g-mid: #ffffff; --ds-g-solid: #ffffff; --ds-g-dark: #2a2730; --ds-g-blur: none; --ds-g-blur-bubble: none; }
+  :root[data-theme="dark"] { --ds-g-clear: #34343e; --ds-g-mid: #2a2a32; --ds-g-solid: #2a2a32; --ds-g-dark: #1c1b21; }
 }
 
-/* People who ask for less motion see every change instantly. */
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --ds-dur-fast: 0ms;
-    --ds-dur-slow: 0ms;
-  }
+  :root { --ds-dur-fast: 0ms; --ds-dur-slow: 0ms; }
 }
 
 /* =====================================================================
-   Opt-in building blocks. They are classes, not element selectors, so the
-   Case 1 pages (which only load this file for the nav) are not affected.
+   Building blocks (classes, so the Case 1 pages are not affected)
    ===================================================================== */
 
-/* Page shell: background made only of gradients (no photos, no logos). */
 .ds-page {
   margin: 0;
   min-height: 100vh;
   font-family: var(--ds-font-sans);
   font-weight: var(--ds-weight-regular);
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--ds-text);
   background: var(--ds-bg);
   -webkit-font-smoothing: antialiased;
-}
-
-/* Fixed layer behind everything: it is what the glass panels blur. */
-.ds-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60vmax 50vmax at 10% 0%, var(--ds-glow-1), transparent 60%),
-    radial-gradient(55vmax 45vmax at 95% 85%, var(--ds-glow-2), transparent 60%),
-    linear-gradient(160deg, var(--ds-bg), var(--ds-bg-2));
+  font-synthesis: none;
 }
 
 .ds-page *, .ds-page *::before, .ds-page *::after { box-sizing: border-box; }
-
 .ds-page a { color: var(--ds-accent); text-underline-offset: 0.2em; }
+.ds-page :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
 
-.ds-page :focus-visible {
-  outline: 2px solid var(--ds-focus);
-  outline-offset: 3px;
+/* Text for screen readers only (the visual version is drawn). */
+.ds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* Centred column with comfortable side gutters (16px on phones). */
-.ds-container {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 var(--ds-space-4);
-}
+.ds-container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 var(--ds-space-4); }
+@media (min-width: 700px) { .ds-container { padding: 0 var(--ds-space-6); } }
 
-/* Shared glass recipe: thin light border, inner top highlight, soft drop shadow. */
-.ds-glass,
-.ds-panel {
-  border: 1px solid var(--ds-border);
-  box-shadow: inset 0 1px 0 var(--ds-highlight), var(--ds-shadow-md);
-}
-
-/* Level 1: decorative glass (more transparent, stronger blur). */
-.ds-glass {
-  background: var(--ds-surface-deco);
-  -webkit-backdrop-filter: var(--ds-blur-deco);
-  backdrop-filter: var(--ds-blur-deco);
-  border-radius: var(--ds-radius-lg);
-}
-
-/* Level 2: content glass (more opaque, so long text stays easy to read). */
-.ds-panel {
-  background: var(--ds-surface-solid);
-  -webkit-backdrop-filter: var(--ds-blur-solid);
-  backdrop-filter: var(--ds-blur-solid);
-  border-radius: var(--ds-radius-lg);
-}
-
-/* Small uppercase label above titles. */
 .ds-eyebrow {
   margin: 0;
-  color: var(--ds-accent);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: var(--ds-tracking-wide);
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -237,60 +219,189 @@
   margin: 0;
   font-family: var(--ds-font-display);
   font-size: var(--ds-text-display);
-  font-weight: var(--ds-weight-thin);
+  font-weight: var(--ds-weight-bold);
   letter-spacing: var(--ds-tracking-tight);
-  line-height: 1.05;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
-.ds-lead {
-  margin: 0;
-  max-width: 60ch;
-  color: var(--ds-text-muted);
-  font-size: var(--ds-text-lg);
-  font-weight: var(--ds-weight-thin);
+/* ---------- Glass card (mockup .glass) ---------- */
+/* 1px white border, polished top edge, thin glints on the sides and the bottom, a
+   soft inner shadow along the bottom, a diagonal reflection (::before: white from
+   45% to 0 and a small glint in the opposite corner) and a wide outer shadow.
+   Tint: --tint (clear by default). Only shadows and gradients: no masks, so no
+   extra compositing layers. */
+.ds-glass-card {
+  --tint: var(--ds-g-clear);
+  --sheen-a: var(--ds-g-sheen);
+  --sheen-b: var(--ds-g-sheen2);
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--ds-g-hair);
+  border-radius: var(--ds-radius-lg);
+  background: var(--tint);
+  -webkit-backdrop-filter: var(--ds-g-blur);
+  backdrop-filter: var(--ds-g-blur);
+  box-shadow:
+    inset 0 1.5px 0 var(--ds-g-rim),
+    inset 1px 0 0 var(--ds-g-hair),
+    inset 0 -1px 0 var(--ds-g-hair),
+    inset 0 -22px 30px -24px var(--ds-g-depth),
+    var(--ds-g-shadow);
+  color: var(--ds-text);
 }
 
-/* Pill-shaped button; the filled variant carries the single accent colour. */
+.ds-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--sheen-a) 0%, rgba(255, 255, 255, 0) 42%,
+    rgba(255, 255, 255, 0) 70%, var(--sheen-b) 100%);
+  pointer-events: none;
+}
+
+/* Middle level: 55% by day, 58% by night (mockup; AA measured on the photo). */
+.ds-glass-card--mid { --tint: var(--ds-g-mid); }
+
+/* Dark card with light text in both themes. By day the mockup's 52% tint and 45%
+   sheen gave 1.8:1 on the brightest blurred spot: tint raised to 63% and sheen
+   lowered to 6% (measured: AA). By night 52% passes (5.3:1). */
+.ds-glass-card--dark {
+  --tint: var(--ds-g-dark);
+  --sheen-a: rgba(255, 255, 255, 0.06);
+  --sheen-b: rgba(255, 255, 255, 0.04);
+  color: #f4f0f1;
+}
+
+:root[data-theme="dark"] .ds-glass-card--dark { --sheen-a: rgba(255, 255, 255, 0.16); --sheen-b: rgba(255, 255, 255, 0.06); }
+
+/* The "clear" card at night: white text on 7% white failed AA over the lit cherry
+   trees (2.6:1). It becomes a 33% graphite glass with a 10% reflection (measured: AA).
+   Cards only: the nav and bubbles keep the mockup's 7% (they sit on the plain top). */
+:root[data-theme="dark"] .ds-glass-card:not(.ds-glass-card--mid):not(.ds-glass-card--dark) {
+  --tint: rgba(34, 34, 42, 0.33);
+  --sheen-a: rgba(255, 255, 255, 0.10);
+}
+
+/* ---------- Bubble (mockup .bubble): round buttons, pills, the nav ---------- */
+.ds-bubble {
+  border: 1px solid var(--ds-g-hair);
+  background: var(--ds-g-clear);
+  -webkit-backdrop-filter: var(--ds-g-blur-bubble);
+  backdrop-filter: var(--ds-g-blur-bubble);
+  box-shadow:
+    inset 0 1.5px 0 var(--ds-g-rim),
+    inset 0 -8px 12px -8px var(--ds-g-depth),
+    0 8px 18px -8px rgba(40, 20, 30, 0.45);
+  color: var(--ds-text);
+}
+
+/* Round icon button (46px, as in the mockup). */
+.ds-round {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ds-round svg { width: 20px; height: 20px; }
+
+/* Raised element (active tab, "Ver más", toggle): lighter, with a top highlight. */
+.ds-raised {
+  background: var(--ds-g-solid);
+  box-shadow: inset 0 1px 0 var(--ds-g-rim), 0 6px 14px -6px rgba(40, 20, 30, 0.4);
+}
+
+/* ---------- Tabs (sections) ---------- */
+.ds-tabs { display: flex; gap: 2px; margin: 0; padding: 4px; border-radius: var(--ds-radius-pill); list-style: none; }
+.ds-tabs li { display: flex; }
+
+.ds-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  color: var(--ds-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 300;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 44px touch target around the 38px tab. */
+.ds-tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
+
+.ds-tab[aria-current="page"],
+.ds-tab[aria-pressed="true"] {
+  font-weight: 600;
+  background: var(--ds-g-solid);
+  box-shadow: inset 0 1px 0 var(--ds-g-rim), 0 6px 14px -6px rgba(40, 20, 30, 0.4);
+}
+
+/* ---------- Pill button (page level) ---------- */
 .ds-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--ds-space-2);
   min-height: var(--ds-hit);
   padding: 0 var(--ds-space-5);
   border-radius: var(--ds-radius-pill);
-  border: 1px solid var(--ds-border-strong);
+  border: 1px solid var(--ds-g-hair);
+  background: var(--ds-g-solid);
+  box-shadow: inset 0 1px 0 var(--ds-g-rim), 0 6px 14px -6px rgba(40, 20, 30, 0.4);
   color: var(--ds-text);
+  font: inherit;
   font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-medium);
+  font-weight: var(--ds-weight-bold);
   text-decoration: none;
-  transition: transform var(--ds-dur-fast) var(--ds-ease),
-    background-color var(--ds-dur-fast) var(--ds-ease);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .ds-page a.ds-btn { color: var(--ds-text); text-decoration: none; }
 
-.ds-btn:hover { background: var(--ds-accent-soft); }
-
 .ds-page a.ds-btn--accent,
-.ds-btn--accent {
-  border-color: transparent;
-  background: var(--ds-accent);
-  color: var(--ds-on-accent);
+.ds-btn--accent { border-color: transparent; background: var(--ds-accent); color: var(--ds-on-accent); }
+
+.ds-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ---------- Ambient blobs (Case 2 page) ---------- */
+.ds-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+
+.ds-ambient span {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  width: var(--size, 60vmax);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  transform: translate(-50%, -50%);
+  animation: ds-drift var(--t, 45s) ease-in-out infinite alternate;
 }
 
-.ds-btn--accent:hover { background: var(--ds-accent); transform: translateY(-1px); }
+.ds-ambient span:nth-child(1) { --c: var(--ds-blob1); --t: 48s; }
+.ds-ambient span:nth-child(2) { --c: var(--ds-blob2); --t: 56s; }
+.ds-ambient span:nth-child(3) { --c: var(--ds-blob3); --t: 40s; }
+.ds-ambient span:nth-child(4) { --c: var(--ds-blob2); --t: 60s; }
 
-/* Small status badge ("Under construction", "Coming soon"). */
-.ds-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  border: 1px solid var(--ds-border-strong);
-  background: var(--ds-accent-soft);
-  color: var(--ds-text);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-medium);
-  letter-spacing: 0.02em;
+@keyframes ds-drift {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to   { transform: translate(calc(-50% + var(--dx, 6vw)), calc(-50% + var(--dy, 4vh))) scale(1.12); }
 }
+
+@media (prefers-reduced-motion: reduce) { .ds-ambient span { animation: none; } }

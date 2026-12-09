@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Still Point Lab logo: a matt pebble, almost round but organic, with a soft
+       radial gradient and an elliptic shadow under it (as in the approved mockup).
+       Used as the favicon. As an image file it cannot read the page theme, so it
+       follows the system preference: black on light, white on dark. Inside the pages
+       the same shape is drawn inline by nav.js and follows the site's own theme. -->
+  <style>
+    .s1 { stop-color: #5a585f; } .s2 { stop-color: #1f1e23; } .sh { fill: rgba(60, 30, 40, .18); }
+    @media (prefers-color-scheme: dark) {
+      .s1 { stop-color: #ffffff; } .s2 { stop-color: #cfcacd; } .sh { fill: rgba(0, 0, 0, .35); }
+    }
+  </style>
+  <defs>
+    <radialGradient id="peb" cx="38%" cy="32%" r="75%">
+      <stop offset="0" class="s1"/>
+      <stop offset="1" class="s2"/>
+    </radialGradient>
+  </defs>
+  <ellipse class="sh" cx="12.4" cy="21" rx="7" ry="1.6"/>
+  <path d="M12.6 3.2c4.6.3 8.2 3.9 8 8.7-.2 4.9-3.9 8.6-8.8 8.5-4.7-.1-8.3-3.7-8.2-8.6.1-5 4-8.9 9-8.6z" fill="url(#peb)"/>
+</svg>
