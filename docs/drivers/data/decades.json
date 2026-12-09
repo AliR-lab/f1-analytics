@@ -1,0 +1,102 @@
+{
+  "mixed_cars": [
+    {
+      "decade": 1950,
+      "mixed_engines": 29,
+      "mixed_tyres": 61,
+      "mixed_cases": 87
+    },
+    {
+      "decade": 1960,
+      "mixed_engines": 141,
+      "mixed_tyres": 71,
+      "mixed_cases": 182
+    },
+    {
+      "decade": 1970,
+      "mixed_engines": 31,
+      "mixed_tyres": 63,
+      "mixed_cases": 81
+    },
+    {
+      "decade": 1980,
+      "mixed_engines": 26,
+      "mixed_tyres": 0,
+      "mixed_cases": 26
+    },
+    {
+      "decade": 1990,
+      "mixed_engines": 0,
+      "mixed_tyres": 0,
+      "mixed_cases": 0
+    },
+    {
+      "decade": 2000,
+      "mixed_engines": 0,
+      "mixed_tyres": 0,
+      "mixed_cases": 0
+    },
+    {
+      "decade": 2010,
+      "mixed_engines": 0,
+      "mixed_tyres": 0,
+      "mixed_cases": 0
+    },
+    {
+      "decade": 2020,
+      "mixed_engines": 0,
+      "mixed_tyres": 0,
+      "mixed_cases": 0
+    }
+  ],
+  "duels_by_entrant": [
+    {
+      "decade": 1950,
+      "same_entrant": 1252,
+      "different_entrant": 1239,
+      "no_entrant_data": 0
+    },
+    {
+      "decade": 1960,
+      "same_entrant": 840,
+      "different_entrant": 1221,
+      "no_entrant_data": 0
+    },
+    {
+      "decade": 1970,
+      "same_entrant": 1491,
+      "different_entrant": 911,
+      "no_entrant_data": 0
+    },
+    {
+      "decade": 1980,
+      "same_entrant": 1893,
+      "different_entrant": 27,
+      "no_entrant_data": 0
+    },
+    {
+      "decade": 1990,
+      "same_entrant": 2015,
+      "different_entrant": 0,
+      "no_entrant_data": 0
+    },
+    {
+      "decade": 2000,
+      "same_entrant": 1749,
+      "different_entrant": 0,
+      "no_entrant_data": 60
+    },
+    {
+      "decade": 2010,
+      "same_entrant": 2039,
+      "different_entrant": 0,
+      "no_entrant_data": 26
+    },
+    {
+      "decade": 2020,
+      "same_entrant": 1503,
+      "different_entrant": 0,
+      "no_entrant_data": 18
+    }
+  ]
+}

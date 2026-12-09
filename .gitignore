@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # Datos
-data/
+/data/
 
 # Jupyter
 .ipynb_checkpoints/

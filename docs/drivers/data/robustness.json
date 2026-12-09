@@ -1,0 +1,182 @@
+[
+  {
+    "driver": "ayrton-senna",
+    "main": 1,
+    "three_seasons": 1,
+    "null_as_loss": 1,
+    "old_teammate_rule": 1,
+    "race": 4,
+    "name": "Ayrton Senna"
+  },
+  {
+    "driver": "michael-schumacher",
+    "main": 2,
+    "three_seasons": 2,
+    "null_as_loss": 2,
+    "old_teammate_rule": 2,
+    "race": 3,
+    "name": "Michael Schumacher"
+  },
+  {
+    "driver": "lewis-hamilton",
+    "main": 3,
+    "three_seasons": 5,
+    "null_as_loss": 4,
+    "old_teammate_rule": 3,
+    "race": 5,
+    "name": "Lewis Hamilton"
+  },
+  {
+    "driver": "max-verstappen",
+    "main": 4,
+    "three_seasons": 3,
+    "null_as_loss": 3,
+    "old_teammate_rule": 4,
+    "race": 2,
+    "name": "Max Verstappen"
+  },
+  {
+    "driver": "george-russell",
+    "main": 5,
+    "three_seasons": 4,
+    "null_as_loss": 6,
+    "old_teammate_rule": 6,
+    "race": 7,
+    "name": "George Russell"
+  },
+  {
+    "driver": "alain-prost",
+    "main": 6,
+    "three_seasons": 6,
+    "null_as_loss": 5,
+    "old_teammate_rule": 5,
+    "race": 11,
+    "name": "Alain Prost"
+  },
+  {
+    "driver": "nico-rosberg",
+    "main": 7,
+    "three_seasons": 8,
+    "null_as_loss": 8,
+    "old_teammate_rule": 7,
+    "race": 14,
+    "name": "Nico Rosberg"
+  },
+  {
+    "driver": "fernando-alonso",
+    "main": 8,
+    "three_seasons": 7,
+    "null_as_loss": 7,
+    "old_teammate_rule": 8,
+    "race": 1,
+    "name": "Fernando Alonso"
+  },
+  {
+    "driver": "nigel-mansell",
+    "main": 9,
+    "three_seasons": 11,
+    "null_as_loss": 9,
+    "old_teammate_rule": 10,
+    "race": 12,
+    "name": "Nigel Mansell"
+  },
+  {
+    "driver": "rubens-barrichello",
+    "main": 10,
+    "three_seasons": 10,
+    "null_as_loss": 10,
+    "old_teammate_rule": 13,
+    "race": 60,
+    "name": "Rubens Barrichello"
+  },
+  {
+    "driver": "gerhard-berger",
+    "main": 11,
+    "three_seasons": 13,
+    "null_as_loss": 11,
+    "old_teammate_rule": 14,
+    "race": 39,
+    "name": "Gerhard Berger"
+  },
+  {
+    "driver": "juan-manuel-fangio",
+    "main": 12,
+    "three_seasons": 12,
+    "null_as_loss": 12,
+    "old_teammate_rule": 12,
+    "race": 8,
+    "name": "Juan Manuel Fangio"
+  },
+  {
+    "driver": "keke-rosberg",
+    "main": 13,
+    "three_seasons": 9,
+    "null_as_loss": 13,
+    "old_teammate_rule": 15,
+    "race": 56,
+    "name": "Keke Rosberg"
+  },
+  {
+    "driver": "jim-clark",
+    "main": 14,
+    "three_seasons": 15,
+    "null_as_loss": 14,
+    "old_teammate_rule": 9,
+    "race": 19,
+    "name": "Jim Clark"
+  },
+  {
+    "driver": "nelson-piquet",
+    "main": 15,
+    "three_seasons": 14,
+    "null_as_loss": 15,
+    "old_teammate_rule": 16,
+    "race": 17,
+    "name": "Nelson Piquet"
+  },
+  {
+    "driver": "jackie-stewart",
+    "main": 16,
+    "three_seasons": 16,
+    "null_as_loss": 16,
+    "old_teammate_rule": 11,
+    "race": 16,
+    "name": "Jackie Stewart"
+  },
+  {
+    "driver": "sebastian-vettel",
+    "main": 17,
+    "three_seasons": 19,
+    "null_as_loss": 17,
+    "old_teammate_rule": 20,
+    "race": 6,
+    "name": "Sebastian Vettel"
+  },
+  {
+    "driver": "lando-norris",
+    "main": 18,
+    "three_seasons": 20,
+    "null_as_loss": 18,
+    "old_teammate_rule": 24,
+    "race": 20,
+    "name": "Lando Norris"
+  },
+  {
+    "driver": "ronnie-peterson",
+    "main": 19,
+    "three_seasons": 18,
+    "null_as_loss": 19,
+    "old_teammate_rule": 18,
+    "race": 26,
+    "name": "Ronnie Peterson"
+  },
+  {
+    "driver": "emerson-fittipaldi",
+    "main": 20,
+    "three_seasons": 22,
+    "null_as_loss": 20,
+    "old_teammate_rule": 22,
+    "race": 29,
+    "name": "Emerson Fittipaldi"
+  }
+]

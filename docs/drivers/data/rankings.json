@@ -1,0 +1,2528 @@
+{
+  "qualifying": [
+    {
+      "driver": "ayrton-senna",
+      "name": "Ayrton Senna",
+      "position": 1,
+      "elo": 2064.3,
+      "races": 158
+    },
+    {
+      "driver": "michael-schumacher",
+      "name": "Michael Schumacher",
+      "position": 2,
+      "elo": 2015.3,
+      "races": 305
+    },
+    {
+      "driver": "lewis-hamilton",
+      "name": "Lewis Hamilton",
+      "position": 3,
+      "elo": 1902.3,
+      "races": 398
+    },
+    {
+      "driver": "max-verstappen",
+      "name": "Max Verstappen",
+      "position": 4,
+      "elo": 1900.5,
+      "races": 244
+    },
+    {
+      "driver": "george-russell",
+      "name": "George Russell",
+      "position": 5,
+      "elo": 1859.3,
+      "races": 173
+    },
+    {
+      "driver": "alain-prost",
+      "name": "Alain Prost",
+      "position": 6,
+      "elo": 1857.1,
+      "races": 201
+    },
+    {
+      "driver": "nico-rosberg",
+      "name": "Nico Rosberg",
+      "position": 7,
+      "elo": 1847.1,
+      "races": 201
+    },
+    {
+      "driver": "fernando-alonso",
+      "name": "Fernando Alonso",
+      "position": 8,
+      "elo": 1836.7,
+      "races": 438
+    },
+    {
+      "driver": "nigel-mansell",
+      "name": "Nigel Mansell",
+      "position": 9,
+      "elo": 1813.2,
+      "races": 183
+    },
+    {
+      "driver": "rubens-barrichello",
+      "name": "Rubens Barrichello",
+      "position": 10,
+      "elo": 1805.9,
+      "races": 325
+    },
+    {
+      "driver": "gerhard-berger",
+      "name": "Gerhard Berger",
+      "position": 11,
+      "elo": 1801.9,
+      "races": 207
+    },
+    {
+      "driver": "juan-manuel-fangio",
+      "name": "Juan Manuel Fangio",
+      "position": 12,
+      "elo": 1797.1,
+      "races": 50
+    },
+    {
+      "driver": "keke-rosberg",
+      "name": "Keke Rosberg",
+      "position": 13,
+      "elo": 1795.8,
+      "races": 111
+    },
+    {
+      "driver": "jim-clark",
+      "name": "Jim Clark",
+      "position": 14,
+      "elo": 1791.7,
+      "races": 67
+    },
+    {
+      "driver": "nelson-piquet",
+      "name": "Nelson Piquet",
+      "position": 15,
+      "elo": 1790.2,
+      "races": 203
+    },
+    {
+      "driver": "jackie-stewart",
+      "name": "Jackie Stewart",
+      "position": 16,
+      "elo": 1778.1,
+      "races": 89
+    },
+    {
+      "driver": "sebastian-vettel",
+      "name": "Sebastian Vettel",
+      "position": 17,
+      "elo": 1772.5,
+      "races": 290
+    },
+    {
+      "driver": "lando-norris",
+      "name": "Lando Norris",
+      "position": 18,
+      "elo": 1758.1,
+      "races": 174
+    },
+    {
+      "driver": "ronnie-peterson",
+      "name": "Ronnie Peterson",
+      "position": 19,
+      "elo": 1754.3,
+      "races": 113
+    },
+    {
+      "driver": "emerson-fittipaldi",
+      "name": "Emerson Fittipaldi",
+      "position": 20,
+      "elo": 1752.7,
+      "races": 92
+    },
+    {
+      "driver": "jean-alesi",
+      "name": "Jean Alesi",
+      "position": 21,
+      "elo": 1747.4,
+      "races": 201
+    },
+    {
+      "driver": "valtteri-bottas",
+      "name": "Valtteri Bottas",
+      "position": 22,
+      "elo": 1746.6,
+      "races": 265
+    },
+    {
+      "driver": "john-surtees",
+      "name": "John Surtees",
+      "position": 23,
+      "elo": 1742.6,
+      "races": 67
+    },
+    {
+      "driver": "dan-gurney",
+      "name": "Dan Gurney",
+      "position": 24,
+      "elo": 1742.3,
+      "races": 63
+    },
+    {
+      "driver": "jacques-villeneuve",
+      "name": "Jacques Villeneuve",
+      "position": 25,
+      "elo": 1742.0,
+      "races": 163
+    },
+    {
+      "driver": "mark-webber",
+      "name": "Mark Webber",
+      "position": 26,
+      "elo": 1740.9,
+      "races": 215
+    },
+    {
+      "driver": "charles-leclerc",
+      "name": "Charles Leclerc",
+      "position": 27,
+      "elo": 1740.8,
+      "races": 194
+    },
+    {
+      "driver": "graham-hill",
+      "name": "Graham Hill",
+      "position": 28,
+      "elo": 1740.4,
+      "races": 148
+    },
+    {
+      "driver": "jenson-button",
+      "name": "Jenson Button",
+      "position": 29,
+      "elo": 1734.8,
+      "races": 301
+    },
+    {
+      "driver": "kimi-raikkonen",
+      "name": "Kimi Räikkönen",
+      "position": 30,
+      "elo": 1731.8,
+      "races": 345
+    },
+    {
+      "driver": "nico-hulkenberg",
+      "name": "Nico Hülkenberg",
+      "position": 31,
+      "elo": 1725.1,
+      "races": 270
+    },
+    {
+      "driver": "jarno-trulli",
+      "name": "Jarno Trulli",
+      "position": 32,
+      "elo": 1722.5,
+      "races": 251
+    },
+    {
+      "driver": "mika-hakkinen",
+      "name": "Mika Häkkinen",
+      "position": 33,
+      "elo": 1720.5,
+      "races": 165
+    },
+    {
+      "driver": "felipe-massa",
+      "name": "Felipe Massa",
+      "position": 34,
+      "elo": 1705.8,
+      "races": 267
+    },
+    {
+      "driver": "riccardo-patrese",
+      "name": "Riccardo Patrese",
+      "position": 35,
+      "elo": 1703.6,
+      "races": 249
+    },
+    {
+      "driver": "jochen-rindt",
+      "name": "Jochen Rindt",
+      "position": 36,
+      "elo": 1700.7,
+      "races": 61
+    },
+    {
+      "driver": "pierluigi-martini",
+      "name": "Pierluigi Martini",
+      "position": 37,
+      "elo": 1690.4,
+      "races": 107
+    },
+    {
+      "driver": "niki-lauda",
+      "name": "Niki Lauda",
+      "position": 38,
+      "elo": 1682.4,
+      "races": 173
+    },
+    {
+      "driver": "heinz-harald-frentzen",
+      "name": "Heinz-Harald Frentzen",
+      "position": 39,
+      "elo": 1679.7,
+      "races": 156
+    },
+    {
+      "driver": "chris-amon",
+      "name": "Chris Amon",
+      "position": 40,
+      "elo": 1678.4,
+      "races": 60
+    },
+    {
+      "driver": "carlos-sainz-jr",
+      "name": "Carlos Sainz Jr.",
+      "position": 41,
+      "elo": 1675.6,
+      "races": 249
+    },
+    {
+      "driver": "michele-alboreto",
+      "name": "Michele Alboreto",
+      "position": 42,
+      "elo": 1675.6,
+      "races": 205
+    },
+    {
+      "driver": "stirling-moss",
+      "name": "Stirling Moss",
+      "position": 43,
+      "elo": 1674.8,
+      "races": 42
+    },
+    {
+      "driver": "olivier-panis",
+      "name": "Olivier Panis",
+      "position": 44,
+      "elo": 1670.3,
+      "races": 154
+    },
+    {
+      "driver": "stefano-modena",
+      "name": "Stefano Modena",
+      "position": 45,
+      "elo": 1665.4,
+      "races": 73
+    },
+    {
+      "driver": "johnny-herbert",
+      "name": "Johnny Herbert",
+      "position": 46,
+      "elo": 1664.4,
+      "races": 164
+    },
+    {
+      "driver": "carlos-reutemann",
+      "name": "Carlos Reutemann",
+      "position": 47,
+      "elo": 1662.2,
+      "races": 146
+    },
+    {
+      "driver": "alessandro-nannini",
+      "name": "Alessandro Nannini",
+      "position": 48,
+      "elo": 1661.3,
+      "races": 78
+    },
+    {
+      "driver": "denny-hulme",
+      "name": "Denny Hulme",
+      "position": 49,
+      "elo": 1657.3,
+      "races": 107
+    },
+    {
+      "driver": "mario-andretti",
+      "name": "Mario Andretti",
+      "position": 50,
+      "elo": 1656.7,
+      "races": 110
+    },
+    {
+      "driver": "pierre-gasly",
+      "name": "Pierre Gasly",
+      "position": 51,
+      "elo": 1656.1,
+      "races": 191
+    },
+    {
+      "driver": "alberto-ascari",
+      "name": "Alberto Ascari",
+      "position": 52,
+      "elo": 1654.0,
+      "races": 31
+    },
+    {
+      "driver": "giancarlo-fisichella",
+      "name": "Giancarlo Fisichella",
+      "position": 53,
+      "elo": 1653.2,
+      "races": 227
+    },
+    {
+      "driver": "romain-grosjean",
+      "name": "Romain Grosjean",
+      "position": 54,
+      "elo": 1652.4,
+      "races": 171
+    },
+    {
+      "driver": "james-hunt",
+      "name": "James Hunt",
+      "position": 55,
+      "elo": 1650.3,
+      "races": 53
+    },
+    {
+      "driver": "adrian-sutil",
+      "name": "Adrian Sutil",
+      "position": 56,
+      "elo": 1648.6,
+      "races": 126
+    },
+    {
+      "driver": "daniel-ricciardo",
+      "name": "Daniel Ricciardo",
+      "position": 57,
+      "elo": 1648.1,
+      "races": 249
+    },
+    {
+      "driver": "eddie-irvine",
+      "name": "Eddie Irvine",
+      "position": 58,
+      "elo": 1643.2,
+      "races": 146
+    },
+    {
+      "driver": "nick-heidfeld",
+      "name": "Nick Heidfeld",
+      "position": 59,
+      "elo": 1641.7,
+      "races": 172
+    },
+    {
+      "driver": "jack-brabham",
+      "name": "Jack Brabham",
+      "position": 60,
+      "elo": 1640.3,
+      "races": 113
+    },
+    {
+      "driver": "thierry-boutsen",
+      "name": "Thierry Boutsen",
+      "position": 61,
+      "elo": 1639.0,
+      "races": 157
+    },
+    {
+      "driver": "jacques-laffite",
+      "name": "Jacques Laffite",
+      "position": 62,
+      "elo": 1638.2,
+      "races": 131
+    },
+    {
+      "driver": "alexander-albon",
+      "name": "Alexander Albon",
+      "position": 63,
+      "elo": 1635.3,
+      "races": 130
+    },
+    {
+      "driver": "sergio-perez",
+      "name": "Sergio Pérez",
+      "position": 64,
+      "elo": 1633.3,
+      "races": 304
+    },
+    {
+      "driver": "martin-brundle",
+      "name": "Martin Brundle",
+      "position": 65,
+      "elo": 1628.8,
+      "races": 145
+    },
+    {
+      "driver": "john-watson",
+      "name": "John Watson",
+      "position": 66,
+      "elo": 1627.8,
+      "races": 109
+    },
+    {
+      "driver": "elio-de-angelis",
+      "name": "Elio de Angelis",
+      "position": 67,
+      "elo": 1626.0,
+      "races": 87
+    },
+    {
+      "driver": "philippe-alliot",
+      "name": "Philippe Alliot",
+      "position": 68,
+      "elo": 1625.2,
+      "races": 98
+    },
+    {
+      "driver": "esteban-ocon",
+      "name": "Esteban Ocon",
+      "position": 69,
+      "elo": 1619.2,
+      "races": 192
+    },
+    {
+      "driver": "alan-jones",
+      "name": "Alan Jones",
+      "position": 70,
+      "elo": 1617.4,
+      "races": 78
+    },
+    {
+      "driver": "andrea-de-cesaris",
+      "name": "Andrea de Cesaris",
+      "position": 71,
+      "elo": 1616.7,
+      "races": 194
+    },
+    {
+      "driver": "nicola-larini",
+      "name": "Nicola Larini",
+      "position": 72,
+      "elo": 1613.0,
+      "races": 34
+    },
+    {
+      "driver": "derek-warwick",
+      "name": "Derek Warwick",
+      "position": 73,
+      "elo": 1610.1,
+      "races": 158
+    },
+    {
+      "driver": "jean-behra",
+      "name": "Jean Behra",
+      "position": 74,
+      "elo": 1608.1,
+      "races": 51
+    },
+    {
+      "driver": "bruce-mclaren",
+      "name": "Bruce McLaren",
+      "position": 75,
+      "elo": 1606.6,
+      "races": 92
+    },
+    {
+      "driver": "jean-pierre-jarier",
+      "name": "Jean-Pierre Jarier",
+      "position": 76,
+      "elo": 1602.2,
+      "races": 96
+    },
+    {
+      "driver": "kevin-magnussen",
+      "name": "Kevin Magnussen",
+      "position": 77,
+      "elo": 1601.2,
+      "races": 178
+    },
+    {
+      "driver": "carlos-pace",
+      "name": "Carlos Pace",
+      "position": 78,
+      "elo": 1598.1,
+      "races": 72
+    },
+    {
+      "driver": "gilles-villeneuve",
+      "name": "Gilles Villeneuve",
+      "position": 79,
+      "elo": 1597.3,
+      "races": 68
+    },
+    {
+      "driver": "patrick-depailler",
+      "name": "Patrick Depailler",
+      "position": 80,
+      "elo": 1592.8,
+      "races": 95
+    },
+    {
+      "driver": "mika-salo",
+      "name": "Mika Salo",
+      "position": 81,
+      "elo": 1590.9,
+      "races": 111
+    },
+    {
+      "driver": "heikki-kovalainen",
+      "name": "Heikki Kovalainen",
+      "position": 82,
+      "elo": 1590.4,
+      "races": 111
+    },
+    {
+      "driver": "jonathan-palmer",
+      "name": "Jonathan Palmer",
+      "position": 83,
+      "elo": 1587.8,
+      "races": 78
+    },
+    {
+      "driver": "damon-hill",
+      "name": "Damon Hill",
+      "position": 84,
+      "elo": 1586.6,
+      "races": 119
+    },
+    {
+      "driver": "rene-arnoux",
+      "name": "René Arnoux",
+      "position": 85,
+      "elo": 1582.2,
+      "races": 156
+    },
+    {
+      "driver": "nino-farina",
+      "name": "Nino Farina",
+      "position": 86,
+      "elo": 1580.6,
+      "races": 33
+    },
+    {
+      "driver": "gianni-morbidelli",
+      "name": "Gianni Morbidelli",
+      "position": 87,
+      "elo": 1578.6,
+      "races": 70
+    },
+    {
+      "driver": "marc-surer",
+      "name": "Marc Surer",
+      "position": 88,
+      "elo": 1577.5,
+      "races": 59
+    },
+    {
+      "driver": "ralf-schumacher",
+      "name": "Ralf Schumacher",
+      "position": 89,
+      "elo": 1574.8,
+      "races": 180
+    },
+    {
+      "driver": "pastor-maldonado",
+      "name": "Pastor Maldonado",
+      "position": 90,
+      "elo": 1574.6,
+      "races": 90
+    },
+    {
+      "driver": "timo-glock",
+      "name": "Timo Glock",
+      "position": 91,
+      "elo": 1573.5,
+      "races": 85
+    },
+    {
+      "driver": "jos-verstappen",
+      "name": "Jos Verstappen",
+      "position": 92,
+      "elo": 1570.0,
+      "races": 106
+    },
+    {
+      "driver": "jean-pierre-beltoise",
+      "name": "Jean-Pierre Beltoise",
+      "position": 93,
+      "elo": 1568.6,
+      "races": 76
+    },
+    {
+      "driver": "pedro-de-la-rosa",
+      "name": "Pedro de la Rosa",
+      "position": 94,
+      "elo": 1565.5,
+      "races": 101
+    },
+    {
+      "driver": "luca-badoer",
+      "name": "Luca Badoer",
+      "position": 95,
+      "elo": 1562.4,
+      "races": 56
+    },
+    {
+      "driver": "didier-pironi",
+      "name": "Didier Pironi",
+      "position": 96,
+      "elo": 1560.0,
+      "races": 69
+    },
+    {
+      "driver": "juan-pablo-montoya",
+      "name": "Juan Pablo Montoya",
+      "position": 97,
+      "elo": 1555.5,
+      "races": 95
+    },
+    {
+      "driver": "yuki-tsunoda",
+      "name": "Yuki Tsunoda",
+      "position": 98,
+      "elo": 1551.6,
+      "races": 112
+    },
+    {
+      "driver": "alex-caffi",
+      "name": "Alex Caffi",
+      "position": 99,
+      "elo": 1551.2,
+      "races": 38
+    },
+    {
+      "driver": "pedro-rodriguez",
+      "name": "Pedro Rodríguez",
+      "position": 100,
+      "elo": 1550.5,
+      "races": 43
+    },
+    {
+      "driver": "eddie-cheever",
+      "name": "Eddie Cheever",
+      "position": 101,
+      "elo": 1547.1,
+      "races": 126
+    },
+    {
+      "driver": "gabriele-tarquini",
+      "name": "Gabriele Tarquini",
+      "position": 102,
+      "elo": 1546.3,
+      "races": 31
+    },
+    {
+      "driver": "harry-schell",
+      "name": "Harry Schell",
+      "position": 103,
+      "elo": 1544.9,
+      "races": 45
+    },
+    {
+      "driver": "jacky-ickx",
+      "name": "Jacky Ickx",
+      "position": 104,
+      "elo": 1543.2,
+      "races": 101
+    },
+    {
+      "driver": "robert-kubica",
+      "name": "Robert Kubica",
+      "position": 105,
+      "elo": 1542.7,
+      "races": 89
+    },
+    {
+      "driver": "jody-scheckter",
+      "name": "Jody Scheckter",
+      "position": 106,
+      "elo": 1542.6,
+      "races": 82
+    },
+    {
+      "driver": "piercarlo-ghinzani",
+      "name": "Piercarlo Ghinzani",
+      "position": 107,
+      "elo": 1540.6,
+      "races": 75
+    },
+    {
+      "driver": "mike-hawthorn",
+      "name": "Mike Hawthorn",
+      "position": 108,
+      "elo": 1540.0,
+      "races": 39
+    },
+    {
+      "driver": "peter-collins",
+      "name": "Peter Collins",
+      "position": 109,
+      "elo": 1534.3,
+      "races": 30
+    },
+    {
+      "driver": "phil-hill",
+      "name": "Phil Hill",
+      "position": 110,
+      "elo": 1534.2,
+      "races": 45
+    },
+    {
+      "driver": "tony-brooks",
+      "name": "Tony Brooks",
+      "position": 111,
+      "elo": 1530.7,
+      "races": 37
+    },
+    {
+      "driver": "ivan-capelli",
+      "name": "Ivan Capelli",
+      "position": 112,
+      "elo": 1528.2,
+      "races": 80
+    },
+    {
+      "driver": "roy-salvadori",
+      "name": "Roy Salvadori",
+      "position": 113,
+      "elo": 1525.2,
+      "races": 35
+    },
+    {
+      "driver": "david-coulthard",
+      "name": "David Coulthard",
+      "position": 114,
+      "elo": 1524.7,
+      "races": 225
+    },
+    {
+      "driver": "karl-wendlinger",
+      "name": "Karl Wendlinger",
+      "position": 115,
+      "elo": 1521.1,
+      "races": 41
+    },
+    {
+      "driver": "bruno-giacomelli",
+      "name": "Bruno Giacomelli",
+      "position": 116,
+      "elo": 1520.1,
+      "races": 66
+    },
+    {
+      "driver": "innes-ireland",
+      "name": "Innes Ireland",
+      "position": 117,
+      "elo": 1519.3,
+      "races": 38
+    },
+    {
+      "driver": "jo-bonnier",
+      "name": "Jo Bonnier",
+      "position": 118,
+      "elo": 1515.1,
+      "races": 41
+    },
+    {
+      "driver": "jj-lehto",
+      "name": "JJ Lehto",
+      "position": 119,
+      "elo": 1514.9,
+      "races": 62
+    },
+    {
+      "driver": "clay-regazzoni",
+      "name": "Clay Regazzoni",
+      "position": 120,
+      "elo": 1509.7,
+      "races": 118
+    },
+    {
+      "driver": "bertrand-gachot",
+      "name": "Bertrand Gachot",
+      "position": 121,
+      "elo": 1509.2,
+      "races": 57
+    },
+    {
+      "driver": "arturo-merzario",
+      "name": "Arturo Merzario",
+      "position": 122,
+      "elo": 1507.8,
+      "races": 30
+    },
+    {
+      "driver": "hans-joachim-stuck",
+      "name": "Hans-Joachim Stuck",
+      "position": 123,
+      "elo": 1499.4,
+      "races": 63
+    },
+    {
+      "driver": "maurice-trintignant",
+      "name": "Maurice Trintignant",
+      "position": 124,
+      "elo": 1497.4,
+      "races": 56
+    },
+    {
+      "driver": "daniil-kvyat",
+      "name": "Daniil Kvyat",
+      "position": 125,
+      "elo": 1496.0,
+      "races": 110
+    },
+    {
+      "driver": "vitantonio-liuzzi",
+      "name": "Vitantonio Liuzzi",
+      "position": 126,
+      "elo": 1494.4,
+      "races": 66
+    },
+    {
+      "driver": "patrick-tambay",
+      "name": "Patrick Tambay",
+      "position": 127,
+      "elo": 1492.9,
+      "races": 104
+    },
+    {
+      "driver": "rolf-stommelen",
+      "name": "Rolf Stommelen",
+      "position": 128,
+      "elo": 1492.0,
+      "races": 36
+    },
+    {
+      "driver": "takuma-sato",
+      "name": "Takuma Sato",
+      "position": 129,
+      "elo": 1487.4,
+      "races": 74
+    },
+    {
+      "driver": "peter-gethin",
+      "name": "Peter Gethin",
+      "position": 130,
+      "elo": 1486.7,
+      "races": 31
+    },
+    {
+      "driver": "roberto-moreno",
+      "name": "Roberto Moreno",
+      "position": 131,
+      "elo": 1482.0,
+      "races": 36
+    },
+    {
+      "driver": "alexander-wurz",
+      "name": "Alexander Wurz",
+      "position": 132,
+      "elo": 1481.5,
+      "races": 68
+    },
+    {
+      "driver": "jean-pierre-jabouille",
+      "name": "Jean-Pierre Jabouille",
+      "position": 133,
+      "elo": 1480.9,
+      "races": 37
+    },
+    {
+      "driver": "jackie-oliver",
+      "name": "Jackie Oliver",
+      "position": 134,
+      "elo": 1480.3,
+      "races": 51
+    },
+    {
+      "driver": "lorenzo-bandini",
+      "name": "Lorenzo Bandini",
+      "position": 135,
+      "elo": 1471.5,
+      "races": 33
+    },
+    {
+      "driver": "marcus-ericsson",
+      "name": "Marcus Ericsson",
+      "position": 136,
+      "elo": 1469.6,
+      "races": 92
+    },
+    {
+      "driver": "mauricio-gugelmin",
+      "name": "Maurício Gugelmin",
+      "position": 137,
+      "elo": 1467.6,
+      "races": 80
+    },
+    {
+      "driver": "jochen-mass",
+      "name": "Jochen Mass",
+      "position": 138,
+      "elo": 1467.2,
+      "races": 106
+    },
+    {
+      "driver": "ukyo-katayama",
+      "name": "Ukyo Katayama",
+      "position": 139,
+      "elo": 1466.3,
+      "races": 96
+    },
+    {
+      "driver": "derek-daly",
+      "name": "Derek Daly",
+      "position": 140,
+      "elo": 1457.2,
+      "races": 35
+    },
+    {
+      "driver": "aguri-suzuki",
+      "name": "Aguri Suzuki",
+      "position": 141,
+      "elo": 1455.0,
+      "races": 71
+    },
+    {
+      "driver": "stefan-johansson",
+      "name": "Stefan Johansson",
+      "position": 142,
+      "elo": 1454.3,
+      "races": 80
+    },
+    {
+      "driver": "richie-ginther",
+      "name": "Richie Ginther",
+      "position": 143,
+      "elo": 1454.1,
+      "races": 51
+    },
+    {
+      "driver": "alex-zanardi",
+      "name": "Alex Zanardi",
+      "position": 144,
+      "elo": 1447.6,
+      "races": 43
+    },
+    {
+      "driver": "pedro-diniz",
+      "name": "Pedro Diniz",
+      "position": 145,
+      "elo": 1439.2,
+      "races": 99
+    },
+    {
+      "driver": "henri-pescarolo",
+      "name": "Henri Pescarolo",
+      "position": 146,
+      "elo": 1434.5,
+      "races": 41
+    },
+    {
+      "driver": "lance-stroll",
+      "name": "Lance Stroll",
+      "position": 147,
+      "elo": 1416.5,
+      "races": 208
+    },
+    {
+      "driver": "yannick-dalmas",
+      "name": "Yannick Dalmas",
+      "position": 148,
+      "elo": 1391.3,
+      "races": 33
+    },
+    {
+      "driver": "satoru-nakajima",
+      "name": "Satoru Nakajima",
+      "position": 149,
+      "elo": 1385.2,
+      "races": 80
+    },
+    {
+      "driver": "teo-fabi",
+      "name": "Teo Fabi",
+      "position": 150,
+      "elo": 1384.9,
+      "races": 63
+    }
+  ],
+  "race": [
+    {
+      "driver": "fernando-alonso",
+      "name": "Fernando Alonso",
+      "position": 1,
+      "elo": 1911.4,
+      "races": 320
+    },
+    {
+      "driver": "max-verstappen",
+      "name": "Max Verstappen",
+      "position": 2,
+      "elo": 1890.5,
+      "races": 196
+    },
+    {
+      "driver": "michael-schumacher",
+      "name": "Michael Schumacher",
+      "position": 3,
+      "elo": 1763.7,
+      "races": 199
+    },
+    {
+      "driver": "ayrton-senna",
+      "name": "Ayrton Senna",
+      "position": 4,
+      "elo": 1759.3,
+      "races": 81
+    },
+    {
+      "driver": "lewis-hamilton",
+      "name": "Lewis Hamilton",
+      "position": 5,
+      "elo": 1730.3,
+      "races": 342
+    },
+    {
+      "driver": "sebastian-vettel",
+      "name": "Sebastian Vettel",
+      "position": 6,
+      "elo": 1725.7,
+      "races": 232
+    },
+    {
+      "driver": "george-russell",
+      "name": "George Russell",
+      "position": 7,
+      "elo": 1719.0,
+      "races": 146
+    },
+    {
+      "driver": "juan-manuel-fangio",
+      "name": "Juan Manuel Fangio",
+      "position": 8,
+      "elo": 1712.6,
+      "races": 39
+    },
+    {
+      "driver": "jenson-button",
+      "name": "Jenson Button",
+      "position": 9,
+      "elo": 1683.1,
+      "races": 200
+    },
+    {
+      "driver": "charles-leclerc",
+      "name": "Charles Leclerc",
+      "position": 10,
+      "elo": 1680.1,
+      "races": 161
+    },
+    {
+      "driver": "alain-prost",
+      "name": "Alain Prost",
+      "position": 11,
+      "elo": 1672.8,
+      "races": 92
+    },
+    {
+      "driver": "nigel-mansell",
+      "name": "Nigel Mansell",
+      "position": 12,
+      "elo": 1670.0,
+      "races": 77
+    },
+    {
+      "driver": "mark-webber",
+      "name": "Mark Webber",
+      "position": 13,
+      "elo": 1670.0,
+      "races": 132
+    },
+    {
+      "driver": "nico-rosberg",
+      "name": "Nico Rosberg",
+      "position": 14,
+      "elo": 1668.8,
+      "races": 150
+    },
+    {
+      "driver": "kimi-raikkonen",
+      "name": "Kimi Räikkönen",
+      "position": 15,
+      "elo": 1664.9,
+      "races": 248
+    },
+    {
+      "driver": "jackie-stewart",
+      "name": "Jackie Stewart",
+      "position": 16,
+      "elo": 1662.4,
+      "races": 48
+    },
+    {
+      "driver": "nelson-piquet",
+      "name": "Nelson Piquet",
+      "position": 17,
+      "elo": 1656.7,
+      "races": 86
+    },
+    {
+      "driver": "niki-lauda",
+      "name": "Niki Lauda",
+      "position": 18,
+      "elo": 1655.8,
+      "races": 85
+    },
+    {
+      "driver": "jim-clark",
+      "name": "Jim Clark",
+      "position": 19,
+      "elo": 1652.3,
+      "races": 32
+    },
+    {
+      "driver": "lando-norris",
+      "name": "Lando Norris",
+      "position": 20,
+      "elo": 1649.3,
+      "races": 149
+    },
+    {
+      "driver": "alexander-albon",
+      "name": "Alexander Albon",
+      "position": 21,
+      "elo": 1649.1,
+      "races": 102
+    },
+    {
+      "driver": "jean-alesi",
+      "name": "Jean Alesi",
+      "position": 22,
+      "elo": 1648.7,
+      "races": 82
+    },
+    {
+      "driver": "mika-salo",
+      "name": "Mika Salo",
+      "position": 23,
+      "elo": 1648.2,
+      "races": 43
+    },
+    {
+      "driver": "mika-hakkinen",
+      "name": "Mika Häkkinen",
+      "position": 24,
+      "elo": 1634.8,
+      "races": 79
+    },
+    {
+      "driver": "jarno-trulli",
+      "name": "Jarno Trulli",
+      "position": 25,
+      "elo": 1629.0,
+      "races": 132
+    },
+    {
+      "driver": "ronnie-peterson",
+      "name": "Ronnie Peterson",
+      "position": 26,
+      "elo": 1624.7,
+      "races": 44
+    },
+    {
+      "driver": "heinz-harald-frentzen",
+      "name": "Heinz-Harald Frentzen",
+      "position": 27,
+      "elo": 1623.3,
+      "races": 70
+    },
+    {
+      "driver": "nick-heidfeld",
+      "name": "Nick Heidfeld",
+      "position": 28,
+      "elo": 1622.7,
+      "races": 102
+    },
+    {
+      "driver": "emerson-fittipaldi",
+      "name": "Emerson Fittipaldi",
+      "position": 29,
+      "elo": 1622.0,
+      "races": 42
+    },
+    {
+      "driver": "giancarlo-fisichella",
+      "name": "Giancarlo Fisichella",
+      "position": 30,
+      "elo": 1620.3,
+      "races": 138
+    },
+    {
+      "driver": "felipe-massa",
+      "name": "Felipe Massa",
+      "position": 31,
+      "elo": 1618.0,
+      "races": 213
+    },
+    {
+      "driver": "jacques-villeneuve",
+      "name": "Jacques Villeneuve",
+      "position": 32,
+      "elo": 1616.4,
+      "races": 91
+    },
+    {
+      "driver": "jacky-ickx",
+      "name": "Jacky Ickx",
+      "position": 33,
+      "elo": 1612.2,
+      "races": 49
+    },
+    {
+      "driver": "thierry-boutsen",
+      "name": "Thierry Boutsen",
+      "position": 34,
+      "elo": 1608.9,
+      "races": 63
+    },
+    {
+      "driver": "esteban-ocon",
+      "name": "Esteban Ocon",
+      "position": 35,
+      "elo": 1604.2,
+      "races": 152
+    },
+    {
+      "driver": "mario-andretti",
+      "name": "Mario Andretti",
+      "position": 36,
+      "elo": 1599.3,
+      "races": 45
+    },
+    {
+      "driver": "daniel-ricciardo",
+      "name": "Daniel Ricciardo",
+      "position": 37,
+      "elo": 1598.1,
+      "races": 186
+    },
+    {
+      "driver": "riccardo-patrese",
+      "name": "Riccardo Patrese",
+      "position": 38,
+      "elo": 1596.4,
+      "races": 87
+    },
+    {
+      "driver": "gerhard-berger",
+      "name": "Gerhard Berger",
+      "position": 39,
+      "elo": 1593.9,
+      "races": 89
+    },
+    {
+      "driver": "juan-pablo-montoya",
+      "name": "Juan Pablo Montoya",
+      "position": 40,
+      "elo": 1590.9,
+      "races": 58
+    },
+    {
+      "driver": "olivier-panis",
+      "name": "Olivier Panis",
+      "position": 41,
+      "elo": 1584.3,
+      "races": 68
+    },
+    {
+      "driver": "carlos-sainz-jr",
+      "name": "Carlos Sainz Jr.",
+      "position": 42,
+      "elo": 1582.9,
+      "races": 181
+    },
+    {
+      "driver": "damon-hill",
+      "name": "Damon Hill",
+      "position": 43,
+      "elo": 1581.1,
+      "races": 60
+    },
+    {
+      "driver": "dan-gurney",
+      "name": "Dan Gurney",
+      "position": 44,
+      "elo": 1579.6,
+      "races": 30
+    },
+    {
+      "driver": "pierre-gasly",
+      "name": "Pierre Gasly",
+      "position": 45,
+      "elo": 1578.4,
+      "races": 148
+    },
+    {
+      "driver": "bruce-mclaren",
+      "name": "Bruce McLaren",
+      "position": 46,
+      "elo": 1576.5,
+      "races": 42
+    },
+    {
+      "driver": "michele-alboreto",
+      "name": "Michele Alboreto",
+      "position": 47,
+      "elo": 1574.3,
+      "races": 75
+    },
+    {
+      "driver": "johnny-herbert",
+      "name": "Johnny Herbert",
+      "position": 48,
+      "elo": 1574.1,
+      "races": 77
+    },
+    {
+      "driver": "nico-hulkenberg",
+      "name": "Nico Hülkenberg",
+      "position": 49,
+      "elo": 1570.4,
+      "races": 206
+    },
+    {
+      "driver": "timo-glock",
+      "name": "Timo Glock",
+      "position": 50,
+      "elo": 1567.5,
+      "races": 53
+    },
+    {
+      "driver": "sergio-perez",
+      "name": "Sergio Pérez",
+      "position": 51,
+      "elo": 1563.7,
+      "races": 232
+    },
+    {
+      "driver": "carlos-reutemann",
+      "name": "Carlos Reutemann",
+      "position": 52,
+      "elo": 1563.7,
+      "races": 72
+    },
+    {
+      "driver": "jack-brabham",
+      "name": "Jack Brabham",
+      "position": 53,
+      "elo": 1562.2,
+      "races": 53
+    },
+    {
+      "driver": "robert-kubica",
+      "name": "Robert Kubica",
+      "position": 54,
+      "elo": 1561.4,
+      "races": 74
+    },
+    {
+      "driver": "pierluigi-martini",
+      "name": "Pierluigi Martini",
+      "position": 55,
+      "elo": 1558.3,
+      "races": 36
+    },
+    {
+      "driver": "keke-rosberg",
+      "name": "Keke Rosberg",
+      "position": 56,
+      "elo": 1555.3,
+      "races": 40
+    },
+    {
+      "driver": "andrea-de-cesaris",
+      "name": "Andrea de Cesaris",
+      "position": 57,
+      "elo": 1552.9,
+      "races": 51
+    },
+    {
+      "driver": "denny-hulme",
+      "name": "Denny Hulme",
+      "position": 58,
+      "elo": 1552.1,
+      "races": 55
+    },
+    {
+      "driver": "alan-jones",
+      "name": "Alan Jones",
+      "position": 59,
+      "elo": 1551.6,
+      "races": 41
+    },
+    {
+      "driver": "rubens-barrichello",
+      "name": "Rubens Barrichello",
+      "position": 60,
+      "elo": 1551.3,
+      "races": 190
+    },
+    {
+      "driver": "heikki-kovalainen",
+      "name": "Heikki Kovalainen",
+      "position": 61,
+      "elo": 1543.3,
+      "races": 77
+    },
+    {
+      "driver": "jody-scheckter",
+      "name": "Jody Scheckter",
+      "position": 62,
+      "elo": 1540.8,
+      "races": 50
+    },
+    {
+      "driver": "ralf-schumacher",
+      "name": "Ralf Schumacher",
+      "position": 63,
+      "elo": 1536.6,
+      "races": 103
+    },
+    {
+      "driver": "valtteri-bottas",
+      "name": "Valtteri Bottas",
+      "position": 64,
+      "elo": 1531.9,
+      "races": 216
+    },
+    {
+      "driver": "graham-hill",
+      "name": "Graham Hill",
+      "position": 65,
+      "elo": 1530.9,
+      "races": 67
+    },
+    {
+      "driver": "eddie-irvine",
+      "name": "Eddie Irvine",
+      "position": 66,
+      "elo": 1528.0,
+      "races": 70
+    },
+    {
+      "driver": "david-coulthard",
+      "name": "David Coulthard",
+      "position": 67,
+      "elo": 1527.7,
+      "races": 119
+    },
+    {
+      "driver": "martin-brundle",
+      "name": "Martin Brundle",
+      "position": 68,
+      "elo": 1527.0,
+      "races": 61
+    },
+    {
+      "driver": "jacques-laffite",
+      "name": "Jacques Laffite",
+      "position": 69,
+      "elo": 1526.6,
+      "races": 39
+    },
+    {
+      "driver": "patrick-tambay",
+      "name": "Patrick Tambay",
+      "position": 70,
+      "elo": 1520.4,
+      "races": 42
+    },
+    {
+      "driver": "phil-hill",
+      "name": "Phil Hill",
+      "position": 71,
+      "elo": 1520.0,
+      "races": 30
+    },
+    {
+      "driver": "jean-pierre-beltoise",
+      "name": "Jean-Pierre Beltoise",
+      "position": 72,
+      "elo": 1518.6,
+      "races": 37
+    },
+    {
+      "driver": "gilles-villeneuve",
+      "name": "Gilles Villeneuve",
+      "position": 73,
+      "elo": 1517.9,
+      "races": 37
+    },
+    {
+      "driver": "pastor-maldonado",
+      "name": "Pastor Maldonado",
+      "position": 74,
+      "elo": 1517.4,
+      "races": 62
+    },
+    {
+      "driver": "john-watson",
+      "name": "John Watson",
+      "position": 75,
+      "elo": 1514.8,
+      "races": 37
+    },
+    {
+      "driver": "adrian-sutil",
+      "name": "Adrian Sutil",
+      "position": 76,
+      "elo": 1514.1,
+      "races": 82
+    },
+    {
+      "driver": "pedro-diniz",
+      "name": "Pedro Diniz",
+      "position": 77,
+      "elo": 1506.2,
+      "races": 35
+    },
+    {
+      "driver": "didier-pironi",
+      "name": "Didier Pironi",
+      "position": 78,
+      "elo": 1506.2,
+      "races": 32
+    },
+    {
+      "driver": "romain-grosjean",
+      "name": "Romain Grosjean",
+      "position": 79,
+      "elo": 1505.7,
+      "races": 111
+    },
+    {
+      "driver": "eddie-cheever",
+      "name": "Eddie Cheever",
+      "position": 80,
+      "elo": 1504.5,
+      "races": 36
+    },
+    {
+      "driver": "yuki-tsunoda",
+      "name": "Yuki Tsunoda",
+      "position": 81,
+      "elo": 1494.9,
+      "races": 95
+    },
+    {
+      "driver": "daniil-kvyat",
+      "name": "Daniil Kvyat",
+      "position": 82,
+      "elo": 1494.5,
+      "races": 79
+    },
+    {
+      "driver": "kevin-magnussen",
+      "name": "Kevin Magnussen",
+      "position": 83,
+      "elo": 1494.4,
+      "races": 135
+    },
+    {
+      "driver": "derek-warwick",
+      "name": "Derek Warwick",
+      "position": 84,
+      "elo": 1494.3,
+      "races": 50
+    },
+    {
+      "driver": "jochen-mass",
+      "name": "Jochen Mass",
+      "position": 85,
+      "elo": 1494.1,
+      "races": 47
+    },
+    {
+      "driver": "lance-stroll",
+      "name": "Lance Stroll",
+      "position": 86,
+      "elo": 1483.2,
+      "races": 159
+    },
+    {
+      "driver": "jos-verstappen",
+      "name": "Jos Verstappen",
+      "position": 87,
+      "elo": 1482.1,
+      "races": 39
+    },
+    {
+      "driver": "pedro-de-la-rosa",
+      "name": "Pedro de la Rosa",
+      "position": 88,
+      "elo": 1480.2,
+      "races": 37
+    },
+    {
+      "driver": "marcus-ericsson",
+      "name": "Marcus Ericsson",
+      "position": 89,
+      "elo": 1479.0,
+      "races": 63
+    },
+    {
+      "driver": "patrick-depailler",
+      "name": "Patrick Depailler",
+      "position": 90,
+      "elo": 1475.0,
+      "races": 46
+    },
+    {
+      "driver": "vitantonio-liuzzi",
+      "name": "Vitantonio Liuzzi",
+      "position": 91,
+      "elo": 1455.8,
+      "races": 36
+    },
+    {
+      "driver": "alexander-wurz",
+      "name": "Alexander Wurz",
+      "position": 92,
+      "elo": 1454.9,
+      "races": 41
+    },
+    {
+      "driver": "ukyo-katayama",
+      "name": "Ukyo Katayama",
+      "position": 93,
+      "elo": 1448.8,
+      "races": 31
+    },
+    {
+      "driver": "rene-arnoux",
+      "name": "René Arnoux",
+      "position": 94,
+      "elo": 1445.0,
+      "races": 43
+    },
+    {
+      "driver": "clay-regazzoni",
+      "name": "Clay Regazzoni",
+      "position": 95,
+      "elo": 1440.5,
+      "races": 62
+    },
+    {
+      "driver": "richie-ginther",
+      "name": "Richie Ginther",
+      "position": 96,
+      "elo": 1435.6,
+      "races": 33
+    },
+    {
+      "driver": "satoru-nakajima",
+      "name": "Satoru Nakajima",
+      "position": 97,
+      "elo": 1431.9,
+      "races": 33
+    },
+    {
+      "driver": "takuma-sato",
+      "name": "Takuma Sato",
+      "position": 98,
+      "elo": 1385.9,
+      "races": 40
+    }
+  ],
+  "combined": [
+    {
+      "driver": "ayrton-senna",
+      "name": "Ayrton Senna",
+      "position": 1,
+      "position_quali": 1,
+      "position_race": 4,
+      "avg_position": 2.5
+    },
+    {
+      "driver": "michael-schumacher",
+      "name": "Michael Schumacher",
+      "position": 1,
+      "position_quali": 2,
+      "position_race": 3,
+      "avg_position": 2.5
+    },
+    {
+      "driver": "max-verstappen",
+      "name": "Max Verstappen",
+      "position": 3,
+      "position_quali": 4,
+      "position_race": 2,
+      "avg_position": 3.0
+    },
+    {
+      "driver": "lewis-hamilton",
+      "name": "Lewis Hamilton",
+      "position": 4,
+      "position_quali": 3,
+      "position_race": 5,
+      "avg_position": 4.0
+    },
+    {
+      "driver": "fernando-alonso",
+      "name": "Fernando Alonso",
+      "position": 5,
+      "position_quali": 8,
+      "position_race": 1,
+      "avg_position": 4.5
+    },
+    {
+      "driver": "george-russell",
+      "name": "George Russell",
+      "position": 6,
+      "position_quali": 5,
+      "position_race": 7,
+      "avg_position": 6.0
+    },
+    {
+      "driver": "alain-prost",
+      "name": "Alain Prost",
+      "position": 7,
+      "position_quali": 6,
+      "position_race": 11,
+      "avg_position": 8.5
+    },
+    {
+      "driver": "juan-manuel-fangio",
+      "name": "Juan Manuel Fangio",
+      "position": 8,
+      "position_quali": 12,
+      "position_race": 8,
+      "avg_position": 10.0
+    },
+    {
+      "driver": "nico-rosberg",
+      "name": "Nico Rosberg",
+      "position": 9,
+      "position_quali": 7,
+      "position_race": 14,
+      "avg_position": 10.5
+    },
+    {
+      "driver": "nigel-mansell",
+      "name": "Nigel Mansell",
+      "position": 9,
+      "position_quali": 9,
+      "position_race": 12,
+      "avg_position": 10.5
+    },
+    {
+      "driver": "sebastian-vettel",
+      "name": "Sebastian Vettel",
+      "position": 11,
+      "position_quali": 17,
+      "position_race": 6,
+      "avg_position": 11.5
+    },
+    {
+      "driver": "jackie-stewart",
+      "name": "Jackie Stewart",
+      "position": 12,
+      "position_quali": 16,
+      "position_race": 16,
+      "avg_position": 16.0
+    },
+    {
+      "driver": "nelson-piquet",
+      "name": "Nelson Piquet",
+      "position": 12,
+      "position_quali": 15,
+      "position_race": 17,
+      "avg_position": 16.0
+    },
+    {
+      "driver": "jim-clark",
+      "name": "Jim Clark",
+      "position": 14,
+      "position_quali": 14,
+      "position_race": 19,
+      "avg_position": 16.5
+    },
+    {
+      "driver": "charles-leclerc",
+      "name": "Charles Leclerc",
+      "position": 15,
+      "position_quali": 27,
+      "position_race": 10,
+      "avg_position": 18.5
+    },
+    {
+      "driver": "jenson-button",
+      "name": "Jenson Button",
+      "position": 16,
+      "position_quali": 29,
+      "position_race": 9,
+      "avg_position": 19.0
+    },
+    {
+      "driver": "lando-norris",
+      "name": "Lando Norris",
+      "position": 16,
+      "position_quali": 18,
+      "position_race": 20,
+      "avg_position": 19.0
+    },
+    {
+      "driver": "mark-webber",
+      "name": "Mark Webber",
+      "position": 18,
+      "position_quali": 26,
+      "position_race": 13,
+      "avg_position": 19.5
+    },
+    {
+      "driver": "jean-alesi",
+      "name": "Jean Alesi",
+      "position": 19,
+      "position_quali": 21,
+      "position_race": 22,
+      "avg_position": 21.5
+    },
+    {
+      "driver": "kimi-raikkonen",
+      "name": "Kimi Räikkönen",
+      "position": 20,
+      "position_quali": 30,
+      "position_race": 15,
+      "avg_position": 22.5
+    },
+    {
+      "driver": "ronnie-peterson",
+      "name": "Ronnie Peterson",
+      "position": 20,
+      "position_quali": 19,
+      "position_race": 26,
+      "avg_position": 22.5
+    },
+    {
+      "driver": "emerson-fittipaldi",
+      "name": "Emerson Fittipaldi",
+      "position": 22,
+      "position_quali": 20,
+      "position_race": 29,
+      "avg_position": 24.5
+    },
+    {
+      "driver": "gerhard-berger",
+      "name": "Gerhard Berger",
+      "position": 23,
+      "position_quali": 11,
+      "position_race": 39,
+      "avg_position": 25.0
+    },
+    {
+      "driver": "niki-lauda",
+      "name": "Niki Lauda",
+      "position": 24,
+      "position_quali": 38,
+      "position_race": 18,
+      "avg_position": 28.0
+    },
+    {
+      "driver": "jacques-villeneuve",
+      "name": "Jacques Villeneuve",
+      "position": 25,
+      "position_quali": 25,
+      "position_race": 32,
+      "avg_position": 28.5
+    },
+    {
+      "driver": "jarno-trulli",
+      "name": "Jarno Trulli",
+      "position": 25,
+      "position_quali": 32,
+      "position_race": 25,
+      "avg_position": 28.5
+    },
+    {
+      "driver": "mika-hakkinen",
+      "name": "Mika Häkkinen",
+      "position": 25,
+      "position_quali": 33,
+      "position_race": 24,
+      "avg_position": 28.5
+    },
+    {
+      "driver": "felipe-massa",
+      "name": "Felipe Massa",
+      "position": 28,
+      "position_quali": 34,
+      "position_race": 31,
+      "avg_position": 32.5
+    },
+    {
+      "driver": "heinz-harald-frentzen",
+      "name": "Heinz-Harald Frentzen",
+      "position": 29,
+      "position_quali": 39,
+      "position_race": 27,
+      "avg_position": 33.0
+    },
+    {
+      "driver": "dan-gurney",
+      "name": "Dan Gurney",
+      "position": 30,
+      "position_quali": 24,
+      "position_race": 44,
+      "avg_position": 34.0
+    },
+    {
+      "driver": "keke-rosberg",
+      "name": "Keke Rosberg",
+      "position": 31,
+      "position_quali": 13,
+      "position_race": 56,
+      "avg_position": 34.5
+    },
+    {
+      "driver": "rubens-barrichello",
+      "name": "Rubens Barrichello",
+      "position": 32,
+      "position_quali": 10,
+      "position_race": 60,
+      "avg_position": 35.0
+    },
+    {
+      "driver": "riccardo-patrese",
+      "name": "Riccardo Patrese",
+      "position": 33,
+      "position_quali": 35,
+      "position_race": 38,
+      "avg_position": 36.5
+    },
+    {
+      "driver": "nico-hulkenberg",
+      "name": "Nico Hülkenberg",
+      "position": 34,
+      "position_quali": 31,
+      "position_race": 49,
+      "avg_position": 40.0
+    },
+    {
+      "driver": "carlos-sainz-jr",
+      "name": "Carlos Sainz Jr.",
+      "position": 35,
+      "position_quali": 41,
+      "position_race": 42,
+      "avg_position": 41.5
+    },
+    {
+      "driver": "giancarlo-fisichella",
+      "name": "Giancarlo Fisichella",
+      "position": 35,
+      "position_quali": 53,
+      "position_race": 30,
+      "avg_position": 41.5
+    },
+    {
+      "driver": "alexander-albon",
+      "name": "Alexander Albon",
+      "position": 37,
+      "position_quali": 63,
+      "position_race": 21,
+      "avg_position": 42.0
+    },
+    {
+      "driver": "olivier-panis",
+      "name": "Olivier Panis",
+      "position": 38,
+      "position_quali": 44,
+      "position_race": 41,
+      "avg_position": 42.5
+    },
+    {
+      "driver": "mario-andretti",
+      "name": "Mario Andretti",
+      "position": 39,
+      "position_quali": 50,
+      "position_race": 36,
+      "avg_position": 43.0
+    },
+    {
+      "driver": "valtteri-bottas",
+      "name": "Valtteri Bottas",
+      "position": 39,
+      "position_quali": 22,
+      "position_race": 64,
+      "avg_position": 43.0
+    },
+    {
+      "driver": "nick-heidfeld",
+      "name": "Nick Heidfeld",
+      "position": 41,
+      "position_quali": 59,
+      "position_race": 28,
+      "avg_position": 43.5
+    },
+    {
+      "driver": "michele-alboreto",
+      "name": "Michele Alboreto",
+      "position": 42,
+      "position_quali": 42,
+      "position_race": 47,
+      "avg_position": 44.5
+    },
+    {
+      "driver": "pierluigi-martini",
+      "name": "Pierluigi Martini",
+      "position": 43,
+      "position_quali": 37,
+      "position_race": 55,
+      "avg_position": 46.0
+    },
+    {
+      "driver": "graham-hill",
+      "name": "Graham Hill",
+      "position": 44,
+      "position_quali": 28,
+      "position_race": 65,
+      "avg_position": 46.5
+    },
+    {
+      "driver": "daniel-ricciardo",
+      "name": "Daniel Ricciardo",
+      "position": 45,
+      "position_quali": 57,
+      "position_race": 37,
+      "avg_position": 47.0
+    },
+    {
+      "driver": "johnny-herbert",
+      "name": "Johnny Herbert",
+      "position": 45,
+      "position_quali": 46,
+      "position_race": 48,
+      "avg_position": 47.0
+    },
+    {
+      "driver": "thierry-boutsen",
+      "name": "Thierry Boutsen",
+      "position": 47,
+      "position_quali": 61,
+      "position_race": 34,
+      "avg_position": 47.5
+    },
+    {
+      "driver": "pierre-gasly",
+      "name": "Pierre Gasly",
+      "position": 48,
+      "position_quali": 51,
+      "position_race": 45,
+      "avg_position": 48.0
+    },
+    {
+      "driver": "carlos-reutemann",
+      "name": "Carlos Reutemann",
+      "position": 49,
+      "position_quali": 47,
+      "position_race": 52,
+      "avg_position": 49.5
+    },
+    {
+      "driver": "esteban-ocon",
+      "name": "Esteban Ocon",
+      "position": 50,
+      "position_quali": 69,
+      "position_race": 35,
+      "avg_position": 52.0
+    },
+    {
+      "driver": "mika-salo",
+      "name": "Mika Salo",
+      "position": 50,
+      "position_quali": 81,
+      "position_race": 23,
+      "avg_position": 52.0
+    },
+    {
+      "driver": "denny-hulme",
+      "name": "Denny Hulme",
+      "position": 52,
+      "position_quali": 49,
+      "position_race": 58,
+      "avg_position": 53.5
+    },
+    {
+      "driver": "jack-brabham",
+      "name": "Jack Brabham",
+      "position": 53,
+      "position_quali": 60,
+      "position_race": 53,
+      "avg_position": 56.5
+    },
+    {
+      "driver": "sergio-perez",
+      "name": "Sergio Pérez",
+      "position": 54,
+      "position_quali": 64,
+      "position_race": 51,
+      "avg_position": 57.5
+    },
+    {
+      "driver": "bruce-mclaren",
+      "name": "Bruce McLaren",
+      "position": 55,
+      "position_quali": 75,
+      "position_race": 46,
+      "avg_position": 60.5
+    },
+    {
+      "driver": "eddie-irvine",
+      "name": "Eddie Irvine",
+      "position": 56,
+      "position_quali": 58,
+      "position_race": 66,
+      "avg_position": 62.0
+    },
+    {
+      "driver": "damon-hill",
+      "name": "Damon Hill",
+      "position": 57,
+      "position_quali": 84,
+      "position_race": 43,
+      "avg_position": 63.5
+    },
+    {
+      "driver": "andrea-de-cesaris",
+      "name": "Andrea de Cesaris",
+      "position": 58,
+      "position_quali": 71,
+      "position_race": 57,
+      "avg_position": 64.0
+    },
+    {
+      "driver": "alan-jones",
+      "name": "Alan Jones",
+      "position": 59,
+      "position_quali": 70,
+      "position_race": 59,
+      "avg_position": 64.5
+    },
+    {
+      "driver": "jacques-laffite",
+      "name": "Jacques Laffite",
+      "position": 60,
+      "position_quali": 62,
+      "position_race": 69,
+      "avg_position": 65.5
+    },
+    {
+      "driver": "adrian-sutil",
+      "name": "Adrian Sutil",
+      "position": 61,
+      "position_quali": 56,
+      "position_race": 76,
+      "avg_position": 66.0
+    },
+    {
+      "driver": "martin-brundle",
+      "name": "Martin Brundle",
+      "position": 62,
+      "position_quali": 65,
+      "position_race": 68,
+      "avg_position": 66.5
+    },
+    {
+      "driver": "romain-grosjean",
+      "name": "Romain Grosjean",
+      "position": 62,
+      "position_quali": 54,
+      "position_race": 79,
+      "avg_position": 66.5
+    },
+    {
+      "driver": "jacky-ickx",
+      "name": "Jacky Ickx",
+      "position": 64,
+      "position_quali": 104,
+      "position_race": 33,
+      "avg_position": 68.5
+    },
+    {
+      "driver": "juan-pablo-montoya",
+      "name": "Juan Pablo Montoya",
+      "position": 64,
+      "position_quali": 97,
+      "position_race": 40,
+      "avg_position": 68.5
+    },
+    {
+      "driver": "john-watson",
+      "name": "John Watson",
+      "position": 66,
+      "position_quali": 66,
+      "position_race": 75,
+      "avg_position": 70.5
+    },
+    {
+      "driver": "timo-glock",
+      "name": "Timo Glock",
+      "position": 66,
+      "position_quali": 91,
+      "position_race": 50,
+      "avg_position": 70.5
+    },
+    {
+      "driver": "heikki-kovalainen",
+      "name": "Heikki Kovalainen",
+      "position": 68,
+      "position_quali": 82,
+      "position_race": 61,
+      "avg_position": 71.5
+    },
+    {
+      "driver": "gilles-villeneuve",
+      "name": "Gilles Villeneuve",
+      "position": 69,
+      "position_quali": 79,
+      "position_race": 73,
+      "avg_position": 76.0
+    },
+    {
+      "driver": "ralf-schumacher",
+      "name": "Ralf Schumacher",
+      "position": 69,
+      "position_quali": 89,
+      "position_race": 63,
+      "avg_position": 76.0
+    },
+    {
+      "driver": "derek-warwick",
+      "name": "Derek Warwick",
+      "position": 71,
+      "position_quali": 73,
+      "position_race": 84,
+      "avg_position": 78.5
+    },
+    {
+      "driver": "robert-kubica",
+      "name": "Robert Kubica",
+      "position": 72,
+      "position_quali": 105,
+      "position_race": 54,
+      "avg_position": 79.5
+    },
+    {
+      "driver": "kevin-magnussen",
+      "name": "Kevin Magnussen",
+      "position": 73,
+      "position_quali": 77,
+      "position_race": 83,
+      "avg_position": 80.0
+    },
+    {
+      "driver": "pastor-maldonado",
+      "name": "Pastor Maldonado",
+      "position": 74,
+      "position_quali": 90,
+      "position_race": 74,
+      "avg_position": 82.0
+    },
+    {
+      "driver": "jean-pierre-beltoise",
+      "name": "Jean-Pierre Beltoise",
+      "position": 75,
+      "position_quali": 93,
+      "position_race": 72,
+      "avg_position": 82.5
+    },
+    {
+      "driver": "jody-scheckter",
+      "name": "Jody Scheckter",
+      "position": 76,
+      "position_quali": 106,
+      "position_race": 62,
+      "avg_position": 84.0
+    },
+    {
+      "driver": "patrick-depailler",
+      "name": "Patrick Depailler",
+      "position": 77,
+      "position_quali": 80,
+      "position_race": 90,
+      "avg_position": 85.0
+    },
+    {
+      "driver": "didier-pironi",
+      "name": "Didier Pironi",
+      "position": 78,
+      "position_quali": 96,
+      "position_race": 78,
+      "avg_position": 87.0
+    },
+    {
+      "driver": "jos-verstappen",
+      "name": "Jos Verstappen",
+      "position": 79,
+      "position_quali": 92,
+      "position_race": 87,
+      "avg_position": 89.5
+    },
+    {
+      "driver": "rene-arnoux",
+      "name": "René Arnoux",
+      "position": 79,
+      "position_quali": 85,
+      "position_race": 94,
+      "avg_position": 89.5
+    },
+    {
+      "driver": "yuki-tsunoda",
+      "name": "Yuki Tsunoda",
+      "position": 79,
+      "position_quali": 98,
+      "position_race": 81,
+      "avg_position": 89.5
+    },
+    {
+      "driver": "david-coulthard",
+      "name": "David Coulthard",
+      "position": 82,
+      "position_quali": 114,
+      "position_race": 67,
+      "avg_position": 90.5
+    },
+    {
+      "driver": "eddie-cheever",
+      "name": "Eddie Cheever",
+      "position": 82,
+      "position_quali": 101,
+      "position_race": 80,
+      "avg_position": 90.5
+    },
+    {
+      "driver": "phil-hill",
+      "name": "Phil Hill",
+      "position": 82,
+      "position_quali": 110,
+      "position_race": 71,
+      "avg_position": 90.5
+    },
+    {
+      "driver": "pedro-de-la-rosa",
+      "name": "Pedro de la Rosa",
+      "position": 85,
+      "position_quali": 94,
+      "position_race": 88,
+      "avg_position": 91.0
+    },
+    {
+      "driver": "patrick-tambay",
+      "name": "Patrick Tambay",
+      "position": 86,
+      "position_quali": 127,
+      "position_race": 70,
+      "avg_position": 98.5
+    },
+    {
+      "driver": "daniil-kvyat",
+      "name": "Daniil Kvyat",
+      "position": 87,
+      "position_quali": 125,
+      "position_race": 82,
+      "avg_position": 103.5
+    },
+    {
+      "driver": "clay-regazzoni",
+      "name": "Clay Regazzoni",
+      "position": 88,
+      "position_quali": 120,
+      "position_race": 95,
+      "avg_position": 107.5
+    },
+    {
+      "driver": "vitantonio-liuzzi",
+      "name": "Vitantonio Liuzzi",
+      "position": 89,
+      "position_quali": 126,
+      "position_race": 91,
+      "avg_position": 108.5
+    },
+    {
+      "driver": "pedro-diniz",
+      "name": "Pedro Diniz",
+      "position": 90,
+      "position_quali": 145,
+      "position_race": 77,
+      "avg_position": 111.0
+    },
+    {
+      "driver": "jochen-mass",
+      "name": "Jochen Mass",
+      "position": 91,
+      "position_quali": 138,
+      "position_race": 85,
+      "avg_position": 111.5
+    },
+    {
+      "driver": "alexander-wurz",
+      "name": "Alexander Wurz",
+      "position": 92,
+      "position_quali": 132,
+      "position_race": 92,
+      "avg_position": 112.0
+    },
+    {
+      "driver": "marcus-ericsson",
+      "name": "Marcus Ericsson",
+      "position": 93,
+      "position_quali": 136,
+      "position_race": 89,
+      "avg_position": 112.5
+    },
+    {
+      "driver": "takuma-sato",
+      "name": "Takuma Sato",
+      "position": 94,
+      "position_quali": 129,
+      "position_race": 98,
+      "avg_position": 113.5
+    },
+    {
+      "driver": "ukyo-katayama",
+      "name": "Ukyo Katayama",
+      "position": 95,
+      "position_quali": 139,
+      "position_race": 93,
+      "avg_position": 116.0
+    },
+    {
+      "driver": "lance-stroll",
+      "name": "Lance Stroll",
+      "position": 96,
+      "position_quali": 147,
+      "position_race": 86,
+      "avg_position": 116.5
+    },
+    {
+      "driver": "richie-ginther",
+      "name": "Richie Ginther",
+      "position": 97,
+      "position_quali": 143,
+      "position_race": 96,
+      "avg_position": 119.5
+    },
+    {
+      "driver": "satoru-nakajima",
+      "name": "Satoru Nakajima",
+      "position": 98,
+      "position_quali": 149,
+      "position_race": 97,
+      "avg_position": 123.0
+    }
+  ]
+}

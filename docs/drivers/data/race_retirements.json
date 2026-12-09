@@ -1,0 +1,24 @@
+{
+  "retirements": [
+    {
+      "category": "mechanical_or_team",
+      "retirements": 6203
+    },
+    {
+      "category": "driver_error",
+      "retirements": 1454
+    },
+    {
+      "category": "ambiguous",
+      "retirements": 1061
+    },
+    {
+      "category": "other",
+      "retirements": 82
+    }
+  ],
+  "race_duels": {
+    "all_duels": 12154,
+    "with_winner": 6494
+  }
+}
