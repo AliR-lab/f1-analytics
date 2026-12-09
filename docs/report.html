@@ -1,33 +1,36 @@
 <!doctype html>
-<!-- Old address of the Case 1 report. It moved to case-1/report.html; this page only
-     redirects, so links shared before the move keep working. -->
+<!-- Old address: /report.html. The page moved to /teams/report.html when the sections got names
+     instead of case numbers. This page only redirects, so links shared before the
+     move keep working. GitHub Pages has no server-side redirects, so it is done here:
+     a script (keeps the #anchor), a meta refresh (without JavaScript) and a visible
+     link (if both fail). Written by hand: the notebooks no longer write here. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Redirecting… · Still Point Lab</title>
   <!-- Tells search engines which address is the real one. -->
-  <link rel="canonical" href="case-1/report.html">
+  <link rel="canonical" href="teams/report.html">
   <!-- Fallback without JavaScript. It drops the #anchor, which is why the script below runs first. -->
-  <meta http-equiv="refresh" content="0; url=case-1/report.html">
+  <meta http-equiv="refresh" content="0; url=teams/report.html">
   <script>
-    // Redirect keeping the #anchor (e.g. report.html#engines -> case-1/report.html#engines).
+    // Redirect keeping the query and the #anchor (e.g. report.html#engines).
     // replace() instead of a normal navigation: the old URL is not left in the history,
     // so the back button does not bounce the visitor into this redirect again.
-    location.replace("case-1/report.html" + location.search + location.hash);
+    location.replace("teams/report.html" + location.search + location.hash);
   </script>
   <style>
     /* Only visible for a split second, or if redirects are blocked. Same colours as
        theme.css, written out because this page loads nothing else. */
-    body { margin: 0; padding: 40px 16px; font-family: system-ui, sans-serif; text-align: center; background: #f3e8ea; color: #2a2124; }
+    body { margin: 0; padding: 40px 16px; font-family: system-ui, sans-serif; text-align: center; background: #f2e3e7; color: #2a2124; }
     a { color: #b8323f; }
     @media (prefers-color-scheme: dark) {
-      body { background: #35353b; color: #f4f0f1; }
+      body { background: #2e2e37; color: #f4f0f1; }
       a { color: #ff8a8f; }
     }
   </style>
 </head>
 <body>
-  <p>The report has moved: <a href="case-1/report.html">case-1/report.html</a></p>
+  <p>This page has moved: <a href="teams/report.html">teams/report.html</a></p>
 </body>
 </html>

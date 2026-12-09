@@ -25,26 +25,27 @@
   <link rel="stylesheet" href="../assets/nav.css">
 
   <style>
-    /* ---------- Colores del tema (claro por defecto) ---------- */
+    /* ---------- Theme colours ----------
+       The page's own variables now point at the shared Still Point Lab tokens
+       (assets/theme.css), so the analysis CSS below keeps working unchanged. The
+       --ds- tokens switch by themselves with data-theme; this block only keeps a dark
+       value for what theme.css does not cover. */
     :root {
-      --bg-1: #e8eefc;
-      --bg-2: #fbe9ef;
-      --blob-1: rgba(255, 120, 120, 0.35);
-      --blob-2: rgba(110, 150, 255, 0.35);
-      --text: #1d1d1f;
-      --text-muted: #5b5b66;
-      --glass: rgba(255, 255, 255, 0.55);
-      --glass-border: rgba(255, 255, 255, 0.75);
-      --glass-highlight: rgba(255, 255, 255, 0.6);
-      --shadow: rgba(30, 40, 80, 0.12);
-      --accent: #d62839;
-      --accent-contrast: #ffffff;
-      --divider: rgba(0, 0, 0, 0.10);
-      /* Tarjeta Overall: cristal oscuro en los dos temas */
-      --overall-bg: rgba(32, 24, 42, 0.86);
-      --overall-text: #f5f5f7;
-      --overall-muted: #c9c6d3;
-      /* Colores que se pasan a Plotly */
+      --bg-1: var(--ds-bg);
+      --text: var(--ds-text);
+      --text-muted: var(--ds-text-muted);
+      --glass: var(--ds-g-mid);              /* cards: middle glass, 55% day / 58% night */
+      --glass-border: var(--ds-g-hair);
+      --glass-highlight: var(--ds-g-rim);
+      --shadow: rgba(80, 40, 50, 0.14);
+      --accent: var(--ds-accent);
+      --accent-contrast: var(--ds-on-accent);
+      --divider: var(--ds-g-edge);
+      /* Highlighted card: the dark glass of theme.css, light text in both themes. */
+      --overall-bg: var(--ds-g-dark);
+      --overall-text: #f4f0f1;
+      --overall-muted: #efeaec;
+      /* Colores que se pasan a Plotly (sin cambios) */
       --chart-text: #1d1d1f;
       --chart-grid: rgba(0, 0, 0, 0.08);
       /* Barra de la media móvil: canal mate, relleno plano y bola blanca tipo botón */
@@ -53,28 +54,11 @@
       --ball-bg: #ffffff;
       --ball-shade: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
       --ball-shadow: 0 2px 4px rgba(30, 40, 80, 0.25);
-      --focus-ring: rgba(214, 40, 57, 0.45);
-      color-scheme: light;
+      --focus-ring: color-mix(in srgb, var(--ds-accent) 50%, transparent);
     }
 
     :root[data-theme="dark"] {
-      --bg-1: #0d1020;
-      --bg-2: #1a0f1f;
-      --blob-1: rgba(220, 40, 60, 0.30);
-      --blob-2: rgba(60, 90, 220, 0.30);
-      --text: #f2f2f5;
-      --text-muted: #a4a4b2;
-      --glass: rgba(28, 30, 44, 0.50);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-highlight: rgba(255, 255, 255, 0.08);
       --shadow: rgba(0, 0, 0, 0.45);
-      --accent: #ff5a6a;
-      /* El acento oscuro es claro: el texto encima va oscuro para que se lea */
-      --accent-contrast: #1a0f1f;
-      --divider: rgba(255, 255, 255, 0.14);
-      --overall-bg: rgba(8, 8, 16, 0.80);
-      --overall-text: #f5f5f7;
-      --overall-muted: #b8b5c4;
       --chart-text: #e6e6ec;
       --chart-grid: rgba(255, 255, 255, 0.10);
       --groove-bg: rgba(255, 255, 255, 0.08);
@@ -82,8 +66,6 @@
       --ball-bg: #f2f2f5;
       --ball-shade: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
       --ball-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-      --focus-ring: rgba(255, 90, 106, 0.5);
-      color-scheme: dark;
     }
 
     /* ---------- Base ---------- */
@@ -98,25 +80,22 @@
 
     body {
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--ds-font-sans);
+      font-weight: var(--ds-weight-regular);
+      font-synthesis: none;
       line-height: 1.5;
       color: var(--text);
-      background: var(--bg-1);
+      background: var(--ds-bg);
       -webkit-font-smoothing: antialiased;
       transition: color 0.3s ease, background-color 0.3s ease;
     }
 
-    /* Degradado fijo detrás de todo: es lo que se ve difuminado a través de las tarjetas */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 15% 20%, var(--blob-1), transparent 45%),
-        radial-gradient(circle at 85% 70%, var(--blob-2), transparent 45%),
-        linear-gradient(135deg, var(--bg-1), var(--bg-2));
-    }
+    /* Soft colour blobs behind everything (theme.css .ds-ambient): what the glass
+       cards blur. No circuit photo here: it belongs to the home page only. */
+    .ds-ambient span:nth-child(1) { --x: 12vw; --y: 22vh; --size: 60vmax; --dx: 8vw;  --dy: 6vh; }
+    .ds-ambient span:nth-child(2) { --x: 88vw; --y: 72vh; --size: 55vmax; --dx: -8vw; --dy: -6vh; }
+    .ds-ambient span:nth-child(3) { --x: 78vw; --y: 14vh; --size: 40vmax; --dx: -6vw; --dy: 8vh; }
+    .ds-ambient span:nth-child(4) { --x: 22vw; --y: 90vh; --size: 42vmax; --dx: 6vw;  --dy: -6vh; }
 
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -128,16 +107,28 @@
       padding: 0 16px;
     }
 
-    /* ---------- Vidrio ---------- */
+    /* Wide screens: 24px sides, and the nav lines up with this column (--page-max). */
+    :root { --page-max: 1500px; }
+    @media (min-width: 960px) { .container { padding: 0 24px; } }
+
+    /* ---------- Vidrio ----------
+       The card recipe of theme.css (.ds-glass-card): 1px border, polished top edge,
+       soft inner shadow at the bottom, a diagonal reflection and a wide outer shadow.
+       The reflection is a background layer (not ::before), so the rule also works on
+       elements that are positioned in other ways (legend box, contents panel). */
     .glass {
-      background: var(--glass);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      backdrop-filter: blur(20px) saturate(160%);
+      background:
+        linear-gradient(135deg, var(--ds-g-sheen) 0%, rgba(255, 255, 255, 0) 42%,
+          rgba(255, 255, 255, 0) 70%, var(--ds-g-sheen2) 100%),
+        var(--glass);
+      -webkit-backdrop-filter: var(--ds-g-blur);
+      backdrop-filter: var(--ds-g-blur);
       border: 1px solid var(--glass-border);
-      border-radius: 20px;
+      border-radius: var(--ds-radius-lg);
       box-shadow:
-        inset 0 1px 0 var(--glass-highlight),
-        0 8px 32px var(--shadow);
+        inset 0 1.5px 0 var(--ds-g-rim),
+        inset 0 -22px 30px -24px var(--ds-g-depth),
+        var(--ds-g-shadow);
     }
 
     /* ---------- Page heading ---------- */
@@ -149,7 +140,7 @@
     h1 {
       margin: 0;
       font-size: clamp(1.8rem, 5vw, 2.6rem);
-      font-weight: 700;
+      font-weight: var(--ds-weight-bold);
       letter-spacing: -0.02em;
     }
 
@@ -315,15 +306,17 @@
       border: 0;
     }
 
+    /* Glass pills (theme.css button recipe): clear fill, border lighter at the top. */
     .legend-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
-      border: 1px solid var(--glass-border);
+      border: 1px solid;
+      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
       border-radius: 999px;
-      background: var(--glass);
-      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 1px 4px var(--shadow);
+      background: var(--ds-g-btn);
+      box-shadow: var(--ds-g-float);
       color: var(--text);
       font: inherit;
       font-size: 0.8rem;
@@ -338,7 +331,7 @@
       transition: color 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
     }
 
-    .legend-pill:hover { background: color-mix(in srgb, var(--text) 7%, var(--glass)); }
+    .legend-pill:hover { background: var(--ds-g-active); }
     .legend-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* Punto del color de la línea (--dot lo pone el JS) */
@@ -398,7 +391,7 @@
         padding: 10px;
         border: 1px solid var(--glass-border);
         border-radius: 16px;
-        background: color-mix(in srgb, var(--glass) 70%, var(--bg-1));
+        background: var(--ds-g-opaque);
         -webkit-backdrop-filter: blur(24px) saturate(180%);
         backdrop-filter: blur(24px) saturate(180%);
         box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 32px var(--shadow);
@@ -616,12 +609,12 @@
       --text-muted: var(--overall-muted);
       color: var(--text);
       background:
-        linear-gradient(140deg, color-mix(in srgb, var(--accent) 28%, transparent), transparent 65%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 42%),
         var(--overall-bg);
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      border-color: var(--ds-g-hair);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.10),
-        0 10px 36px var(--shadow);
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
+        var(--ds-g-shadow);
     }
 
     /* Botón-enlace destacado */
@@ -708,6 +701,9 @@
   </style>
 </head>
 <body>
+  <!-- Coloured blobs behind the glass (theme.css). Decorative. -->
+  <div class="ds-ambient" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
   <!-- Empty on purpose: the shared nav (assets/nav.js) fills it with the floating pill,
        which holds the site links, the language switch and the light/dark toggle. -->
   <header id="site-nav" class="site-nav"></header>
@@ -719,8 +715,9 @@
     </div>
 
     <!-- data-nav-slot: nav.js moves this chip into the pill. It only shows on short
-         screens (phone in landscape), where the floating report button is hidden. -->
-    <a class="header-report nav-chip" href="report.html" data-nav-slot data-i18n="header_report">Report →</a>
+         screens (phone in landscape), where the floating report button is hidden.
+         data-nav-optional: so the bar does not drop the brand name for it on phones. -->
+    <a class="header-report nav-chip" href="report.html" data-nav-slot data-nav-optional data-i18n="header_report">Report →</a>
 
     <main>
       <aside class="sidebar">

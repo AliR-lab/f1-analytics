@@ -3,10 +3,9 @@
 
    How a page uses it:
      <html data-langs="en,es,fr">            languages that page is written in
-     (optional) data-nav="home" on <html>    home page: on wide screens the items sit
-                                             on the page (no pill behind them) and
-                                             there is no small theme button (the home
-                                             page has its own big day/night switch)
+     (optional) data-nav="home" on <html>    home page: the brand lines up with its
+                                             card column and there is no small theme
+                                             button (it has its own day/night switch)
      <header id="site-nav" class="site-nav"></header>   first thing in <body>
      ...page content...
      <script src="assets/nav.js"></script>   (or ../assets/nav.js) after the
@@ -26,11 +25,14 @@
 
   // ---------- 1. Site map: THE list to edit when a section is added ----------
   // href is relative to the site root (the docs/ folder); "" is the home page.
+  // Sections have names, not numbers: case numbers live only in the README and the
+  // notebooks (teams/ is Case 1, drivers/ is Case 2). The old case-1/ and case-2/
+  // folders only hold redirects to these addresses.
   var PAGES = [
     { href: "", label: { en: "Home", es: "Inicio", fr: "Accueil", it: "Home" } },
     {
-      href: "case-1/",
-      label: { en: "Case 1", es: "Caso 1", fr: "Cas 1", it: "Caso 1" },
+      href: "teams/",
+      label: { en: "Teams", es: "Escuderías", fr: "Écuries", it: "Scuderie" },
       title: {
         en: "Which teams dominated each era of F1?",
         es: "¿Qué equipos dominaron cada era de la F1?",
@@ -39,8 +41,8 @@
       }
     },
     {
-      href: "case-2/",
-      label: { en: "Case 2", es: "Caso 2", fr: "Cas 2", it: "Caso 2" },
+      href: "drivers/",
+      label: { en: "Drivers", es: "Pilotos", fr: "Pilotes", it: "Piloti" },
       title: {
         en: "Who is the best driver once you take the car out of the equation?",
         es: "¿Quién es el mejor piloto si quitamos el efecto del coche?",
@@ -49,8 +51,8 @@
       }
     },
     {
-      // Driver profiles. Temporarily points to Case 2; change href when it has its page.
-      href: "case-2/",
+      // Driver profiles. Temporarily points to Drivers; change href when it has its page.
+      href: "drivers/",
       label: { en: "Head to head", es: "Cara a cara", fr: "Face-à-face", it: "Testa a testa" },
       title: {
         en: "One profile per driver: their duels with each teammate",
@@ -61,21 +63,13 @@
     }
   ];
 
-  // The next case, shown as a small link in the mobile menu (and in the home footer).
-  var NEXT = {
-    href: "https://github.com/AliR-lab/f1-analytics#cases",
-    label: {
-      en: "Coming soon · Case 3", es: "Próximamente · Caso 3",
-      fr: "Bientôt · Cas 3", it: "Prossimamente · Caso 3"
-    }
-  };
-
   var REPO_URL = "https://github.com/AliR-lab/f1-analytics";
 
   // ---------- 2. "About me" card ----------
   // Only public, professional information: no phone, no e-mail, no photo.
+  // Short name here; the full name is on the LinkedIn profile.
   var ABOUT = {
-    name: "Alicia Reig Santamaría",
+    name: "Ali Reig",
     linkedin: "https://www.linkedin.com/in/aliciareigsantamaria",
     bio: {
       en: "I've always been curious about what lies behind a decision, from a person's to a company's. Good ones rest on data, and data tells stories, if you know what to ask it.",
@@ -124,7 +118,7 @@
     : "";
 
   // Current section: "Home" only on the home page; otherwise the FIRST page whose
-  // folder contains this one ("Head to head" shares Case 2's folder for now).
+  // folder contains this one ("Head to head" shares the Drivers folder for now).
   var currentIndex = -1;
   if (here === "" || here === "index.html") {
     currentIndex = 0;
@@ -218,8 +212,7 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
-    next: '<path d="M7 17L17 7M9 7h8v8"/>'
+    person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'
   };
 
   // GitHub and LinkedIn marks, used only to link to each service (Simple Icons, CC0).
@@ -299,12 +292,14 @@
 
   var hasLangs = pageLangs.length > 1;
 
-  // "About me": a long pill with icon and text on wide screens, an icon bubble on phones.
+  // "About me": a long pill with icon and text on wide screens; on phones a small pill
+  // with the text only (an icon of a person reads as "sign in").
   var aboutPill = el("button", { type: "button", "class": "ds-bubble site-nav__about-pill",
     "aria-expanded": "false", "aria-controls": "site-nav-about" },
     [svg(ICONS.person), bindText(el("span"), function () { return ui("about"); })]);
-  var aboutBubble = round("button", { type: "button", "class": "site-nav__about-btn",
-    "aria-expanded": "false", "aria-controls": "site-nav-about" }, svg(ICONS.person), function () { return ui("about"); });
+  var aboutBubble = el("button", { type: "button", "class": "ds-bubble site-nav__about-btn",
+    "aria-expanded": "false", "aria-controls": "site-nav-about" },
+    [bindText(el("span"), function () { return ui("about"); })]);
 
   var githubBtn = round("a", { "class": "site-nav__github", href: REPO_URL, target: "_blank", rel: "noopener" },
     logo(LOGOS.github), function () { return ui("github_title"); });
@@ -342,21 +337,17 @@
 
   var langsCard = hasLangs ? el("div", { "class": "site-nav__card site-nav__langs-card", id: "site-nav-langs", hidden: "" }, [buildLangTabs()]) : null;
 
-  // Mobile menu: Home, the cases, GitHub, languages and the next case.
+  // Mobile menu: the sections, GitHub and languages.
   var panelGithub = el("a", { "class": "site-nav__link", href: REPO_URL, target: "_blank", rel: "noopener" },
     [logo(LOGOS.github), bindText(el("span"), function () { return ui("github"); })]);
   bindAttr(panelGithub, "title", function () { return ui("github_title"); });
 
-  var nextLink = el("a", { "class": "site-nav__link site-nav__next", href: NEXT.href, target: "_blank", rel: "noopener" },
-    [svg(ICONS.next), bindText(el("span"), function () { return pick(NEXT.label); })]);
-
   var panelNav = el("nav", {}, [buildSectionLinks(true)]);
   bindAttr(panelNav, "aria-label", function () { return ui("nav"); });
   var panelExtras = el("ul", { "class": "site-nav__list" }, [el("li", {}, [panelGithub])]);
-  var panelNext = el("ul", { "class": "site-nav__list" }, [el("li", {}, [nextLink])]);
 
   var panel = el("div", { "class": "site-nav__card site-nav__panel", id: "site-nav-panel", hidden: "" },
-    [panelNav, panelExtras, hasLangs ? buildLangTabs() : null, panelNext]);
+    [panelNav, panelExtras, hasLangs ? buildLangTabs() : null]);
 
   // "About me" card: a non-modal dialog; the name is its label and takes the focus.
   var aboutName = el("p", { "class": "site-nav__about-name", id: "site-nav-about-name", tabindex: "-1", text: ABOUT.name });
@@ -491,21 +482,21 @@
     wide.addEventListener("change", function (event) { if (event.matches) setCard(menuCard, false); });
   }
 
-  // ---------- 13. Bar background once the page scrolls (home page, wide screens) ----------
-  // At rest the home bar has no background, like the mockup. When content scrolls
-  // under it, a glass band appears so the brand and tabs stay readable.
+  // ---------- 13. Bar background once the page scrolls (wide screens, every page) ----------
+  // At rest the bar has no background, like the mockup. When content scrolls under
+  // it, a glass band appears so the brand and tabs stay readable.
   // Passive listener + requestAnimationFrame: never slows scrolling down.
-  if (isHome) {
-    var ticking = false;
-    window.addEventListener("scroll", function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        html.classList.toggle("is-scrolled", window.scrollY > 4);
-        ticking = false;
-      });
-    }, { passive: true });
+  var ticking = false;
+  function syncScrolled() {
+    html.classList.toggle("is-scrolled", window.scrollY > 4);
+    ticking = false;
   }
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(syncScrolled);
+  }, { passive: true });
+  syncScrolled();   // a page opened at an #anchor starts scrolled
 
   // ---------- 14. Ready-made translation for simple pages ----------
   // English lives in the HTML (data-i18n="key" for inner HTML, data-i18n-attr=
@@ -548,7 +539,6 @@
     get lang() { return currentLang; },
     langs: pageLangs.slice(),
     pages: PAGES,
-    next: NEXT,
     setLang: setLang,
     setTheme: setTheme,
     translatePage: translatePage

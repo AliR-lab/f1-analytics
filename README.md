@@ -6,14 +6,14 @@ A hands-on learning project in data analytics, big data and AI, using Formula 1 
 
 **Website:** [alir-lab.github.io/f1-analytics](https://alir-lab.github.io/f1-analytics/)
 
-[![F1 Dominance dashboard](figures/dashboard_preview.png)](https://alir-lab.github.io/f1-analytics/case-1/)
+[![F1 Dominance dashboard](figures/dashboard_preview.png)](https://alir-lab.github.io/f1-analytics/teams/)
 
 ## Cases
 
-| # | Question | Explore | Status |
-|---|---|---|---|
-| 1 | Which teams dominated each era of F1? | [Dashboard](https://alir-lab.github.io/f1-analytics/case-1/) · [Report](https://alir-lab.github.io/f1-analytics/case-1/report.html) · [Notebook](notebooks/01_dominant_teams.ipynb) | ✅ Done |
-| 2 | Who is the best driver once you remove the effect of the car? | [Notebook](notebooks/02_best_driver.ipynb) · web page coming soon | ✅ Done |
+| # | Section | Question | Explore | Status |
+|---|---|---|---|---|
+| 1 | Teams | Which teams dominated each era of F1? | [Dashboard](https://alir-lab.github.io/f1-analytics/teams/) · [Report](https://alir-lab.github.io/f1-analytics/teams/report.html) · [Notebook](notebooks/01_dominant_teams.ipynb) | ✅ Done |
+| 2 | Drivers | Who is the best driver once you remove the effect of the car? | [Notebook](notebooks/02_best_driver.ipynb) · [web page](https://alir-lab.github.io/f1-analytics/drivers/) coming soon | ✅ Done |
 
 ### Case 1 in a nutshell
 

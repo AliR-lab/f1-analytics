@@ -127,8 +127,9 @@
 
     /* ---- Portrait: zoom on the circuit. In the 2160×3840 photo the circuit measures
        x 419–1828, y 1751–2408 (1408 × 656 px, centre 1123, 2079). It is scaled to 92%
-       of the screen width and centred at 41% of the screen height, close to the
-       headline. --s = CSS px per photo px, capped at 1/device-pixel-ratio so the photo
+       of the screen width and centred at 34% of the screen height (41% in the mockup;
+       raised so the label, headline and line below it leave the circuit clear on a
+       360×740 phone). --s = CSS px per photo px, capped at 1/device-pixel-ratio so the photo
        is never shown larger than its real pixels. */
     @media (orientation: portrait) {
       .photo__layer {
@@ -137,7 +138,7 @@
         width: calc(var(--s) * 2160);
         height: calc(var(--s) * 3840);
         left: calc(50cqw - var(--s) * 1123);
-        top: calc(41cqh - var(--s) * 2079);
+        top: calc(34cqh - var(--s) * 2079);
       }
 
       :root:not([data-theme="dark"]) .photo__layer--light,
@@ -164,71 +165,78 @@
 
     /* ---------- The glass frame ---------- */
     /* A large rounded rectangle with a thin border and a top highlight; no blur of
-       its own (it frames the photo, it does not cover it). */
+       its own (it frames the photo, it does not cover it).
+       A flex column: the switch at the top, the text block pushed to the bottom
+       (margin-top: auto). Both are in the flow, so they can never overlap: if the
+       text needs more room than the frame has, the frame grows instead. */
     .frame {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 12px 18px 18px;
       border-radius: 28px;
       border: 1px solid var(--ds-g-edge);
       background: rgba(255, 255, 255, 0.03);
       box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
-      /* Phones: the first screen, minus the bar and 6px of air at the bottom. */
-      height: calc(100svh - var(--bar-h) - 12px - 6px);
-      min-height: 520px;
+      /* Phones: at least the first screen, minus the bar and 6px of air at the bottom. */
+      min-height: max(520px, calc(100svh - var(--bar-h) - 12px - 6px));
     }
 
-    /* Day / night switch: a white button with a sun and a black one with a moon; the
-       active one raised, the other dimmed. */
+    /* Day / night switch: a glass track with a sun and a moon. The selected side is
+       a denser fill with a hairline (no relief). On phones ~2/3 of the desktop size:
+       34×26 buttons (the WCAG 2.2 AA minimum target is 24×24). */
     .switch {
-      position: absolute;
-      top: 12px;
-      right: 12px;
+      align-self: flex-end;
       display: flex;
-      gap: 3px;
-      padding: 4px;
+      gap: 2px;
+      padding: 3px;
       border-radius: var(--ds-radius-pill);
     }
 
     .switch button {
       display: inline-grid;
       place-items: center;
-      width: 52px;
-      height: 40px;
-      border: 0;
+      width: 34px;
+      height: 26px;
+      border: 1px solid transparent;
       border-radius: var(--ds-radius-pill);
+      background: transparent;
+      color: var(--ds-text);
       cursor: pointer;
-      opacity: 0.55;
-      transition: opacity var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
+      transition: background-color var(--ds-dur-fast) var(--ds-ease);
     }
 
-    .switch button svg { width: 20px; height: 20px; }
-    .switch__day { background: #ffffff; color: #2a2124; }
-    .switch__night { background: #17161b; color: #f4f0f1; }
+    .switch button svg { width: 14px; height: 14px; }
 
     .switch button[aria-pressed="true"] {
-      opacity: 1;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
+      background: var(--ds-g-active);
     }
 
-    /* Bottom of the frame: the headline, then "Head to head" and its paragraph. */
+    /* Bottom of the frame: the text block (label, headline, line), then "Head to
+       head" and its paragraph. */
     .frame__bottom {
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      bottom: 18px;
+      margin-top: auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
-    /* Soft veil under the headline (not in the mockup, needed for AA): the photo under
-       it has the red roof and the boats, where the coral text fell to 1.2–1.6:1.
-       A uniform 80% layer of the page colour under every letter, with blurred edges,
-       brings it to 3.2:1 by day and 3.1:1 by night at the worst pixel (large text
-       needs 3:1). */
-    .frame__title::before {
+    .hero { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Soft veil under the text block and under "Head to head" (not in the mockup,
+       needed for AA): the photo has the red roof and the boats, where the coral
+       headline fell to 1.2–1.6:1, and at night the harbour lights, where the
+       "Head to head" paragraph fell to 2.9:1 on phones held sideways. A uniform 80%
+       layer of the page colour with blurred edges. */
+    .h2h { position: relative; z-index: 0; }
+
+    .hero::before,
+    .h2h::before {
       content: "";
       position: absolute;
-      inset: -6px -14px;
+      inset: -8px -14px;
       z-index: -1;
       border-radius: 24px;
       background: color-mix(in srgb, var(--ds-bg) 80%, transparent);
@@ -236,9 +244,9 @@
       pointer-events: none;
     }
 
+    .hero__label { color: var(--ds-text); }
+
     .frame__title {
-      position: relative;
-      z-index: 0;
       margin: 0;
       color: var(--ds-accent);
       font-size: 34px;
@@ -248,9 +256,22 @@
       text-wrap: balance;
     }
 
+    /* One line under the headline: thin Saira, much smaller than the headline. */
+    .hero__lead {
+      margin: 0;
+      max-width: 34em;
+      font-size: 15px;
+      font-weight: var(--ds-weight-thin);
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+
+    .ds-page .hero__lead a { color: inherit; font-weight: 600; text-decoration-color: var(--ds-accent); text-decoration-thickness: 2px; }
+
     .h2h { display: flex; flex-direction: column; gap: 12px; }
 
-    /* "Head to head" pill: helmet icon, text and an accent circle with an arrow. */
+    /* "Head to head" pill: helmet icon, text and an accent circle with an arrow.
+       Glass button (.ds-bubble); --pill-fill is set below if AA needs more. */
     .h2h__pill {
       display: flex;
       align-items: center;
@@ -258,7 +279,6 @@
       height: 54px;
       padding: 0 8px 0 16px;
       border-radius: var(--ds-radius-pill);
-      background: var(--ds-g-solid);
     }
 
     .ds-page a.h2h__pill { color: var(--ds-text); text-decoration: none; }
@@ -281,20 +301,18 @@
     /* ---------- Cards ---------- */
     .cards { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 
-    .card { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
+    .card { display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 16px; }
     .card--tight { gap: 10px; }
 
-    .card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .card__head--center { align-items: center; }
+    /* Card titles: bigger and bolder than the body, they carry the card. */
+    .card h2 { margin: 0 0 2px; font-size: 21px; font-weight: var(--ds-weight-black); letter-spacing: -0.01em; line-height: 1.12; text-wrap: balance; }
 
-    .card h2 { margin: 2px 0 0; font-size: 18px; font-weight: 600; line-height: 1.15; }
-    .card--dark h2 { margin: 0; font-size: 17px; }
-
-    /* "See more" pill (raised). */
+    /* "See more": a glass pill at the end of the card, after the information. */
     .more {
-      flex-shrink: 0;
+      align-self: flex-start;
       position: relative;
-      padding: 7px 13px;
+      margin-top: 4px;
+      padding: 7px 14px;
       border-radius: var(--ds-radius-pill);
       font-size: 13px;
       font-weight: 600;
@@ -303,8 +321,16 @@
 
     .ds-page a.more { color: inherit; text-decoration: none; }
     .more::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
-    .more--bg { background: var(--ds-bg); box-shadow: inset 0 1px 0 var(--ds-g-rim), 0 6px 14px -6px rgba(40, 20, 30, 0.4); }
-    .more--dark { padding: 6px 12px; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+    /* On the dark card the text is light in both themes, so the glass is white-based. */
+    .more--dark {
+      border-color: rgba(255, 255, 255, 0.40) rgba(255, 255, 255, 0.22) rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.10);
+      color: #f4f0f1;
+    }
+    .more--dark:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .source { margin: 0; font-size: 12px; line-height: 1.35; opacity: 0.9; }
 
     /* ---- a) Eras ---- */
     .strip { display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden; }
@@ -401,26 +427,27 @@
         height: calc(100vh - var(--bar-h) - 12px - 20px);
         height: calc(100svh - var(--bar-h) - 12px - 20px);
         min-height: 560px;
+        padding: 16px var(--home-gutter) 34px clamp(24px, 2.8vw, 40px);
         border-radius: var(--ds-radius-xl);
         box-shadow: inset 0 1.5px 0 var(--ds-g-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.08), var(--ds-g-shadow);
       }
 
-      .switch { top: 16px; right: 16px; gap: 4px; padding: 5px; }
+      .frame { gap: 24px; }
+      .switch { margin-right: calc(16px - var(--home-gutter)); gap: 4px; padding: 5px; }
       .switch button { width: 64px; height: 44px; }
       .switch button svg { width: 22px; height: 22px; }
 
-      /* Headline bottom-left; "Head to head" bottom-right. */
+      /* Text block bottom-left; "Head to head" bottom-right. */
       .frame__bottom {
-        left: clamp(24px, 2.8vw, 40px);
-        right: var(--home-gutter);
-        bottom: 34px;
         flex-direction: row;
         align-items: flex-end;
         justify-content: space-between;
         gap: 32px;
       }
 
-      .frame__title { max-width: 600px; font-size: clamp(36px, 3.47vw, 50px); line-height: 1.04; }
+      .hero { max-width: 600px; gap: 12px; }
+      .frame__title { font-size: clamp(36px, 3.47vw, 50px); line-height: 1.04; }
+      .hero__lead { font-size: clamp(15px, 1.2vw, 17px); }
 
       .h2h { flex: 0 0 clamp(270px, 23vw, 330px); }
       .h2h__pill { height: 58px; padding: 0 10px 0 18px; }
@@ -429,9 +456,8 @@
       .h2h__go { width: 40px; height: 40px; font-size: 18px; }
       .h2h__text { margin: 0; padding: 0 8px; font-size: 14.5px; }
 
-      .card { padding: 18px 20px; }
-      .card h2 { font-size: 19px; }
-      .card--dark { padding: 16px 20px; }
+      .card { padding: 20px 20px 18px; }
+      .card h2 { font-size: 22px; }
       .eras li { grid-template-columns: 74px 1fr; }
       .tower li { grid-template-columns: 4px 1fr 104px 34px; }
       .tower { font-size: 14px; }
@@ -442,10 +468,17 @@
       .home-footer { padding: 24px var(--home-gutter); }
     }
 
-    /* Below 1400px the card column is narrower than the mockup's 360px: the eyebrow
-       "CASE 2 · QUALIFYING + RACE" gets a little less letter spacing to stay on one line. */
-    @media (min-width: 960px) and (max-width: 1399.98px) {
-      .card .ds-eyebrow { letter-spacing: 0.04em; }
+    /* Phones and small tablets held sideways: no desktop layout, the same single
+       column, but the frame is only as tall as the screen allows (its content can
+       still make it grow) and the text block and "Head to head" sit side by side. */
+    @media (max-width: 959.98px) and (orientation: landscape) {
+      .frame { min-height: calc(100svh - var(--bar-h) - 12px - 6px); }
+    }
+
+    @media (min-width: 640px) and (max-width: 959.98px) and (orientation: landscape) {
+      .frame__bottom { flex-direction: row; align-items: flex-end; gap: 24px; }
+      .hero { flex: 1 1 auto; }
+      .h2h { flex: 0 0 260px; }
     }
 
     /* On phones only one blob; on wide screens the three of the mockup. */
@@ -511,10 +544,14 @@
       </div>
 
       <div class="frame__bottom">
-        <h1 class="frame__title" id="hero-title" data-i18n="title">A data analytics lab, with Formula 1 as its test track</h1>
+        <div class="hero">
+          <p class="hero__label ds-eyebrow" data-i18n="label">Open data · Formula 1 · 1950–2026</p>
+          <h1 class="frame__title" id="hero-title" data-i18n="title">A data analytics lab, with Formula 1 as its test track</h1>
+          <p class="hero__lead" data-i18n="lead">Every analysis starts from a question and answers it with open data. All the code, <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">on GitHub</a>.</p>
+        </div>
         <div class="h2h">
-          <!-- Driver profiles: temporarily points to Case 2. -->
-          <a class="h2h__pill ds-bubble" href="case-2/">
+          <!-- Driver profiles: temporarily points to Drivers. -->
+          <a class="h2h__pill ds-bubble" href="drivers/">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17v-4A8 8 0 0 1 11.5 5h1a6.5 6.5 0 0 1 6.5 6.5V12h-7v3.2h6.5V17z"/><path d="M5.5 14h4"/></svg>
             <span class="h2h__label" data-i18n="h2h">Head to head</span>
             <span class="h2h__go" aria-hidden="true">→</span>
@@ -525,15 +562,9 @@
     </section>
 
     <ul class="cards">
-      <!-- a) Case 1: who ruled each era (clear glass, no tint) -->
+      <!-- a) Teams (Case 1): who ruled each era (clear glass, no tint) -->
       <li class="card ds-glass-card">
-        <div class="card__head">
-          <div>
-            <p class="ds-eyebrow" data-i18n="a_eyebrow">Case 1</p>
-            <h2 data-i18n="a_title">Who ruled each era</h2>
-          </div>
-          <a class="more ds-raised" href="case-1/" data-i18n="more">See more →</a>
-        </div>
+        <h2 data-i18n="a_title">Teams that dominated each era</h2>
         <!-- Strip: the six chapters (and the open end, 2025–26), each as wide as its
              seasons; inside each chapter, the colours of its dominant teams.
              Chapter widths from the mockup: 9 + 14 + 12 + 15 + 10 + 15 + 2 = 77 seasons
@@ -560,31 +591,24 @@
         </ol>
         <!-- 86%: Mercedes' peak, 86.3% in 2015 (team_peaks, cell 74). -->
         <p class="record" data-i18n="record">Record: <b>Mercedes, 86%</b> of the wins (3-year average, 2015). 2025–26: no dominant team.</p>
+        <a class="more ds-bubble" href="teams/" data-i18n="more">See more →</a>
       </li>
 
-      <!-- b) Case 2: taking the car out (middle glass, 55% day / 58% night) -->
+      <!-- b) Drivers (Case 2): taking the car out (middle glass, 55% day / 58% night) -->
       <li class="card card--tight ds-glass-card ds-glass-card--mid">
-        <div class="card__head">
-          <div>
-            <p class="ds-eyebrow" data-i18n="b_eyebrow">Case 2 · qualifying + race</p>
-            <h2 data-i18n="b_title">Taking the car out</h2>
-          </div>
-          <a class="more more--bg" href="case-2/" data-i18n="more">See more →</a>
-        </div>
+        <h2 data-i18n="b_title">The best drivers, in equal cars</h2>
         <!-- Timing tower: top 5 of the combined ranking, notebooks/02_best_driver.ipynb,
              cell 106: average of each driver's qualifying and race positions
              (Senna 1 and 4, Schumacher 2 and 3, Verstappen 4 and 2, Hamilton 3 and 5,
              Alonso 8 and 1). Bar length = (6 − average) / 3.5, as in the mockup. -->
         <ol class="tower" id="tower"></ol>
         <p class="note" data-i18n="b_note">Average position in the qualifying and race rankings (lower is better). Senna and Schumacher, tied.</p>
+        <a class="more ds-bubble" href="drivers/" data-i18n="more">See more →</a>
       </li>
 
-      <!-- c) Behind the numbers (dark glass, light text in both themes) -->
+      <!-- c) The study in numbers (dark glass, light text in both themes) -->
       <li class="card card--dark card--tight ds-glass-card ds-glass-card--dark">
-        <div class="card__head card__head--center">
-          <h2 data-i18n="c_title">Behind the numbers</h2>
-          <a class="more more--dark" href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener" data-i18n="more_ext">See more ↗</a>
-        </div>
+        <h2 data-i18n="c_title">The study in numbers</h2>
         <!-- Figures: notebooks/02_best_driver.ipynb, section 10:
              1,161 races (cell 111, checked in cell 112: every race except the 11 Indy 500s);
              19,276 valid duels (cell 114: 12,782 qualifying + 6,494 race);
@@ -594,6 +618,8 @@
           <li data-value="19276" data-key="duels"></li>
           <li data-value="77" data-key="seasons"></li>
         </ul>
+        <p class="source" data-i18n="c_source">Source: F1DB, seasons 1950–2026</p>
+        <a class="more ds-bubble more--dark" href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener" data-i18n="more_ext">See more ↗</a>
       </li>
     </ul>
 
@@ -604,8 +630,7 @@
   <footer class="home-footer">
     <span data-i18n="footer_data">Data:</span> <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB (CC BY 4.0)</a> ·
     <span data-i18n="footer_disclaimer">A personal project, not affiliated with Formula 1</span> ·
-    <span data-i18n="footer_art">Illustrations: Alicia Reig Santamaría, created with AI</span> ·
-    <a href="https://github.com/AliR-lab/f1-analytics#cases" target="_blank" rel="noopener" data-i18n="footer_next">Coming soon: Case 3 ↗</a>
+    <span data-i18n="footer_art">Illustrations: Alicia Reig Santamaría, created with AI</span>
   </footer>
 
   <script src="assets/nav.js"></script>
@@ -619,41 +644,43 @@
         doc_title: "Still Point Lab · Un laboratorio de análisis de datos con la F1 como circuito de pruebas",
         meta_description: "Preguntas sobre la F1, respondidas paso a paso: datos abiertos, decisiones explicadas y conclusiones que puedes explorar tú.",
         switch_label: "Día o noche", switch_day: "Día", switch_night: "Noche",
+        label: "Datos abiertos · Fórmula 1 · 1950–2026",
         title: "Un laboratorio de análisis de datos con la F1 como circuito de pruebas",
+        lead: 'Cada análisis parte de una pregunta y la responde con datos abiertos. Todo el código, <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">en GitHub</a>.',
         h2h: "Cara a cara",
         h2h_text: "Una ficha por piloto: sus duelos con cada compañero de equipo, temporada a temporada, en clasificación y en carrera.",
         more: "Ver más →", more_ext: "Ver más ↗",
-        a_eyebrow: "Caso 1", a_title: "Quién mandó en cada era",
+        a_title: "Escuderías que dominaron cada era",
         era1: "Los pioneros", era2: "Garajistas británicos", era3: "Sin líder claro",
         era4: "McLaren contra Williams", era5: "La Ferrari de Schumacher", era6: "Red Bull y Mercedes",
         record: "Récord: <b>Mercedes, 86 %</b> de las victorias (media de 3 años, 2015). 2025–26: sin dominador.",
-        b_eyebrow: "Caso 2 · qualy + carrera", b_title: "Quitando el coche",
+        b_title: "Los mejores pilotos, a igualdad de coche",
         b_note: "Posición media en los rankings de qualy y de carrera (menos es mejor). Senna y Schumacher, empatados.",
-        c_title: "Lo que hay detrás",
+        c_title: "El estudio en cifras", c_source: "Fuente: F1DB, temporadas 1950–2026",
         footer_data: "Datos:",
         footer_disclaimer: "Proyecto personal, sin relación con la Fórmula 1",
-        footer_art: "Ilustraciones: Alicia Reig Santamaría, creadas con IA",
-        footer_next: "Próximamente: Caso 3 ↗"
+        footer_art: "Ilustraciones: Alicia Reig Santamaría, creadas con IA"
       },
       fr: {
         doc_title: "Still Point Lab · Un laboratoire d'analyse de données, avec la F1 pour circuit d'essai",
         meta_description: "Des questions sur la F1, traitées pas à pas : des données ouvertes, des choix expliqués et des conclusions à explorer par vous-même.",
         switch_label: "Jour ou nuit", switch_day: "Jour", switch_night: "Nuit",
+        label: "Données ouvertes · Formule 1 · 1950–2026",
         title: "Un laboratoire d'analyse de données, avec la F1 pour circuit d'essai",
+        lead: 'Chaque analyse part d\'une question et y répond avec des données ouvertes. Tout le code, <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">sur GitHub</a>.',
         h2h: "Face-à-face",
         h2h_text: "Une fiche par pilote : ses duels avec chaque coéquipier, saison après saison, en qualifications et en course.",
         more: "Voir plus →", more_ext: "Voir plus ↗",
-        a_eyebrow: "Cas 1", a_title: "Qui a régné sur chaque ère",
+        a_title: "Les écuries qui ont dominé chaque ère",
         era1: "Les pionniers", era2: "Les garagistes britanniques", era3: "Pas de leader net",
         era4: "McLaren contre Williams", era5: "La Ferrari de Schumacher", era6: "Red Bull et Mercedes",
         record: "Record : <b>Mercedes, 86 %</b> des victoires (moyenne sur 3 ans, 2015). 2025-26 : pas de dominateur.",
-        b_eyebrow: "Cas 2 · qualifs + course", b_title: "Sans la voiture",
+        b_title: "Les meilleurs pilotes, à voiture égale",
         b_note: "Position moyenne dans les classements des qualifications et de la course (plus bas, c'est mieux). Senna et Schumacher, à égalité.",
-        c_title: "Les coulisses",
+        c_title: "L'étude en chiffres", c_source: "Source : F1DB, saisons 1950–2026",
         footer_data: "Données :",
         footer_disclaimer: "Projet personnel, sans lien avec la Formule 1",
-        footer_art: "Illustrations : Alicia Reig Santamaría, créées avec l'IA",
-        footer_next: "Bientôt : Cas 3 ↗"
+        footer_art: "Illustrations : Alicia Reig Santamaría, créées avec l'IA"
       }
     };
 
