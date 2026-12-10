@@ -1,0 +1,2127 @@
+<!doctype html>
+<!-- Drivers (Case 2): the full report. The technical page of the section: the method, every
+     decision, the sensitivity checks and the complete rankings.
+
+     Where the numbers come from:
+     - Every result is read at load time from ./data/*.json, which notebook 02 writes
+       (notebooks/02_best_driver.ipynb, section 11). In the HTML they are empty
+       <span data-v="key"> elements; the script fills them (see buildValues()).
+     - The few figures that are not in those files are written here, each with a comment
+       naming the notebook cell they come from (cells are counted from 0, as in Jupyter).
+     - Method parameters (starting Elo 1500, k = 32, five-season window, 30-race minimum,
+       10 duels for the toughest teammate, 3-place threshold) are decisions of the notebook,
+       not results, so they are written here, also with a comment.
+     - Texts: translated and adapted from the markdown cells of notebook 02. The few that have
+       no direct basis in the notebook carry a "REVIEW" comment.
+     data-langs: Spanish only; nav.js reads it. -->
+<html lang="es" data-langs="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pilotos: el informe completo · Still Point Lab</title>
+  <meta name="description" content="El método completo del ranking de pilotos de Fórmula 1 basado en los duelos entre compañeros de equipo: el sistema Elo, las diez decisiones, las comprobaciones de robustez y los tres rankings.">
+
+  <script>
+    // Sets the theme before the first paint (inline on purpose: an external file
+    // would run too late and a dark-mode visitor would see a light flash).
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    })();
+  </script>
+
+  <link rel="icon" href="../assets/brand/pebble.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/nav.css">
+
+  <style>
+    /* ---------- Page tokens ----------
+       Chart colours, measured with WCAG contrast on the middle glass over the plain
+       background and over the coral blob (the darkest spot by day, the lightest by night):
+       - --c-hi (coral, the theme accent): 4.7–5.4:1 by day, 5.6–6.5:1 by night.
+       - --c-alt (teal, the third blob of the theme): 4.0–4.6:1 by day, 6.2–7.2:1 by night.
+       - --c-ctx (grey for context marks): 3.5–4.0:1 by day, 4.2–4.9:1 by night.
+       Every mark passes the 3:1 of graphics. Coral and teal stay apart for the three
+       kinds of colour blindness (OKLab ΔE ≥ 9). Coral and grey are close for protanopia at
+       night, so the highlighted series is always thicker and carries dots as well.
+       Text never wears a chart colour, except the light coral of small labels, as on the
+       Drivers page (--label-accent: #ffb3b6 at night). */
+    :root {
+      --page-max: 1160px;
+      --c-hi: var(--ds-accent);
+      --c-alt: #2b7a80;
+      --c-ctx: #857479;
+      --surface: #f9f2f4;          /* the glass card as a flat colour: rings around dots */
+      --label-accent: var(--ds-accent);
+      --tint: rgba(255, 255, 255, 0.45);
+      --row-hover: color-mix(in srgb, var(--ds-accent) 7%, transparent);
+      /* Robustness table: two steps of coral wash behind dark text. */
+      --wash-1: rgba(184, 50, 63, 0.10);
+      --wash-2: rgba(184, 50, 63, 0.24);
+      --grey-1: rgba(94, 77, 82, 0.08);
+      --grey-2: rgba(94, 77, 82, 0.18);
+    }
+
+    :root[data-theme="dark"] {
+      --c-alt: #6cc3c8;
+      --c-ctx: #9a9296;
+      --surface: #27272f;
+      --label-accent: #ffb3b6;
+      --tint: rgba(255, 255, 255, 0.05);
+      --wash-1: rgba(255, 138, 143, 0.12);
+      --wash-2: rgba(255, 138, 143, 0.28);
+      --grey-1: rgba(255, 255, 255, 0.06);
+      --grey-2: rgba(255, 255, 255, 0.14);
+    }
+
+    html, body { margin: 0; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+    /* Blob positions: the same as the other pages, so the site feels like one place. */
+    .ds-ambient span:nth-child(1) { --x: 12vw; --y: 22vh; --size: 60vmax; --dx: 8vw;  --dy: 6vh; }
+    .ds-ambient span:nth-child(2) { --x: 88vw; --y: 72vh; --size: 55vmax; --dx: -8vw; --dy: -6vh; }
+    .ds-ambient span:nth-child(3) { --x: 78vw; --y: 14vh; --size: 40vmax; --dx: -6vw; --dy: 8vh; }
+    .ds-ambient span:nth-child(4) { --x: 22vw; --y: 90vh; --size: 42vmax; --dx: 6vw;  --dy: -6vh; }
+
+    .container { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 0 14px; }
+    @media (min-width: 960px) { .container { padding: 0 24px; } }
+
+    /* ---------- Glass (same recipe as the Teams report) ---------- */
+    .glass {
+      background:
+        linear-gradient(135deg, var(--ds-g-sheen) 0%, rgba(255, 255, 255, 0) 42%,
+          rgba(255, 255, 255, 0) 70%, var(--ds-g-sheen2) 100%),
+        var(--ds-g-mid);
+      -webkit-backdrop-filter: var(--ds-g-blur);
+      backdrop-filter: var(--ds-g-blur);
+      border: 1px solid var(--ds-g-hair);
+      border-radius: var(--ds-radius-lg);
+      box-shadow:
+        inset 0 1.5px 0 var(--ds-g-rim),
+        inset 0 -22px 30px -24px var(--ds-g-depth),
+        var(--ds-g-shadow);
+    }
+
+    /* ---------- Heading ---------- */
+    .page-hero { padding: 8px 0 24px; }
+    .back-link { display: inline-block; margin-bottom: 14px; font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .page-hero__label { margin: 0 0 8px; font-family: var(--ds-font-mono); font-size: 11px; letter-spacing: 0.12em; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .subtitle { margin: 8px 0 0; max-width: 720px; color: var(--ds-text-muted); font-size: clamp(0.98rem, 2.5vw, 1.1rem); }
+
+    /* ---------- Layout: contents + article ---------- */
+    main { display: flex; flex-direction: column; gap: 24px; }
+    .report { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+    @media (min-width: 1100px) {
+      main { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+      .toc {
+        position: sticky;
+        top: calc(var(--bar-h) + 16px);
+        max-height: calc(100vh - var(--bar-h) - 32px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+
+    /* ---------- Contents (side list and phone panel share these rules) ---------- */
+    .toc { padding: 20px; }
+    :is(.toc, .toc-panel) ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: toc; }
+    :is(.toc, .toc-panel) li { counter-increment: toc; }
+    :is(.toc, .toc-panel) a {
+      display: flex;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--ds-text-muted);
+      font-size: 0.9rem;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+    :is(.toc, .toc-panel) a::before { content: counter(toc); flex-shrink: 0; width: 1.3em; font-weight: 600; font-variant-numeric: tabular-nums; }
+    :is(.toc, .toc-panel) a:hover { color: var(--ds-text); background: var(--tint); }
+    :is(.toc, .toc-panel) a[aria-current="true"] { color: var(--ds-accent); background: var(--tint); font-weight: 600; }
+    :is(.toc, .toc-panel) a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
+
+    .label { margin: 0 0 8px; color: var(--ds-text-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* Phone and tablet: the floating "☰ 1 · Resumen" button, moved into the nav pill. */
+    .toc-menu { display: none; min-width: 0; }
+    .toc-button { position: relative; max-width: 100%; min-width: 0; gap: 8px; }
+    .toc-button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+    .toc-button svg { flex-shrink: 0; width: 18px; height: 18px; }
+    .toc-button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+    .toc-button-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toc-num { color: var(--ds-accent); font-variant-numeric: tabular-nums; }
+    .toc-panel {
+      position: absolute;
+      z-index: 1;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(420px, 100%);
+      max-height: calc(100vh - var(--bar-h) - 24px);
+      max-height: calc(100dvh - var(--bar-h) - 24px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 8px;
+      border-radius: 16px;
+    }
+    .toc-panel.glass { background: var(--ds-g-opaque); }
+    .toc-panel[hidden] { display: none; }
+    .toc-panel a { min-height: 44px; align-items: center; }
+
+    @media (max-width: 1099.98px) {
+      .has-toc-menu .toc-menu { display: block; }
+      .has-toc-menu .toc { display: none; }
+    }
+
+    /* Phones: the pill's right-hand group cannot shrink (nav.css), so the button limits
+       itself. 268px = what the brand, theme, "Sobre mí" and menu buttons take at these
+       widths; the section name is cut with "…" and the number always shows. */
+    @media (max-width: 519.98px) {
+      .toc-menu { max-width: calc(100vw - 268px); }
+      .site-nav .toc-button { padding: 0 10px; gap: 6px; font-size: 14px; }
+    }
+    /* Below 390px the ☰ goes once the section shows: the number is the cue, and the name
+       gets the room ("1 · Resumen" instead of "☰ 1 · R…"). */
+    @media (max-width: 389.98px) {
+      .toc-button:has(.toc-button-current:not([hidden])) svg { display: none; }
+    }
+
+    /* ---------- Section cards ---------- */
+    .card { padding: 28px 32px; }
+    .report > section { scroll-margin-top: calc(var(--bar-h) + 16px); }
+    .card h2 { margin: 0 0 16px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+    .section-num { margin-right: 10px; color: var(--ds-accent); font-variant-numeric: tabular-nums; }
+    .card h3 { margin: 30px 0 8px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.005em; line-height: 1.3; }
+
+    .prose { font-size: 1.02rem; line-height: 1.65; }
+    .prose p { margin: 12px 0 0; max-width: 76ch; }
+    .prose h2 + p, .prose h3 + p { margin-top: 0; }
+    .prose ul, .prose ol { margin: 12px 0 0; padding-left: 1.3em; max-width: 76ch; }
+    .prose li + li { margin-top: 8px; }
+    .prose strong, .prose b { font-weight: 600; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    dfn { font-style: normal; font-weight: 600; }
+
+    code { padding: 1px 6px; border-radius: 6px; background: var(--tint); font-family: var(--ds-font-mono); font-size: 0.86em; }
+    pre { margin: 10px 0 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--ds-g-edge); border-radius: 12px; background: var(--tint); font-size: 0.9rem; line-height: 1.5; }
+    pre code { padding: 0; background: none; font-size: inherit; }
+
+    .note { margin: 10px 0 0; color: var(--ds-text-muted); font-size: 0.86rem; line-height: 1.5; max-width: 76ch; }
+
+    /* A worked example or a formula, set apart from the text. */
+    .formula {
+      margin: 14px 0 0;
+      padding: 14px 16px;
+      border: 1px solid var(--ds-g-edge);
+      border-radius: 12px;
+      background: var(--tint);
+      font-family: var(--ds-font-mono);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    .formula p { margin: 0; max-width: none; }
+    .formula .muted { color: var(--ds-text-muted); }
+
+    /* ---------- Summary (dark glass, light text in both themes) ---------- */
+    .card-overall.glass {
+      color: #f4f0f1;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 42%), var(--ds-g-dark);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), var(--ds-g-shadow);
+    }
+    /* Light coral on the dark glass, in both themes (the Teams report measured it: AA). */
+    .card-overall .section-num { color: #ffb3b6; }
+    .card-overall a { color: #ffb3b6; }
+
+    .findings { list-style: none; margin: 18px 0 0; padding: 0 !important; display: flex; flex-direction: column; gap: 14px; counter-reset: finding; }
+    .findings li { position: relative; padding-left: 40px; counter-increment: finding; }
+    .findings li + li { margin-top: 0; }
+    .findings li::before {
+      content: counter(finding);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: color-mix(in srgb, #ff8a8f 30%, transparent);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+    @media (min-width: 700px) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .figures li { margin: 0 !important; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+    .figure__value { display: block; font-family: var(--ds-font-mono); font-size: clamp(1.25rem, 4vw, 1.6rem); line-height: 1.2; }
+    .figure__label { display: block; margin-top: 4px; font-size: 0.86rem; line-height: 1.35; color: #efeaec; }
+
+    /* ---------- Tables ---------- */
+    .table-block { margin-top: 22px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--ds-g-edge); border-radius: 12px; background: var(--tint); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; line-height: 1.4; }
+    .data-table caption { padding: 10px 14px 0; color: var(--ds-text-muted); font-size: 0.8rem; text-align: left; caption-side: bottom; padding-bottom: 10px; }
+    .data-table th, .data-table td { padding: 9px 12px; text-align: right; vertical-align: top; }
+    .data-table th:first-child, .data-table td:first-child { text-align: left; }
+    .data-table .left { text-align: left; }
+    .data-table thead th { color: var(--ds-text-muted); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--ds-g-edge); vertical-align: bottom; }
+    .data-table tbody tr + tr > * { border-top: 1px solid var(--ds-g-edge); }
+    .data-table tbody tr:hover > * { background: var(--row-hover); }
+    .data-table tbody th { font-weight: 600; }
+    .data-table tfoot td, .data-table tfoot th { border-top: 2px solid var(--ds-g-edge); font-weight: 600; }
+    .nowrap { white-space: nowrap; }
+    .ok { font-weight: 600; }
+
+    /* ---------- Charts ---------- */
+    .chart-block { margin-top: 22px; }
+    .chart-title { margin: 0 0 4px; font-size: 0.98rem; font-weight: 600; line-height: 1.35; }
+    .chart-sub { margin: 0 0 10px; color: var(--ds-text-muted); font-size: 0.86rem; line-height: 1.45; max-width: 76ch; }
+    .chart { position: relative; width: 100%; }
+    .chart svg { display: block; overflow: visible; font-family: var(--ds-font-sans); }
+    .chart svg:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 4px; border-radius: 6px; }
+
+    .axis-text { fill: var(--ds-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .axis-text--strong { fill: var(--ds-text); font-weight: 600; }
+    .data-text { fill: var(--ds-text); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .data-text--muted { fill: var(--ds-text-muted); font-weight: 300; }
+    .label-text { fill: var(--ds-text); font-size: 12px; font-weight: 600; }
+    .grid-line { stroke: var(--ds-g-edge); stroke-width: 1; shape-rendering: crispEdges; }
+    .ref-line { stroke: var(--ds-text-muted); stroke-width: 1; opacity: 0.55; shape-rendering: crispEdges; }
+
+    .m-hi { stroke: var(--c-hi); fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .m-ctx { stroke: var(--c-ctx); fill: none; stroke-width: 1; opacity: 0.55; stroke-linejoin: round; stroke-linecap: round; }
+    .m-ctx.is-hover { opacity: 1; stroke-width: 1.6; }
+    .m-hit { stroke: transparent; fill: none; stroke-width: 12; cursor: pointer; pointer-events: stroke; }
+    .dot-hi { fill: var(--c-hi); stroke: var(--surface); stroke-width: 2; }
+    .dot-null { fill: var(--surface); stroke: var(--c-hi); stroke-width: 2; }
+    .dot-ctx { fill: var(--c-ctx); stroke: var(--surface); stroke-width: 1.5; }
+    .fill-hi { fill: var(--c-hi); }
+    .fill-alt { fill: var(--c-alt); }
+    .fill-ctx { fill: var(--c-ctx); }
+    .fill-window { fill: var(--ds-accent-soft); }
+    .fill-band { fill: var(--tint); }
+    .fill-tie { fill: var(--ds-accent-soft); }
+    .cross { stroke: var(--ds-text-muted); stroke-width: 1; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 0.86rem; }
+    .legend li { display: inline-flex; align-items: center; gap: 8px; margin: 0 !important; }
+    .swatch { display: inline-block; width: 14px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .swatch--hi { background: var(--c-hi); }
+    .swatch--alt { background: var(--c-alt); }
+    .swatch--ctx { background: var(--c-ctx); }
+    .swatch--line { height: 3px; border-radius: 2px; }
+    .swatch--window { background: var(--ds-accent-soft); border: 1px solid var(--ds-g-edge); }
+    .swatch--tie { background: var(--ds-accent-soft); border: 1px solid var(--ds-g-edge); }
+
+    .readout { min-height: 1.5em; margin: 8px 0 0; font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+
+    /* Floating tooltip (mouse). Touch and keyboard use the readout under each chart. */
+    .tip {
+      position: fixed;
+      z-index: 2000;
+      max-width: 260px;
+      padding: 7px 10px;
+      border: 1px solid var(--ds-g-hair);
+      border-radius: 10px;
+      background: var(--ds-g-opaque);
+      box-shadow: var(--ds-g-float);
+      color: var(--ds-text);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      pointer-events: none;
+    }
+    .tip[hidden] { display: none; }
+
+    /* Controls */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 12px; }
+    .field { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .select, .search {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid;
+      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
+      border-radius: 12px;
+      background: var(--ds-g-solid);
+      color: var(--ds-text);
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    .search { width: min(280px, 100%); }
+    .select:focus-visible, .search:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+    .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--ds-radius-pill); }
+    .seg .ds-tab { padding: 6px 14px; font-size: 0.9rem; }
+
+    /* Slider */
+    .slider { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .slider label { font-size: 0.9rem; font-weight: 600; }
+    .slider input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ds-accent); cursor: pointer; }
+    .slider input[type="range"]:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+    .slider__ends { display: flex; justify-content: space-between; color: var(--ds-text-muted); font-size: 0.78rem; }
+
+    .elo-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+    @media (min-width: 700px) { .elo-out { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .elo-out > div { padding: 12px 14px; border: 1px solid var(--ds-g-edge); border-radius: 12px; background: var(--tint); }
+    .elo-out__label { margin: 0 0 4px; color: var(--ds-text-muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .elo-out__value { margin: 0; font-family: var(--ds-font-mono); font-size: 1.05rem; line-height: 1.5; }
+
+    /* Small multiples (Elo by season) */
+    .multiples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    @media (min-width: 640px) { .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .multiple { padding: 12px 12px 8px; border: 1px solid var(--ds-g-edge); border-radius: 14px; background: var(--tint); }
+    .multiple h4 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+    .multiple__meta { margin: 0 0 6px; color: var(--ds-text-muted); font-size: 0.8rem; }
+    .multiple .readout { margin-top: 2px; font-size: 0.82rem; }
+
+    /* Stat with a thin two-part bar */
+    .split { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--ds-g-edge); border-radius: 12px; background: var(--tint); }
+    .split__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .split__big { font-family: var(--ds-font-mono); font-size: 1.5rem; }
+    .split__text { font-size: 0.92rem; }
+    .split__bar { display: flex; gap: 2px; height: 10px; margin-top: 10px; }
+    .split__bar span { display: block; height: 100%; border-radius: 5px; }
+
+    /* Steps of the method */
+    .journey-steps { list-style: none; padding: 0 !important; margin: 18px 0 0 !important; counter-reset: jstep; max-width: none !important; }
+    .journey-steps > li { position: relative; padding: 12px 0 0 42px; border-top: 1px solid var(--ds-g-edge); counter-increment: jstep; }
+    .journey-steps > li + li { margin-top: 12px; }
+    .journey-steps > li::before {
+      content: counter(jstep);
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ds-g-edge-top);
+      border-radius: 50%;
+      background: var(--ds-g-active);
+      font-family: var(--ds-font-mono);
+      font-size: 0.78rem;
+    }
+    .journey-steps h4 { margin: 0; font-size: 1rem; font-weight: 700; }
+    .journey-steps .tag { display: block; margin-bottom: 2px; color: var(--label-accent); font-family: var(--ds-font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .journey-steps p { margin-top: 4px; }
+
+    /* Robustness table */
+    .rob th[scope="col"] { white-space: normal; min-width: 76px; }
+    .rob td { white-space: nowrap; }
+    .rob .sep { border-left: 3px double var(--ds-g-edge); }
+    .rob td.d1 { background: var(--wash-1); }
+    .rob td.d3 { background: var(--wash-2); font-weight: 700; box-shadow: inset 0 0 0 2px var(--c-hi); }
+    .rob tbody tr:hover td.d1 { background: var(--wash-1); }
+    .rob tbody tr:hover td.d3 { background: var(--wash-2); }
+    /* Race column: another question, not a check. Grey wash by distance, no threshold box. */
+    .rob td.sep.d1, .rob tbody tr:hover td.sep.d1 { background: var(--grey-1); }
+    .rob td.sep.d3, .rob tbody tr:hover td.sep.d3 { background: var(--grey-2); font-weight: 600; box-shadow: none; }
+    /* The threshold applies to the top 10: a line under the 10th row. */
+    .rob tbody tr.top10-end > * { border-bottom: 2px solid var(--ds-text-muted); }
+    .rob .delta { margin-left: 6px; font-size: 0.82em; }
+    .rob .same { color: var(--ds-text-muted); }
+    .rob-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.84rem; }
+    .rob-legend li { display: inline-flex; align-items: center; gap: 8px; margin: 0 !important; }
+    /* The driver column stays in view while the table scrolls sideways on a phone. */
+    .rob tbody th, .rob thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+    .rob-key { white-space: nowrap; display: inline-block; min-width: 46px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--ds-g-edge); font-family: var(--ds-font-mono); font-size: 0.78rem; text-align: center; }
+    .rob-key.d1 { background: var(--wash-1); }
+    .rob-key.d3 { background: var(--wash-2); font-weight: 700; box-shadow: inset 0 0 0 2px var(--c-hi); border-color: transparent; }
+
+    /* Rankings */
+    .rank-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+    .rank-tabs { display: flex; gap: 2px; padding: 4px; border-radius: var(--ds-radius-pill); }
+    .rank-tabs .ds-tab { padding: 7px 14px; font-size: 0.92rem; }
+    .rank-tabs .ds-tab[aria-selected="true"] {
+      color: var(--ds-text-active);
+      font-weight: 600;
+      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
+      background: var(--ds-g-active);
+    }
+    .rank-tabs .ds-tab:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+    .rank-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; }
+    .rank-count { margin: 0; color: var(--ds-text-muted); font-size: 0.86rem; }
+    .rank-table td.name, .rank-table th.name { text-align: left; white-space: nowrap; }
+    .rank-table .tie { color: var(--ds-text-muted); }
+
+    /* Decisions */
+    .decisions { list-style: none; padding: 0 !important; counter-reset: dec; max-width: none !important; }
+    .decisions li { position: relative; padding: 12px 0 0 0; border-top: 1px solid var(--ds-g-edge); }
+    .decisions li + li { margin-top: 12px; }
+    .decisions .tag { display: block; color: var(--label-accent); font-family: var(--ds-font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .files td:first-child { white-space: nowrap; }
+
+    footer.site-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; padding: 32px 0 40px; color: var(--ds-text-muted); font-size: 0.9rem; text-align: center; }
+    footer.site-foot a { color: inherit; text-decoration-color: var(--ds-accent); text-decoration-thickness: 2px; }
+
+    .load-error { margin: 14px 0 0; padding: 14px 18px; border-radius: var(--ds-radius-md); background: var(--ds-accent-soft); font-size: 0.95rem; }
+    .load-error[hidden] { display: none; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 20px 16px; border-radius: 18px; }
+      .card h2 { font-size: 1.3rem; }
+      .prose { font-size: 1rem; }
+      .data-table th, .data-table td { padding: 8px 9px; }
+    }
+
+    @media (forced-colors: active) {
+      .m-hi, .m-ctx { stroke: CanvasText; }
+      .dot-hi, .fill-hi, .fill-alt, .fill-ctx { fill: CanvasText; }
+    }
+  </style>
+</head>
+<body class="ds-page">
+  <div class="ds-ambient" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- Empty on purpose: nav.js fills it with the shared bar ("Pilotos" active, from the folder). -->
+  <header id="site-nav" class="site-nav"></header>
+
+  <div class="tip" id="tip" hidden></div>
+
+  <div class="container">
+    <div class="page-hero">
+      <a class="back-link" href="index.html">← Volver a Pilotos</a>
+      <!-- Years: key_figures.json (first_year, last_year). -->
+      <p class="page-hero__label">PILOTOS · INFORME COMPLETO<span data-v="years_label"></span></p>
+      <h1>¿Quién es el mejor piloto si quitamos el efecto del coche?</h1>
+      <p class="subtitle">El método completo: cómo se comparan los pilotos con sus compañeros de equipo, cómo se puntúa cada duelo, qué decisiones se tomaron, cuánto dependen de ellas los resultados y los tres rankings completos.</p>
+      <noscript><p class="load-error">Este informe necesita JavaScript para mostrar las cifras, las tablas y los gráficos.</p></noscript>
+      <p class="load-error" id="load-error" role="alert" hidden>No se han podido cargar los datos del informe. Si lo has abierto como archivo, sírvelo con un servidor local (por ejemplo, <code>uv run python -m http.server</code> desde la carpeta <code>docs</code>).</p>
+    </div>
+
+    <!-- Contents for narrow screens: the script copies the side list into the panel, and
+         nav.js moves the whole block into the floating pill ([data-nav-slot]). -->
+    <div class="toc-menu" data-nav-slot>
+      <button class="toc-button nav-chip" id="toc-button" type="button" aria-expanded="false" aria-controls="toc-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="toc-button-label">Índice</span>
+        <span class="toc-button-current" hidden></span>
+      </button>
+      <nav class="toc-panel glass" id="toc-panel" hidden aria-label="Índice"></nav>
+    </div>
+
+    <main>
+      <nav class="toc glass" aria-label="Índice">
+        <p class="label">Índice</p>
+        <ol>
+          <li><a href="#resumen" data-short="Resumen">Resumen</a></li>
+          <li><a href="#pregunta" data-short="Pregunta">La pregunta y por qué es difícil</a></li>
+          <li><a href="#metodo" data-short="Método">Del primer intento al método final</a></li>
+          <li><a href="#elo" data-short="Elo">Cómo funciona el Elo</a></li>
+          <li><a href="#companero" data-short="Compañero">Qué es un compañero</a></li>
+          <li><a href="#carrera" data-short="Carrera">Clasificación y carrera</a></li>
+          <li><a href="#resultados" data-short="Resultados">Resultados</a></li>
+          <li><a href="#robustez" data-short="Robustez">¿Cuánto dependen los resultados de las decisiones?</a></li>
+          <li><a href="#metodologia" data-short="Decisiones">Metodología, decisiones y limitaciones</a></li>
+          <li><a href="#datos" data-short="Datos">Datos y reproducibilidad</a></li>
+        </ol>
+      </nav>
+
+      <article class="report">
+
+        <!-- ===================== 1. Resumen ===================== -->
+        <!-- Findings: notebook 02, cell 108 ("Final conclusions"). Every number is filled
+             from the JSON files; the key in each data-v says which (see buildValues). -->
+        <section id="resumen" class="card glass card-overall prose" aria-labelledby="resumen-title">
+          <h2 id="resumen-title"><span class="section-num">1</span>Resumen</h2>
+          <p>Este informe busca al mejor piloto de la historia de la Fórmula 1 eliminando, en lo posible, el efecto del coche. Para ello compara a cada piloto solo con sus compañeros de equipo, en todas las carreras del Campeonato del Mundo entre <span data-v="first_year"></span> y <span data-v="last_year"></span>. Cinco hallazgos principales:</p>
+          <ol class="findings">
+            <li><strong>No hay un único mejor piloto, sino un grupo de cabeza.</strong> En el ranking general, <span data-v="c_pos1_names"></span> comparten el primer puesto, con <span data-v="c_pos345_names"></span> justo detrás.</li>
+            <li><strong><span data-v="solid_count_cap"></span> pilotos superan todas las comprobaciones.</strong> <span data-v="solid_names"></span> están entre los cinco primeros con cualquier regla de compañero, con ventanas de tres y de cinco temporadas, con y sin posiciones vacías, y tanto en clasificación como en carrera.</li>
+            <li><strong>Uno de cada cinco duelos no era entre compañeros.</strong> El <span data-v="false_pct"></span> de los duelos (<span data-v="false_duels"></span> de <span data-v="valid_before"></span>) enfrentaba a pilotos de equipos distintos que solo compartían modelo de coche. En los años sesenta había más duelos falsos (<span data-v="dec60_diff"></span>) que reales (<span data-v="dec60_same"></span>). Al corregirlo, Jim Clark pasa del <span data-v="clark_old"></span> al <span data-v="clark_main"></span> puesto en clasificación.</li>
+            <li><strong>La clasificación no predice la carrera.</strong> Fernando Alonso es <span data-v="alonso_q"></span> en clasificación y <span data-v="alonso_r"></span> en carrera; Rubens Barrichello, <span data-v="barrichello_q"></span> y <span data-v="barrichello_r"></span>. Por eso hay tres rankings: clasificación, carrera y uno general que combina los dos.</li>
+            <li><strong>El orden dentro del grupo de cabeza es frágil.</strong> En clasificación, Lewis Hamilton y Max Verstappen están separados por <span data-v="gap_ham_ver"></span> puntos Elo, y George Russell y Alain Prost por <span data-v="gap_rus_pro"></span>. <!-- "three races": cell 108, "Three races can change the podium". -->Las tres últimas carreras de 2026 bastaron para intercambiar a Hamilton y Verstappen.</li>
+          </ol>
+
+          <!-- Key figures: key_figures.json. -->
+          <ul class="figures" aria-label="Cifras clave">
+            <li><span class="figure__value" data-v="seasons"></span><span class="figure__label">temporadas (<span data-v="years_range"></span>)</span></li>
+            <li><span class="figure__value" data-v="races"></span><span class="figure__label">carreras analizadas</span></li>
+            <li><span class="figure__value" data-v="qd"></span><span class="figure__label">duelos de clasificación válidos</span></li>
+            <li><span class="figure__value" data-v="rd"></span><span class="figure__label">duelos de carrera con ganador</span></li>
+            <li><span class="figure__value" data-v="false_pct"></span><span class="figure__label">de duelos falsos, corregidos</span></li>
+            <li><span class="figure__value"><span data-v="dq"></span> · <span data-v="dr"></span> · <span data-v="dc"></span></span><span class="figure__label">pilotos en los rankings de clasificación, carrera y general</span></li>
+          </ul>
+        </section>
+
+        <!-- ===================== 2. La pregunta ===================== -->
+        <!-- Based on cell 0 (method), Decision 3 (cell 18, "the only relevant difference
+             between two teammates should be the driver"), Decision 6 (cell 31, the chain of
+             teammates) and the limits of cell 108. -->
+        <section id="pregunta" class="card glass prose" aria-labelledby="pregunta-title">
+          <h2 id="pregunta-title"><span class="section-num">2</span>La pregunta y por qué es difícil</h2>
+          <p>La pregunta es sencilla de formular: <strong>¿quién es el mejor piloto de la historia de la Fórmula 1 si quitamos el efecto del coche?</strong> Responderla no lo es, porque en este deporte el coche pesa más que el piloto en el resultado. La sección <a href="../teams/">Escuderías</a> lo muestra: los periodos de dominio pertenecen a equipos y a motores. Las victorias, los podios y los títulos dicen tanto del coche como de quien lo conduce, así que no sirven para comparar a los pilotos entre sí.</p>
+          <p>Para medir al piloto hay que compararlo con alguien que llevara <strong>exactamente el mismo coche</strong>. La única persona que cumple esa condición es su <dfn>compañero de equipo</dfn>: mismo chasis, mismo motor, mismos neumáticos, mismo equipo y la misma carrera. Si dos compañeros comparten todo eso, la diferencia relevante entre ellos es el piloto. Cada comparación entre dos compañeros en una carrera es un <dfn>duelo</dfn>: lo gana quien termina por delante.</p>
+          <p>El análisis principal usa la <strong>clasificación</strong>, la sesión que decide el orden de salida: mide la velocidad a una vuelta y apenas se ve afectada por averías o incidentes. La <strong>carrera</strong> se analiza después con el mismo método (sección 6), porque mide otras capacidades.</p>
+          <h3>Dos dificultades</h3>
+          <ul>
+            <li><strong>Ganar a un compañero no dice lo mismo en todos los casos.</strong> Batir a un compañero poco competitivo demuestra menos que batir a uno muy rápido. El método tiene que tener en cuenta la fuerza del rival (sección 4).</li>
+            <li><strong>Dos pilotos que nunca coincidieron no se pueden comparar directamente.</strong> Solo quedan conectados a través de una cadena de compañeros: por ejemplo, Hamilton fue compañero de Alonso, Alonso de Räikkönen y Räikkönen de Vettel. Esa cadena une a toda la parrilla a lo largo de la historia, y es lo que permite poner a todos los pilotos en una misma escala, pero cada eslabón añade incertidumbre.</li>
+          </ul>
+        </section>
+
+        <!-- ===================== 3. Del primer intento al método final ===================== -->
+        <!-- Texts: Decisions 5–8 (cells 25, 31, 50, 82), prediction check (cell 40) and the
+             export of method_journey.json (cell 128). Positions: method_journey.json. -->
+        <section id="metodo" class="card glass prose" aria-labelledby="metodo-title">
+          <h2 id="metodo-title"><span class="section-num">3</span>Del primer intento al método final</h2>
+          <p>El método final no se diseñó de una vez. Se llegó a él en seis versiones: cada una corrigió un fallo concreto de la anterior. El gráfico sigue la posición de un piloto en cada versión; por defecto, Lewis Hamilton, cuyo caso guio varias de las correcciones.</p>
+
+          <div class="chart-block">
+            <p class="chart-title" id="journey-title">Posición en el ranking de clasificación en cada versión del método</p>
+            <p class="chart-sub">Escala logarítmica: la distancia entre el 1.º y el 10.º puesto es la misma que entre el 10.º y el 100.º, para que se distingan los primeros puestos. Las líneas grises son los demás pilotos del archivo; elige uno en el desplegable o tocando su línea.</p>
+            <div class="controls">
+              <label class="field" for="journey-select">Piloto
+                <select class="select" id="journey-select"></select>
+              </label>
+            </div>
+            <div class="chart" id="journey-chart"></div>
+            <p class="readout" id="journey-readout" aria-live="polite"></p>
+            <div class="table-wrap" style="margin-top: 10px">
+              <table class="data-table" id="journey-table">
+                <caption>Posición del piloto elegido en cada versión. «Sin posición»: no cumple los requisitos de esa versión.</caption>
+                <thead><tr><th scope="col">Versión del método</th><th scope="col" id="journey-col">Posición</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <ol class="journey-steps">
+            <li>
+              <span class="tag">Primer intento</span>
+              <h4>Porcentaje de duelos ganados</h4>
+              <!-- Decision 5: cell 25. Fangio 185 duels in about 50 races: cell 25. -->
+              <p>La medida más directa: qué proporción de duelos gana cada piloto frente a sus compañeros. Ya incluye una corrección (Decisión 5): los equipos con tres o cuatro coches iguales generaban más duelos por carrera (tres coches, tres duelos; cuatro, seis), y sus pilotos acumulaban más que los de equipos de dos coches; Juan Manuel Fangio, por ejemplo, sumaba 185 duelos en unas 50 carreras. Por eso cada piloto recibe una sola puntuación por carrera: la proporción de compañeros a los que ganó.</p>
+              <p><strong>Qué falló:</strong> la medida depende de la calidad del compañero. Ganar a compañeros débiles infla la puntuación y enfrentarse a compañeros fuertes la reduce. Hamilton, siete veces campeón, quedaba <span data-v="ham_win_rate"></span>.</p>
+            </li>
+            <li>
+              <span class="tag">Decisión 6</span>
+              <h4>Puntuación Elo final</h4>
+              <p>Se pasa a un <dfn>sistema Elo</dfn>, el que se usa en ajedrez (sección 4): ganar a un compañero fuerte da más puntos que ganar a uno débil, y los duelos se procesan en orden cronológico. Las tres predicciones escritas antes de calcularlo se cumplieron (tabla siguiente).</p>
+              <!-- Cell 40. -->
+              <p><strong>Qué falló:</strong> el Elo <em>final</em> refleja las últimas temporadas de cada piloto, no su mejor momento. Penaliza a quien siguió compitiendo después de sus mejores años: Hamilton solo subía al <span data-v="ham_final_elo"></span> puesto.</p>
+            </li>
+            <li>
+              <span class="tag">Prueba intermedia</span>
+              <h4>Puntuación Elo máxima</h4>
+              <!-- Cells 41–42 and 50. Peak Elo top two (Clark, Fangio): cell 42 / method_journey.json. -->
+              <p>Se toma la puntuación más alta que alcanzó cada piloto en su trayectoria. Hamilton sube al <span data-v="ham_peak_elo"></span> puesto, pero la cabeza del ranking la ocupan pilotos de los años cincuenta y sesenta: Jim Clark es <span data-v="clark_peak_elo"></span> y Fangio <span data-v="fangio_peak_elo"></span>.</p>
+              <p><strong>Qué falló:</strong> el Elo seguía contando cada duelo por separado, así que el problema de los equipos de tres y cuatro coches volvía a aparecer: sus pilotos podían ganar o perder muchos más puntos en una sola carrera.</p>
+            </li>
+            <li>
+              <span class="tag">Decisión 5 aplicada al Elo</span>
+              <h4>Elo máximo con k repartido</h4>
+              <!-- Cells 44–46. k = 32 / max(n_a, n_b): cell 45. -->
+              <p>Se reparte entre los compañeros el máximo de puntos que puede mover un duelo (el factor <var>k</var>, sección 4), de modo que una carrera mueve como mucho 32 puntos a cada piloto, tenga uno o tres compañeros. Fangio baja del <span data-v="fangio_peak_elo"></span> al <span data-v="fangio_split_k"></span> puesto y Hamilton sube al <span data-v="ham_split_k"></span>.</p>
+              <!-- Decision 7: cell 50 (Fangio 51 races; Alonso 438). -->
+              <p><strong>Qué falló:</strong> un máximo puede premiar una racha corta y afortunada, y quien tiene una trayectoria larga tiene más oportunidades de alcanzarla (Fangio disputó 51 carreras; Alonso, 438).</p>
+            </li>
+            <li>
+              <span class="tag">Decisión 7</span>
+              <h4>Mejor media de cinco temporadas</h4>
+              <p>Cada piloto se valora por su <strong>mejor media de cinco temporadas consecutivas</strong>, usando su Elo al final de cada temporada. Son cinco temporadas <em>disputadas</em>, no cinco años de calendario: si un piloto no corrió un año (por una lesión o un año sabático), la racha no se rompe y la etapa abarca más años. Premia el rendimiento sostenido, no un año aislado. Solo entran los pilotos con al menos 30 carreras y cinco temporadas con duelos válidos.</p>
+              <p><strong>Qué faltaba:</strong> el método era sólido, pero los datos tenían un problema que solo apareció al revisar quién se emparejaba con quién.</p>
+            </li>
+            <li>
+              <span class="tag">Decisión 8 · método final</span>
+              <h4>Mismo equipo inscrito</h4>
+              <p>Al revisar los datos de los equipos inscritos (sección 5) apareció que el <span data-v="false_pct"></span> de los duelos enfrentaba a pilotos de equipos distintos que solo compartían modelo de coche. Desde entonces, dos pilotos solo son compañeros si además corren para el mismo equipo inscrito. Este es el método final: Hamilton queda <span data-v="ham_same_entrant"></span>.</p>
+            </li>
+          </ol>
+
+          <h3>Predicciones escritas antes de ver el Elo</h3>
+          <!-- Predictions: cell 31 (written before running Elo); check: cell 40.
+               Positions: method_journey.json (win_rate, final_elo, same_entrant). -->
+          <p>Antes de calcular el Elo se escribieron tres predicciones, para comprobar que el nuevo método corregía el problema por las razones esperadas y no por casualidad. Las tres se cumplieron: el Elo penaliza ganar a compañeros débiles y premia enfrentarse a compañeros fuertes.</p>
+          <div class="table-block">
+            <div class="table-wrap">
+              <table class="data-table" id="predictions-table">
+                <thead><tr>
+                  <th scope="col">Piloto</th>
+                  <th scope="col" class="left">Predicción y motivo</th>
+                  <th scope="col">% de duelos ganados</th>
+                  <th scope="col">Elo final</th>
+                  <th scope="col" class="left">¿Se cumplió?</th>
+                  <th scope="col">Método final</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="note">Posiciones entre los pilotos con al menos 30 carreras. <!-- 33 races: cell 31. -->Jules Bianchi (33 carreras) no llega a las cinco temporadas que exige el método final, así que no tiene posición en él.</p>
+          </div>
+        </section>
+
+        <!-- ===================== 4. Cómo funciona el Elo ===================== -->
+        <!-- Formula: cell 32 (expected_score) and cell 34 (update_ratings, k=32). Split k:
+             cell 45 (k = 32 / max(n_a, n_b)). Starting rating 1500: cell 37. -->
+        <section id="elo" class="card glass prose" aria-labelledby="elo-title">
+          <h2 id="elo-title"><span class="section-num">4</span>Cómo funciona el Elo</h2>
+          <p>El <dfn>sistema Elo</dfn> es un método de puntuación creado para el ajedrez. Cada jugador (aquí, cada piloto) tiene una puntuación que resume su nivel. Todos empiezan con <strong>1500 puntos</strong>. Tras cada duelo, el ganador se queda con puntos del perdedor; cuántos depende de lo sorprendente que fuera el resultado.</p>
+
+          <h3>La probabilidad esperada</h3>
+          <p>Antes de cada duelo, la diferencia de puntuación entre los dos pilotos se convierte en una <dfn>probabilidad esperada</dfn>: la probabilidad de que gane cada uno según lo que se sabe de ellos hasta ese momento.</p>
+          <div class="formula" aria-label="Probabilidad esperada de que gane A igual a 1 dividido entre 1 más 10 elevado a la diferencia entre la puntuación de B y la de A, dividida entre 400">
+            <p>E<sub>A</sub> = 1 / (1 + 10<sup>(R<sub>B</sub> − R<sub>A</sub>) / 400</sup>)</p>
+            <p class="muted">R<sub>A</sub>, R<sub>B</sub>: puntuaciones de los dos pilotos antes del duelo · E<sub>A</sub>: probabilidad esperada de que gane A</p>
+          </div>
+          <p>Con la misma puntuación, cada piloto tiene un 50&nbsp;% de probabilidades. Cada 400 puntos de ventaja multiplican por diez la proporción entre las probabilidades de ganar y de perder: con 400 puntos más, A ganaría unas diez veces por cada una que pierde.</p>
+
+          <h3>La actualización tras el duelo</h3>
+          <div class="formula" aria-label="Nueva puntuación de A igual a la puntuación anterior más k por la diferencia entre el resultado y la probabilidad esperada">
+            <p>R′<sub>A</sub> = R<sub>A</sub> + k × (resultado − E<sub>A</sub>)</p>
+            <p class="muted">resultado: 1 si gana A, 0 si pierde · B recibe el cambio contrario · k = 32 / número de compañeros en esa carrera</p>
+          </div>
+          <p>El factor <var>k</var> es el máximo de puntos que puede mover un duelo. Con <strong>k = 32</strong>, si el favorito gana, gana pocos puntos, porque era lo esperado; si gana el que tenía menos puntuación, se lleva muchos. Lo que gana uno lo pierde el otro.</p>
+          <p>Cuando un equipo inscribía tres o cuatro coches iguales, cada piloto tenía varios compañeros y varios duelos en la misma carrera. Para que una carrera pese lo mismo para todos (Decisión 5), <var>k</var> se reparte: con dos compañeros, cada duelo mueve como mucho 16 puntos; con tres, unos 10,7. Así, una carrera mueve como mucho 32 puntos a cada piloto.</p>
+
+          <div class="chart-block">
+            <p class="chart-title" id="curve-title">Probabilidad esperada de que gane A según la diferencia de puntuación</p>
+            <p class="chart-sub">Mueve el deslizador (también con las flechas del teclado) para ver la probabilidad y cuántos puntos gana o pierde cada piloto según quién gane el duelo.</p>
+            <div class="controls">
+              <span class="field" id="mates-label">Compañeros de A en la carrera</span>
+              <div class="seg ds-bubble" role="group" aria-labelledby="mates-label">
+                <button type="button" class="ds-tab" data-mates="1" aria-pressed="true">1</button>
+                <button type="button" class="ds-tab" data-mates="2" aria-pressed="false">2</button>
+                <button type="button" class="ds-tab" data-mates="3" aria-pressed="false">3</button>
+              </div>
+            </div>
+            <div class="chart" id="curve-chart"></div>
+            <div class="slider">
+              <label for="curve-slider">Diferencia de puntuación (A − B)</label>
+              <input type="range" id="curve-slider" min="-800" max="800" step="10" value="200">
+              <div class="slider__ends" aria-hidden="true"><span>B mucho más fuerte</span><span>iguales</span><span>A mucho más fuerte</span></div>
+            </div>
+            <div class="elo-out" id="curve-out" aria-live="polite">
+              <div><p class="elo-out__label">Probabilidad esperada</p><p class="elo-out__value" id="curve-p"></p></div>
+              <div><p class="elo-out__label">Si gana A</p><p class="elo-out__value" id="curve-a"></p></div>
+              <div><p class="elo-out__label">Si gana B</p><p class="elo-out__value" id="curve-b"></p></div>
+            </div>
+          </div>
+
+          <h3>De duelo a duelo, de temporada a temporada</h3>
+          <p>Los duelos se procesan en orden cronológico, desde la primera carrera de <span data-v="first_year"></span>. La puntuación de cada piloto al final de cada temporada es la que usa la <dfn>ventana de cinco temporadas</dfn>: su puntuación en el ranking es la mejor media de cinco temporadas disputadas consecutivas. El gráfico muestra esa evolución para los cinco primeros del ranking de clasificación, con su mejor etapa sombreada.</p>
+
+          <div class="chart-block">
+            <p class="chart-title">Elo de clasificación al final de cada temporada: los cinco primeros</p>
+            <ul class="legend" aria-hidden="true">
+              <li><span class="swatch swatch--hi swatch--line"></span>Elo al final de la temporada</li>
+              <li><span class="swatch swatch--window"></span>Mejor etapa de cinco temporadas</li>
+              <li><span class="swatch swatch--ctx swatch--line" style="height: 1px"></span>1500, la puntuación inicial</li>
+            </ul>
+            <p class="chart-sub">Misma escala vertical en los cinco paneles. Si un piloto no corrió un año, no hay valor para ese año y la línea se interrumpe. Pasa el ratón, toca un panel o usa las flechas del teclado para ver cada temporada.</p>
+            <div class="multiples" id="seasons-chart"></div>
+          </div>
+
+          <h3>Una limitación: las temporadas cortas</h3>
+          <!-- Races with valid duels against his teammate per season (3 in 1994, 16 in each of
+               1990–1993): notebook 02, cell 130. The limitation itself: cell 108 ("A short
+               season counts as much as a full one"). That Senna died in the third race, the
+               San Marino Grand Prix at Imola, is historical context, not a notebook number.
+               His best window and his 1994 Elo come from drivers.json and elo_seasons.json. -->
+          <p>Cada temporada cuenta lo mismo en la media de cinco, dure lo que dure. La mejor etapa de Ayrton Senna en clasificación (<span data-v="senna_window"></span>) incluye 1994, una temporada de solo tres carreras: Senna murió en la tercera, el Gran Premio de San Marino, en Imola. En 1994 tiene duelos válidos con su compañero en esas tres carreras, frente a 16 en cada una de las cuatro temporadas anteriores. Aun así, su Elo de clasificación al final de 1994 (<span data-v="senna_1994"></span>) pesa en su media lo mismo que el de una temporada completa.</p>
+        </section>
+
+        <!-- ===================== 5. Qué es un compañero ===================== -->
+        <!-- Decision 3: cell 18. Decision 8: cell 82. Data: decades.json, robustness.json. -->
+        <section id="companero" class="card glass prose" aria-labelledby="companero-title">
+          <h2 id="companero-title"><span class="section-num">5</span>Qué es un compañero</h2>
+          <p>La definición de compañero de equipo parece obvia, pero en los primeros años del campeonato no lo es. El método final exige que dos pilotos compartan, en la misma carrera:</p>
+          <ol>
+            <li><strong>La misma carrera</strong>, no solo el mismo equipo en la misma temporada: las alineaciones cambian a mitad de año.</li>
+            <li><strong>El mismo chasis</strong> (el constructor del coche).</li>
+            <li><strong>El mismo motor.</strong></li>
+            <li><strong>El mismo proveedor de neumáticos</strong>: marcas distintas pueden diferir en agarre y fiabilidad.</li>
+            <li><strong>El mismo equipo inscrito</strong> (Decisión 8): el <dfn>equipo inscrito</dfn> es el que realmente gestionaba el coche en esa carrera, que no siempre coincidía con el fabricante del chasis.</li>
+          </ol>
+
+          <h3>Coches mezclados dentro de un mismo constructor</h3>
+          <p>La primera idea era usar solo el constructor. Al revisar los datos aparecieron <span data-v="mixed_total"></span> casos en los que un constructor llevaba, en la misma carrera, coches con motores o proveedores de neumáticos distintos. Por eso solo se emparejan coches idénticos: si un constructor llevaba dos coches con motor Ford y uno con motor BRM, los dos Ford se comparan entre sí y el BRM no tiene compañero en esa carrera.</p>
+          <div class="table-block">
+            <div class="table-wrap">
+              <table class="data-table" id="mixed-table">
+                <thead><tr><th scope="col">Década</th><th scope="col">Motores mezclados</th><th scope="col">Neumáticos mezclados</th><th scope="col">Casos (al menos uno de los dos)</th></tr></thead>
+                <tbody></tbody>
+                <tfoot></tfoot>
+              </table>
+            </div>
+            <p class="note">Un mismo caso puede tener a la vez motores y neumáticos mezclados, así que las dos primeras columnas suman más que el total. Desde 1990, todos los coches de un mismo constructor llevan el mismo motor y los mismos neumáticos en cada carrera. En los años cincuenta, Ferrari llegó a correr con neumáticos de hasta tres proveedores en la misma carrera (1951 y 1952).</p>
+          </div>
+
+          <h3>Mismo equipo inscrito o equipos distintos</h3>
+          <p>Compartir chasis, motor y neumáticos tampoco bastaba. En las primeras décadas, varios equipos privados compraban el mismo coche al mismo fabricante. Con la regla anterior, dos pilotos de equipos distintos con coches idénticos contaban como compañeros. Los datos de equipos inscritos de F1DB mostraron que el problema era grande: <span data-v="false_duels"></span> de <span data-v="valid_before"></span> duelos válidos (<span data-v="false_pct"></span>) eran entre pilotos de equipos inscritos distintos. Son <dfn>duelos falsos</dfn>: comparan a dos pilotos con el mismo modelo de coche, pero preparado y gestionado por equipos diferentes.</p>
+
+          <div class="chart-block">
+            <p class="chart-title">Duelos de clasificación válidos según el equipo inscrito, por década</p>
+            <ul class="legend">
+              <li><span class="swatch swatch--alt"></span>Mismo equipo inscrito (compañeros reales)</li>
+              <li><span class="swatch swatch--hi"></span>Equipos inscritos distintos (duelos falsos)</li>
+            </ul>
+            <div class="chart" id="entrant-chart"></div>
+            <p class="note">En los años sesenta hubo más duelos falsos (<span data-v="dec60_diff"></span>) que entre compañeros reales (<span data-v="dec60_same"></span>). <span data-v="no_entrant"></span> duelos de los años 2000 en adelante no tienen datos de equipo inscrito y se descartan: no se puede confirmar que fueran compañeros, y en esa época el equipo inscrito ya coincide con el constructor.</p>
+          </div>
+
+          <h3>Un ejemplo: Stirling Moss en 1961</h3>
+          <!-- Cell 82. Clark and Stewart: robustness.json (old_teammate_rule → main). -->
+          <p>En 1961, Stirling Moss corría con un Lotus del equipo privado de Rob Walker. Con la regla anterior, el método lo emparejaba con Jim Clark e Innes Ireland, pilotos del equipo oficial Lotus, aunque no eran compañeros. Con la regla del mismo equipo inscrito, ese duelo desaparece.</p>
+          <p>El efecto no se limita a los duelos eliminados. Como el Elo se transmite de compañero en compañero, toda la época se recalcula a través de la cadena. Los pilotos de los años sesenta son los que más bajan: Jim Clark pasa del <span data-v="clark_old"></span> al <span data-v="clark_main"></span> puesto, y Jackie Stewart del <span data-v="stewart_old"></span> al <span data-v="stewart_main"></span>. Los pilotos modernos suben porque los clásicos les dejan sitio, no porque cambie su propia puntuación.</p>
+          <p>La regla no se adoptó porque cambiara el ranking, sino porque mide lo que se quería medir: que la única diferencia relevante entre dos compañeros sea el piloto.</p>
+        </section>
+
+        <!-- ===================== 6. Clasificación y carrera ===================== -->
+        <!-- Decision 9: cell 97. Comparison: cell 103. Data: race_retirements.json, rankings.json. -->
+        <section id="carrera" class="card glass prose" aria-labelledby="carrera-title">
+          <h2 id="carrera-title"><span class="section-num">6</span>Clasificación y carrera</h2>
+          <p>La clasificación mide la velocidad a una vuelta. La carrera mide además lo que la clasificación no puede medir: mantener el ritmo bajo presión durante más de una hora, gestionar los neumáticos, el tráfico y los adelantamientos. Por eso el análisis se repite con los resultados de carrera, con exactamente el mismo método (Decisiones 3 a 8). Lo único que cambia es la fuente de los datos.</p>
+
+          <h3>El problema de los abandonos</h3>
+          <!-- 39 %: cell 97 ("39% of race rows have no finishing position"). 99.7 % and 110
+               reasons: cell 97. Totals by category: race_retirements.json. -->
+          <p>En carrera, muchos pilotos no llegan a la meta. El 39&nbsp;% de los resultados de carrera no tiene posición final, sobre todo por abandonos: <span data-v="dnf_total"></span> en total. Casi todos tienen un motivo registrado (110 motivos distintos), así que se clasificaron por su causa:</p>
+
+          <div class="chart-block">
+            <p class="chart-title">Abandonos en carrera por tipo de causa</p>
+            <ul class="legend">
+              <li><span class="swatch swatch--hi"></span>El piloto pierde el duelo</li>
+              <li><span class="swatch swatch--ctx"></span>El duelo no cuenta</li>
+            </ul>
+            <div class="chart" id="dnf-chart"></div>
+          </div>
+          <ul>
+            <li><strong>Error del piloto</strong> (accidente, trompo, daños por accidente, accidente en la vuelta de formación): el piloto se salió por su cuenta y pierde el duelo.</li>
+            <li><strong>Ambiguo</strong> (colisión, daños por colisión): había otro coche implicado y no se puede saber de quién fue la culpa. El duelo no cuenta.</li>
+            <li><strong>Avería o decisión del equipo</strong> (motor, caja de cambios y cualquier otra avería, neumáticos y pinchazos, retirada del equipo, falta de combustible, problemas en el cambio de neumáticos…): no dice nada del piloto. El duelo no cuenta.</li>
+            <li><strong>Otros motivos</strong> (estado físico del piloto, motivo desconocido y accidentes mortales, que no se tratan como un error de conducción): el duelo no cuenta.</li>
+          </ul>
+
+          <div class="split" id="race-split">
+            <div class="split__head">
+              <span class="split__big" data-v="rr_win"></span>
+              <span class="split__text">de <span data-v="rr_all"></span> duelos de carrera tienen un ganador (<span data-v="rr_pct"></span>). El resto se pierde por abandonos que no dicen nada del piloto.</span>
+            </div>
+            <div class="split__bar" aria-hidden="true"><span class="fill-hi" id="split-win" style="background: var(--c-hi)"></span><span id="split-rest" style="background: var(--c-ctx); opacity: 0.45"></span></div>
+          </div>
+
+          <h3>Quién gana cada duelo de carrera</h3>
+          <div class="table-block">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th scope="col">Situación</th><th scope="col" class="left">Resultado</th></tr></thead>
+                <tbody>
+                  <tr><td>Los dos terminan con posición</td><td class="left">Gana el que termina por delante</td></tr>
+                  <tr><td>Uno abandona por error propio y el otro termina</td><td class="left">Pierde el que abandonó</td></tr>
+                  <tr><td>Uno abandona por cualquier otro motivo</td><td class="left">El duelo no cuenta</td></tr>
+                  <tr><td>Los dos abandonan</td><td class="left">El duelo no cuenta</td></tr>
+                  <tr><td>No clasificado (NC), descalificado (DSQ) o excluido (EX)</td><td class="left">El duelo no cuenta (como en la Decisión 2)</td></tr>
+                  <tr><td>No se clasificó para la salida, no tomó la salida o no participó (DNQ, DNPQ, DNS, DNP)</td><td class="left">No corrió: no hay duelo</td></tr>
+                  <tr><td>Coche compartido entre dos pilotos</td><td class="left">El duelo no cuenta: el resultado es de los dos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3>Posición en clasificación frente a posición en carrera</h3>
+          <p>Con menos duelos, el ranking de carrera tiene menos pilotos (<span data-v="dr"></span>, frente a <span data-v="dq"></span> en clasificación). El gráfico sitúa a cada uno de ellos según su puesto en los dos rankings. Un piloto sobre la diagonal ocupa el mismo puesto en ambos. Por encima de ella están los que rinden mejor en carrera que a una vuelta; por debajo, los que rinden mejor en clasificación.</p>
+
+          <div class="chart-block">
+            <p class="chart-title" id="scatter-title">Puesto en el ranking de clasificación y en el de carrera (<span data-v="dc"></span> pilotos)</p>
+            <p class="chart-sub">Escala logarítmica en los dos ejes. Pasa el ratón o toca un punto para ver el piloto; con el teclado, selecciona el gráfico y usa las flechas.</p>
+            <div class="chart" id="scatter-chart"></div>
+            <p class="readout" id="scatter-readout" aria-live="polite"></p>
+          </div>
+          <!-- Cell 103 ("What changes") and cell 108 (Surprises). Positions: rankings.json (combined). -->
+          <p>Algunos pilotos son mucho más fuertes en carrera: Fernando Alonso (<span data-v="alonso_q"></span> → <span data-v="alonso_r"></span>), Sebastian Vettel (<span data-v="vettel_q"></span> → <span data-v="vettel_r"></span>), Jenson Button (<span data-v="button_q"></span> → <span data-v="button_r"></span>) y Charles Leclerc (<span data-v="leclerc_q"></span> → <span data-v="leclerc_r"></span>); el de Leclerc es un caso curioso, por su fama de rápido a una vuelta. Otros son mucho más débiles: Rubens Barrichello (<span data-v="barrichello_q"></span> → <span data-v="barrichello_r"></span>). Una posible explicación, no comprobada: en Ferrari su compañero era Michael Schumacher, y las órdenes de equipo actúan sobre todo en carrera (por ejemplo, en Austria 2002), no en clasificación.</p>
+          <p class="note">Los dos rankings no tienen el mismo número de pilotos, así que la diagonal es una referencia aproximada. Las puntuaciones Elo de carrera y de clasificación no se comparan directamente: con la mitad de duelos, las de carrera se quedan más cerca de 1500. Se comparan posiciones, no puntos.</p>
+        </section>
+
+        <!-- ===================== 7. Resultados ===================== -->
+        <!-- Decision 10: cell 105. Data: rankings.json, drivers.json. -->
+        <section id="resultados" class="card glass prose" aria-labelledby="resultados-title">
+          <h2 id="resultados-title"><span class="section-num">7</span>Resultados</h2>
+          <p>Clasificación y carrera miden capacidades distintas y ninguna es «la correcta», así que el estudio presenta tres rankings con la misma importancia (Decisión 10):</p>
+          <ul>
+            <li><strong>Clasificación:</strong> mejor media de cinco temporadas del Elo de clasificación.</li>
+            <li><strong>Carrera:</strong> lo mismo, solo con duelos de carrera con un ganador claro.</li>
+            <li><strong>General:</strong> la media de las posiciones de cada piloto en los dos rankings, con el mismo peso. Menos es mejor. Solo incluye a los pilotos que están en los dos. Se promedian posiciones y no puntuaciones porque las de carrera están comprimidas cerca de 1500: promediar el Elo daría más peso, sin decirlo, a la clasificación. Los pilotos con la misma media comparten posición.</li>
+          </ul>
+
+          <div class="rank-head">
+            <div class="rank-tabs ds-bubble" role="tablist" aria-label="Ranking">
+              <button type="button" class="ds-tab" role="tab" id="rt-combined" data-tab="combined" aria-controls="rank-panel" aria-selected="true">General</button>
+              <button type="button" class="ds-tab" role="tab" id="rt-qualifying" data-tab="qualifying" aria-controls="rank-panel" aria-selected="false" tabindex="-1">Clasificación</button>
+              <button type="button" class="ds-tab" role="tab" id="rt-race" data-tab="race" aria-controls="rank-panel" aria-selected="false" tabindex="-1">Carrera</button>
+            </div>
+            <label class="field" for="rank-search"><span class="sr-only">Buscar piloto</span>
+              <input class="search" type="search" id="rank-search" placeholder="Buscar piloto" autocomplete="off">
+            </label>
+          </div>
+          <div id="rank-panel" role="tabpanel" aria-labelledby="rt-combined" style="margin-top: 12px">
+            <p class="note" id="rank-note" style="margin: 0 0 10px"></p>
+            <div class="table-wrap">
+              <table class="data-table rank-table" id="rank-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="rank-foot">
+              <p class="rank-count" id="rank-count" aria-live="polite"></p>
+              <button type="button" class="ds-btn" id="rank-more"></button>
+            </div>
+          </div>
+
+          <h3>¿Qué diferencias son reales?</h3>
+          <!-- Cells 91 and 108: Hamilton–Verstappen 1.8 and Russell–Prost 2.2 "effectively tied";
+               "from 7th place down, many drivers are 1–5 Elo points apart, so any small detail
+               swaps them". The 5-point band below uses that range from cell 108. -->
+          <p>Una posición en el ranking no dice cuánto separa a un piloto del siguiente. En clasificación, Senna saca <span data-v="gap_sen_sch"></span> puntos a Schumacher, pero Hamilton y Verstappen están separados por <span data-v="gap_ham_ver"></span> y Russell y Prost por <span data-v="gap_rus_pro"></span>. En las comprobaciones de la sección 8, esas dos parejas intercambian su puesto con un cambio mínimo en los datos: son <dfn>empates técnicos</dfn>, y su orden no debe leerse como una diferencia real.</p>
+
+          <div class="chart-block">
+            <p class="chart-title">Elo de clasificación del top 20 y distancia con el piloto anterior</p>
+            <ul class="legend">
+              <li><span class="swatch swatch--hi" style="width: 10px; height: 10px; border-radius: 50%"></span>Elo (mejor media de cinco temporadas)</li>
+              <li><span class="swatch swatch--tie"></span>Pilotos separados por menos de 5 puntos</li>
+            </ul>
+            <div class="chart" id="gaps-chart"></div>
+            <p class="note">El notebook considera que, a partir del 7.º puesto, muchos pilotos están a entre 1 y 5 puntos y cualquier detalle los intercambia. Las franjas agrupan a los pilotos consecutivos separados por menos de 5 puntos.</p>
+          </div>
+        </section>
+
+        <!-- ===================== 8. Robustez ===================== -->
+        <!-- Threshold: Decision 2 (cell 12). Checks: cells 54, 64, 85, 91. Race: cells 97, 103.
+             Data: robustness.json. -->
+        <section id="robustez" class="card glass prose" aria-labelledby="robustez-title">
+          <h2 id="robustez-title"><span class="section-num">8</span>¿Cuánto dependen los resultados de las decisiones?</h2>
+          <p>Cada decisión del método podría haberse tomado de otra manera. Para saber cuánto dependen de ellas los resultados, el análisis se repite cambiando una sola decisión cada vez y se compara con el ranking principal. Un resultado es <dfn>robusto</dfn> si apenas cambia con esas variaciones.</p>
+          <p>Para no interpretar los cambios a conveniencia, el criterio se fijó <strong>antes de ver los resultados</strong> (Decisión 2): el cambio es notable si algún piloto del top 10 se mueve <strong>3 puestos o más</strong>, o si entra en el top 10 un piloto nuevo. Es un <dfn>umbral fijado de antemano</dfn>.</p>
+
+          <h3>Las comprobaciones</h3>
+          <ul>
+            <li><strong>Tres temporadas en lugar de cinco</strong> (Decisión 7). Notable según el umbral: Keke Rosberg entra en el top 10 (<span data-v="kr_main"></span> → <span data-v="kr_three"></span>) y Nigel Mansell baja del <span data-v="mansell_main"></span> al <span data-v="mansell_three"></span>. Los ocho primeros son estables (los mismos pilotos, a dos puestos como mucho). Los cambios llegan en el borde del top 10 y vienen de pilotos con etapas cortas e intensas: los mejores años de Keke Rosberg en Williams destacan más en tres temporadas que en cinco. A partir del 9.º puesto, la posición depende de si se valora el mejor momento de un piloto (tres temporadas) o su mejor periodo sostenido (cinco).</li>
+            <!-- Cell 91: 109 duels recovered. -->
+            <li><strong>Posiciones vacías como derrota</strong> (Decisión 2). El análisis principal descarta los duelos en los que un piloto no tiene posición válida (no clasificado, excluido o descalificado), porque no se sabe quién fue más rápido. Contarlos como derrota recupera 109 duelos. No es notable: solo hay intercambios de un puesto entre parejas muy próximas (Hamilton y Verstappen, Russell y Prost, Nico Rosberg y Alonso).</li>
+            <li><strong>Regla anterior de compañero</strong> (Decisión 8): sin exigir el mismo equipo inscrito. Es la comprobación que más mueve a los pilotos de los años sesenta, y la que llevó a cambiar de regla (sección 5).</li>
+          </ul>
+
+          <div class="chart-block">
+            <p class="chart-title" id="rob-title">Posición del top 20 de clasificación en cada comprobación</p>
+            <p class="chart-sub">Cada celda muestra la posición y, si cambia, cuántos puestos sube (▲) o baja (▼) respecto al ranking principal. La columna de carrera va aparte: no es una comprobación, sino otra pregunta.</p>
+            <div class="table-wrap">
+              <table class="data-table rob" id="rob-table" aria-labelledby="rob-title">
+                <thead><tr>
+                  <th scope="col">Piloto</th>
+                  <th scope="col">Principal</th>
+                  <th scope="col">Tres temporadas</th>
+                  <th scope="col">Posiciones vacías como derrota</th>
+                  <th scope="col">Regla anterior de compañero</th>
+                  <th scope="col" class="sep">Carrera (otra pregunta)</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <ul class="rob-legend">
+              <li><span class="rob-key">5</span>Misma posición</li>
+              <li><span class="rob-key d1">6 ▼1</span>1 o 2 puestos de diferencia</li>
+              <li><span class="rob-key d3">9 ▲4</span>3 puestos o más: el umbral (se aplica al top 10, sobre la línea)</li>
+              <li><span class="rob-key" style="background: var(--grey-2)">11 ▼5</span>Carrera: misma escala en gris, sin umbral</li>
+            </ul>
+          </div>
+
+          <h3>La carrera no es una comprobación</h3>
+          <p>La última columna no mide la robustez del método: es <strong>otra pregunta</strong>. El ranking de carrera usa el mismo método con otros datos, y mide otras capacidades (sección 6). Que un piloto cambie mucho de posición en carrera no indica que el método falle, sino que rinde de forma distinta en las dos situaciones.</p>
+
+          <h3>Qué es sólido y qué es frágil</h3>
+          <p><strong>Sólido:</strong> <span data-v="solid_names"></span> están entre los cinco primeros en todas las columnas de la tabla, incluida la de carrera. Es el resultado más fuerte del estudio.</p>
+          <p><strong>Frágil:</strong> el orden dentro del grupo de cabeza, por las distancias mínimas de la sección 7, y sobre todo los puestos 9 a 13, que cambian según la ventana y la regla de compañero: <span data-v="fragile_text"></span>.</p>
+
+          <h3>Tres carreras cambian el podio</h3>
+          <!-- Cell 108, "Three races can change the podium": data up to the 2026 Brazilian Grand
+               Prix; the last three races lowered his average by about 8 points. -->
+          <p>Con los datos hasta el Gran Premio de Brasil de 2026, Max Verstappen compartía el primer puesto del ranking general con Senna y Schumacher. Las tres últimas carreras de 2026 bajaron su mejor media de cinco temporadas en unos 8 puntos, suficiente para intercambiarlo con Hamilton en clasificación y romper el empate a tres. Es un recordatorio de que las diferencias dentro del grupo de cabeza están dentro del margen que mueven unas pocas carreras.</p>
+        </section>
+
+        <!-- ===================== 9. Metodología ===================== -->
+        <!-- Decisions 1–10: cells 12, 18, 25, 31, 50, 82, 97, 105. Limitations: cells 1, 103, 108. -->
+        <section id="metodologia" class="card glass prose" aria-labelledby="metodologia-title">
+          <h2 id="metodologia-title"><span class="section-num">9</span>Metodología, decisiones y limitaciones</h2>
+          <p>Todas las cifras de este informe dependen de estas diez decisiones. Están en el notebook, junto al código que las aplica.</p>
+          <ol class="decisions">
+            <!-- Cell 12. -->
+            <li><span class="tag">Decisión 1</span><strong>Posición real de clasificación.</strong> Se usa la posición que obtuvo cada piloto, no el orden de presentación de F1DB, que coloca al final, sin avisar, a los pilotos sin posición y esconde una decisión que debe tomarse de forma explícita.</li>
+            <!-- Cell 12: 138 of 27,214 rows (0.5 %). -->
+            <li><span class="tag">Decisión 2</span><strong>Duelos sin posición válida, fuera.</strong> 138 de 27.214 resultados (0,5&nbsp;%) no tienen posición (no clasificado, excluido o descalificado), y el código no dice si la causa fue el piloto o el coche. Se descartan esos duelos y se comprueba el efecto de contarlos como derrota. Aquí se fijó el umbral de 3 puestos para todas las comprobaciones.</li>
+            <li><span class="tag">Decisión 3</span><strong>Compañeros: misma carrera, mismo chasis, mismo motor y mismos neumáticos.</strong> Para que la única diferencia relevante entre los dos sea el piloto.</li>
+            <!-- Cell 25. -->
+            <li><span class="tag">Decisión 4</span><strong>Sin las 500 Millas de Indianápolis (1950–1960).</strong> Puntuaban para el campeonato, pero eran otra competición, con otros coches y otros pilotos, y decenas de equipos independientes con el mismo coche se emparejaban por error. Los Grandes Premios de Estados Unidos disputados en Indianápolis (2000–2007) sí cuentan.</li>
+            <li><span class="tag">Decisión 5</span><strong>Una puntuación por piloto y carrera.</strong> Los equipos con tres o cuatro coches generaban más duelos por carrera; repartir <var>k</var> entre los compañeros hace que cada carrera pese lo mismo.</li>
+            <li><span class="tag">Decisión 6</span><strong>Sistema Elo en lugar de porcentaje de victorias.</strong> El porcentaje depende de la calidad del compañero; el Elo da más valor a ganar a un rival fuerte. Parámetros: 1500 puntos iniciales y k = 32.</li>
+            <!-- Cell 50. -->
+            <li><span class="tag">Decisión 7</span><strong>Mejor media de cinco temporadas disputadas.</strong> Ni el Elo final (castiga a quien siguió corriendo tras sus mejores años) ni el máximo (premia rachas cortas). Mínimo: 30 carreras y cinco temporadas con duelos válidos.</li>
+            <li><span class="tag">Decisión 8</span><strong>Mismo equipo inscrito.</strong> Sustituye a la regla de la Decisión 3: el <span data-v="false_pct"></span> de los duelos era entre equipos distintos con el mismo coche.</li>
+            <li><span class="tag">Decisión 9</span><strong>Duelos de carrera con un ganador claro.</strong> Los abandonos se clasifican por su causa: solo el error del piloto cuenta como derrota; las averías, colisiones y demás causas anulan el duelo.</li>
+            <li><span class="tag">Decisión 10</span><strong>Tres rankings con la misma importancia.</strong> Clasificación y carrera miden capacidades distintas; el general promedia posiciones, no puntuaciones. Esta decisión se tomó después de ver los dos rankings: cambia cómo se presentan los resultados, no cómo se miden.</li>
+          </ol>
+
+          <h3>Limitaciones</h3>
+          <ul>
+            <li><strong>Órdenes de equipo.</strong> Si el equipo pide a un piloto que deje pasar a su compañero, el duelo no refleja quién era más rápido. Los datos no registran esas órdenes ni quién era el piloto principal (el caso Barrichello).</li>
+            <li><strong>Coches no del todo iguales.</strong> Dentro de un mismo equipo, un piloto puede estrenar piezas antes que el otro o correr con otra estrategia.</li>
+            <li><strong>Menos datos en carrera.</strong> Solo el <span data-v="rr_pct"></span> de los duelos de carrera tiene un ganador, así que el ranking de carrera es menos estable que el de clasificación.</li>
+            <!-- Cell 103: Clark 32, Fangio 39, Stewart 48 valid races. -->
+            <li><strong>Pocos datos de los pilotos clásicos.</strong> Las temporadas eran más cortas y muchos duelos se pierden: en carrera, Jim Clark tiene 32 carreras válidas, Juan Manuel Fangio 39 y Jackie Stewart 48.</li>
+            <!-- Limitation: notebook 02, cell 108; Senna's 1994 race count: cell 130. -->
+            <li><strong>Temporadas cortas.</strong> Una temporada con pocas carreras cuenta lo mismo que una completa en la media de cinco (el caso de Senna en 1994, sección 4).</li>
+            <!-- Cell 108, "What this analysis cannot tell". -->
+            <li><strong>El Elo reacciona con retraso.</strong> Un piloto en declive conserva durante un tiempo una puntuación superior a su nivel real. Por eso batir al Hamilton de 2024 dio a Russell más puntos de los que quizá merecía.</li>
+            <li><strong>Solo se compara con compañeros.</strong> Dos pilotos que nunca coincidieron solo se conectan a través de una cadena de compañeros.</li>
+            <li><strong>El ranking general usa posiciones, no distancias.</strong> La ventaja de Senna en clasificación (<span data-v="gap_sen_sch"></span> puntos sobre el segundo) no se refleja en la media.</li>
+          </ul>
+        </section>
+
+        <!-- ===================== 10. Datos ===================== -->
+        <section id="datos" class="card glass prose" aria-labelledby="datos-title">
+          <h2 id="datos-title"><span class="section-num">10</span>Datos y reproducibilidad</h2>
+          <!-- Cell 0: F1DB v2026.23.0, CC BY 4.0, up to the Abu Dhabi Grand Prix. -->
+          <p>Todos los datos proceden de <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a>, una base de datos abierta de la historia de la Fórmula 1, versión <strong>v2026.23.0</strong>, que cubre todas las carreras hasta el final de la temporada 2026 (Gran Premio de Abu Dabi). Se publica con la licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, que permite reutilizarla citando la fuente.</p>
+          <!-- Cells 112–113: 1,172 races in F1DB, 11 Indianapolis 500. -->
+          <p>F1DB tiene 1.172 carreras entre <span data-v="first_year"></span> y <span data-v="last_year"></span>; 11 son 500 Millas de Indianápolis, excluidas (Decisión 4). Las otras <span data-v="races"></span> tienen al menos un duelo válido entre compañeros, en clasificación o en carrera.</p>
+          <p>El análisis completo está en un único notebook, <a href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener"><code>notebooks/02_best_driver.ipynb</code></a>, en el repositorio <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">AliR-lab/f1-analytics</a>. Su última sección escribe los archivos JSON que leen esta página y la de Pilotos, así que ninguna cifra de la web se copia a mano.</p>
+
+          <h3>Los archivos de datos</h3>
+          <div class="table-wrap">
+            <table class="data-table files">
+              <thead><tr><th scope="col">Archivo</th><th scope="col" class="left">Qué contiene</th><th scope="col" class="left">Dónde se usa</th></tr></thead>
+              <tbody>
+                <tr><td><a href="data/key_figures.json"><code>key_figures.json</code></a></td><td class="left">Cifras clave: años y temporadas, carreras analizadas, duelos válidos de clasificación y de carrera, duelos falsos y pilotos en cada ranking.</td><td class="left">Secciones 1, 5 y 10</td></tr>
+                <tr><td><a href="data/rankings.json"><code>rankings.json</code></a></td><td class="left">Los tres rankings: posición, Elo y carreras (clasificación y carrera); posiciones en los dos rankings y media (general).</td><td class="left">Secciones 1, 6, 7 y 8</td></tr>
+                <tr><td><a href="data/drivers.json"><code>drivers.json</code></a></td><td class="left">Por piloto y sesión: duelos jugados y ganados, años de la mejor etapa y compañero más duro (al que ganó en menor proporción, con al menos 10 duelos).</td><td class="left">Secciones 4 y 7</td></tr>
+                <tr><td><a href="data/elo_seasons.json"><code>elo_seasons.json</code></a></td><td class="left">Elo al final de cada temporada del top 20 de cada ranking.</td><td class="left">Sección 4</td></tr>
+                <tr><td><a href="data/method_journey.json"><code>method_journey.json</code></a></td><td class="left">Posición del top 20 de clasificación, de Jules Bianchi y de Jenson Button en cada una de las seis versiones del método.</td><td class="left">Sección 3</td></tr>
+                <tr><td><a href="data/robustness.json"><code>robustness.json</code></a></td><td class="left">Posición del top 20 de clasificación en el ranking principal, en cada comprobación y en el ranking de carrera.</td><td class="left">Secciones 1, 5 y 8</td></tr>
+                <tr><td><a href="data/decades.json"><code>decades.json</code></a></td><td class="left">Por década: constructores con motores o neumáticos mezclados, y duelos con el mismo equipo inscrito, con equipos distintos y sin datos de equipo.</td><td class="left">Secciones 1 y 5</td></tr>
+                <tr><td><a href="data/race_retirements.json"><code>race_retirements.json</code></a></td><td class="left">Abandonos en carrera por tipo de causa y duelos de carrera con y sin ganador.</td><td class="left">Secciones 6 y 9</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Cómo repetir el análisis</h3>
+          <ol class="steps">
+            <li>Clona el repositorio e instala las dependencias con <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>:
+              <pre><code>git clone https://github.com/AliR-lab/f1-analytics.git
+cd f1-analytics
+uv sync</code></pre>
+            </li>
+            <li>Descarga los CSV de <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0" target="_blank" rel="noopener">F1DB v2026.23.0</a> y descomprímelos en <code>data/raw/f1db/</code>. La carpeta <code>data/</code> no está en el repositorio.</li>
+            <li>Abre JupyterLab y ejecuta todas las celdas del notebook, de arriba abajo:
+              <pre><code>uv run jupyter lab</code></pre>
+            </li>
+            <li>La sección 11 del notebook escribe los JSON en <code>docs/drivers/data/</code>. Para ver esta página en local, sirve la carpeta <code>docs</code>:
+              <pre><code>cd docs
+uv run python -m http.server</code></pre>
+            </li>
+          </ol>
+          <p>Con la misma versión de F1DB se obtienen exactamente las mismas cifras. Una versión más reciente añadirá carreras y cambiará los valores más recientes.</p>
+        </section>
+
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <span>Datos: <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB (CC BY 4.0)</a></span>
+      <span><a href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener">Análisis completo</a></span>
+      <span>Proyecto personal, sin relación con la Fórmula 1</span>
+    </footer>
+  </div>
+
+  <!-- After the content (to move the [data-nav-slot] contents button into the pill) and
+       before the page script. It also owns the light/dark toggle. -->
+  <script src="../assets/nav.js"></script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =====================================================================
+    // Contents: the phone/tablet panel and the section on screen
+    // =====================================================================
+    (function () {
+      var menu = document.querySelector(".toc-menu");
+      var button = document.getElementById("toc-button");
+      var panel = document.getElementById("toc-panel");
+      var wide = window.matchMedia("(min-width: 1100px)");
+
+      // The panel uses a copy of the side list: the ten sections are written once.
+      panel.appendChild(document.querySelector(".toc ol").cloneNode(true));
+      document.documentElement.classList.add("has-toc-menu");
+
+      function setOpen(open, returnFocus) {
+        panel.hidden = !open;
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) {
+          var target = panel.querySelector('a[aria-current="true"]') || panel.querySelector("a");
+          target.focus();
+        } else if (returnFocus) {
+          button.focus();
+        }
+      }
+
+      button.addEventListener("click", function () { setOpen(panel.hidden); });
+      panel.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+      document.addEventListener("pointerdown", function (e) { if (!panel.hidden && !menu.contains(e.target)) setOpen(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) setOpen(false, true); });
+      menu.addEventListener("focusout", function (e) {
+        if (!panel.hidden && e.relatedTarget && !menu.contains(e.relatedTarget)) setOpen(false);
+      });
+      wide.addEventListener("change", function (e) { if (e.matches) setOpen(false); });
+    })();
+
+    (function () {
+      var links = {};
+      document.querySelectorAll(".toc a, .toc-panel a").forEach(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        (links[id] = links[id] || []).push(a);
+      });
+      var ids = Object.keys(links);
+      var label = document.querySelector(".toc-button-label");
+      var current = document.querySelector(".toc-button-current");
+
+      function markCurrent(id) {
+        ids.forEach(function (key) {
+          links[key].forEach(function (a) { a.setAttribute("aria-current", key === id ? "true" : "false"); });
+        });
+        // The button goes from "Índice" to "1 · Resumen"; "Índice" stays for screen readers.
+        var num = ids.indexOf(id) + 1;
+        current.textContent = "";
+        var n = document.createElement("span");
+        n.className = "toc-num";
+        n.textContent = String(num);
+        current.appendChild(n);
+        current.appendChild(document.createTextNode(" · " + links[id][0].dataset.short));
+        current.hidden = false;
+        label.classList.add("sr-only");
+      }
+
+      // The current section is the last one whose top has passed a line 15% down the
+      // screen (as the Drivers page does it: a scroll listener, no IntersectionObserver).
+      var sections = ids.map(function (id) { return document.getElementById(id); });
+      var shown = null;
+      function sync() {
+        var line = window.innerHeight * 0.15 + 40;
+        var cur = ids[0];
+        sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= line) cur = ids[i]; });
+        // At the very bottom the last section may never reach the line.
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = ids[ids.length - 1];
+        if (cur !== shown) { shown = cur; markCurrent(cur); }
+      }
+      window.addEventListener("scroll", sync, { passive: true });
+      window.addEventListener("resize", sync);
+      sync();
+    })();
+
+    // =====================================================================
+    // Formatting (Spanish: 1.161 and 20,9 %, grouped from four digits on)
+    // =====================================================================
+    var NBSP = " ";
+    function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function fInt(n) { return (n < 0 ? "−" : "") + group(String(Math.abs(Math.round(n)))); }
+    function fDec(v, d) {
+      var parts = Math.abs(v).toFixed(d).split(".");
+      return (v < 0 ? "−" : "") + group(parts[0]) + (parts[1] ? "," + parts[1] : "");
+    }
+    function fPct(v, d) { return fDec(v, d) + NBSP + "%"; }
+    function ord(n) { return n + ".º"; }
+    var WORDS = { 1: "uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez" };
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    function listNames(names) {
+      if (names.length <= 1) return names.join("");
+      return names.slice(0, -1).join(", ") + " y " + names[names.length - 1];
+    }
+    function decadeLabel(dec, lastYear) {
+      var end = Math.min(dec + 9, lastYear);
+      return dec + "–" + String(end).slice(2);
+    }
+
+    // =====================================================================
+    // Small DOM and SVG helpers
+    // =====================================================================
+    var SVGNS = "http://www.w3.org/2000/svg";
+    function S(tag, attrs, parent) {
+      var n = document.createElementNS(SVGNS, tag);
+      Object.keys(attrs || {}).forEach(function (k) {
+        if (k === "text") n.textContent = attrs[k];
+        else n.setAttribute(k, attrs[k]);
+      });
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+    function H(tag, attrs, children) {
+      var n = document.createElement(tag);
+      Object.keys(attrs || {}).forEach(function (k) {
+        if (k === "text") n.textContent = attrs[k];
+        else if (k === "class") n.className = attrs[k];
+        else n.setAttribute(k, attrs[k]);
+      });
+      (children || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+      return n;
+    }
+    function svgRoot(box, W, Hh, label) {
+      box.textContent = "";
+      var svg = S("svg", { width: W, height: Hh, viewBox: "0 0 " + W + " " + Hh }, box);
+      if (label) { svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label); }
+      return svg;
+    }
+    // Draws again when the width changes (text keeps its real size: no viewBox scaling).
+    function responsive(box, draw) {
+      var last = 0;
+      function run() {
+        var w = Math.floor(box.clientWidth);
+        if (w > 0 && w !== last) { last = w; draw(w); }
+      }
+      if (window.ResizeObserver) new ResizeObserver(run).observe(box);
+      else window.addEventListener("resize", run);
+      run();
+      return function () { last = 0; run(); };
+    }
+
+    // Mouse tooltip. Touch and keyboard get the same text in each chart's readout.
+    var tip = document.getElementById("tip");
+    function showTip(text, x, y) {
+      tip.textContent = text;
+      tip.hidden = false;
+      var w = tip.offsetWidth, h = tip.offsetHeight;
+      var left = Math.min(window.innerWidth - w - 8, x + 14);
+      var top = y - h - 12 < 8 ? y + 16 : y - h - 12;
+      tip.style.left = Math.max(8, left) + "px";
+      tip.style.top = top + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+    var isMouse = function (e) { return e.pointerType === "mouse"; };
+
+    // =====================================================================
+    // Data
+    // =====================================================================
+    var FILES = ["key_figures", "rankings", "drivers", "elo_seasons", "method_journey", "robustness", "decades", "race_retirements"];
+    function getJSON(name) {
+      return fetch("data/" + name + ".json").then(function (r) {
+        if (!r.ok) throw new Error(name + ": " + r.status);
+        return r.json();
+      });
+    }
+
+    Promise.all(FILES.map(getJSON)).then(function (files) {
+      var D = {};
+      FILES.forEach(function (f, i) { D[f] = files[i]; });
+      render(D);
+    }).catch(function (err) {
+      console.error(err);
+      document.getElementById("load-error").hidden = false;
+    });
+
+    function byId(rows) { var m = {}; rows.forEach(function (r) { m[r.driver] = r; }); return m; }
+
+    // Every number in the text: key → formatted string. The HTML holds <span data-v="key">.
+    function buildValues(D) {
+      var V = {};
+      var k = D.key_figures;
+      // key_figures.json
+      V.first_year = String(k.first_year);
+      V.last_year = String(k.last_year);
+      V.years_range = k.first_year + "–" + k.last_year;
+      V.years_label = " · " + V.years_range;
+      V.seasons = fInt(k.seasons);
+      V.races = fInt(k.races_analysed);
+      V.qd = fInt(k.qualifying_duels);
+      V.rd = fInt(k.race_duels);
+      V.false_duels = fInt(k.false_duels);
+      V.valid_before = fInt(k.valid_duels_before_entrant_rule);
+      V.false_pct = fPct(k.false_duels_pct, 1);
+      V.dq = fInt(k.drivers_qualifying);
+      V.dr = fInt(k.drivers_race);
+      V.dc = fInt(k.drivers_combined);
+
+      // rankings.json (combined): leading group and the qualifying/race cases in the text
+      var comb = D.rankings.combined;
+      var cById = byId(comb);
+      var first = comb.filter(function (r) { return r.position === 1; }).map(function (r) { return r.name; });
+      var next = comb.filter(function (r) { return r.position > 1 && r.position <= 5; }).map(function (r) { return r.name; });
+      V.c_pos1_names = listNames(first);
+      V.c_pos345_names = listNames(next);
+      [["alonso", "fernando-alonso"], ["barrichello", "rubens-barrichello"], ["vettel", "sebastian-vettel"],
+       ["button", "jenson-button"], ["leclerc", "charles-leclerc"]].forEach(function (p) {
+        var r = cById[p[1]];
+        V[p[0] + "_q"] = ord(r.position_quali);
+        V[p[0] + "_r"] = ord(r.position_race);
+      });
+
+      // rankings.json (qualifying): Elo gaps between neighbours
+      var q = D.rankings.qualifying, qById = byId(q);
+      function gap(a, b) { return fDec(Math.abs(qById[a].elo - qById[b].elo), 1); }
+      V.gap_ham_ver = gap("lewis-hamilton", "max-verstappen");
+      V.gap_rus_pro = gap("george-russell", "alain-prost");
+      V.gap_sen_sch = gap("ayrton-senna", "michael-schumacher");
+
+      // robustness.json: Clark, Stewart (old rule → main), Keke Rosberg and Mansell (3 seasons)
+      var rob = byId(D.robustness);
+      V.clark_old = ord(rob["jim-clark"].old_teammate_rule);
+      V.clark_main = ord(rob["jim-clark"].main);
+      V.stewart_old = ord(rob["jackie-stewart"].old_teammate_rule);
+      V.stewart_main = ord(rob["jackie-stewart"].main);
+      V.kr_main = ord(rob["keke-rosberg"].main);
+      V.kr_three = ord(rob["keke-rosberg"].three_seasons);
+      V.mansell_main = ord(rob["nigel-mansell"].main);
+      V.mansell_three = ord(rob["nigel-mansell"].three_seasons);
+
+      // Solid: drivers in the top 5 of every column, race included.
+      var COLS = ["main", "three_seasons", "null_as_loss", "old_teammate_rule", "race"];
+      var solid = D.robustness.filter(function (r) {
+        return COLS.every(function (c) { return r[c] !== null && r[c] <= 5; });
+      }).map(function (r) { return r.name; });
+      V.solid_names = listNames(solid);
+      V.solid_count_cap = cap(WORDS[solid.length] || String(solid.length));
+
+      // Fragile: positions 9–13 of the main ranking and their range across the three checks.
+      var fragile = D.robustness.filter(function (r) { return r.main >= 9 && r.main <= 13; }).map(function (r) {
+        var vals = ["three_seasons", "null_as_loss", "old_teammate_rule"].map(function (c) { return r[c]; });
+        var lo = Math.min.apply(null, vals.concat(r.main)), hi = Math.max.apply(null, vals.concat(r.main));
+        return r.name + " (" + ord(r.main) + ", entre el " + ord(lo) + " y el " + ord(hi) + ")";
+      });
+      V.fragile_text = listNames(fragile);
+
+      // method_journey.json
+      var mj = byId(D.method_journey);
+      function step(id, s) { var v = mj[id][s]; return v === null ? "sin posición" : ord(v); }
+      V.ham_win_rate = step("lewis-hamilton", "win_rate");
+      V.ham_final_elo = step("lewis-hamilton", "final_elo");
+      V.ham_peak_elo = step("lewis-hamilton", "peak_elo");
+      V.ham_split_k = step("lewis-hamilton", "peak_elo_split_k");
+      V.ham_same_entrant = step("lewis-hamilton", "same_entrant");
+      V.clark_peak_elo = step("jim-clark", "peak_elo");
+      V.fangio_peak_elo = step("juan-manuel-fangio", "peak_elo");
+      V.fangio_split_k = step("juan-manuel-fangio", "peak_elo_split_k");
+
+      // race_retirements.json
+      var rr = D.race_retirements;
+      V.rr_win = fInt(rr.race_duels.with_winner);
+      V.rr_all = fInt(rr.race_duels.all_duels);
+      V.rr_pct = fPct(100 * rr.race_duels.with_winner / rr.race_duels.all_duels, 1);
+      V.dnf_total = fInt(rr.retirements.reduce(function (s, r) { return s + r.retirements; }, 0));
+
+      // decades.json
+      var dec = D.decades;
+      V.mixed_total = fInt(dec.mixed_cars.reduce(function (s, r) { return s + r.mixed_cases; }, 0));
+      var d60 = dec.duels_by_entrant.filter(function (r) { return r.decade === 1960; })[0];
+      V.dec60_same = fInt(d60.same_entrant);
+      V.dec60_diff = fInt(d60.different_entrant);
+      V.no_entrant = fInt(dec.duels_by_entrant.reduce(function (s, r) { return s + r.no_entrant_data; }, 0));
+
+      // drivers.json and elo_seasons.json: Senna's best window and his 1994 Elo
+      var senna = D.drivers.filter(function (d) { return d.driver === "ayrton-senna" && d.session === "qualifying"; })[0];
+      V.senna_window = senna.first_year + "–" + senna.last_year;
+      var s94 = D.elo_seasons.filter(function (r) { return r.driver === "ayrton-senna" && r.session === "qualifying" && r.year === 1994; })[0];
+      V.senna_1994 = s94 ? fDec(s94.elo, 1) + " puntos" : "sin dato";
+      return V;
+    }
+
+    function render(D) {
+      var V = buildValues(D);
+      document.querySelectorAll("[data-v]").forEach(function (n) {
+        var key = n.getAttribute("data-v");
+        if (key in V) n.textContent = V[key];
+        else console.warn("No value for", key);
+      });
+
+      var steps = [
+        ["journey", function () { renderJourney(D.method_journey); }],
+        ["predictions", function () { renderPredictions(D.method_journey); }],
+        ["curve", renderCurve],
+        ["seasons", function () { renderSeasons(D); }],
+        ["mixed", function () { renderMixed(D.decades.mixed_cars, D.key_figures.last_year); }],
+        ["entrant", function () { renderEntrant(D.decades.duels_by_entrant, D.key_figures.last_year); }],
+        ["dnf", function () { renderDnf(D.race_retirements); }],
+        ["scatter", function () { renderScatter(D.rankings.combined); }],
+        ["rankings", function () { renderRankings(D); }],
+        ["gaps", function () { renderGaps(D.rankings.qualifying); }],
+        ["robustness", function () { renderRobustness(D.robustness); }]
+      ];
+      // One failing chart must not take the others down.
+      steps.forEach(function (s) {
+        try { s[1](); } catch (e) { console.error(s[0], e); }
+      });
+    }
+
+    // =====================================================================
+    // 3. The method journey: position in each version (log scale)
+    // =====================================================================
+    var STEPS = [
+      { key: "win_rate", name: "% de duelos ganados", l1: "% duelos", l2: "ganados" },
+      { key: "final_elo", name: "Elo final", l1: "Elo", l2: "final" },
+      { key: "peak_elo", name: "Elo máximo", l1: "Elo", l2: "máximo" },
+      { key: "peak_elo_split_k", name: "Elo máximo con k repartido", l1: "k", l2: "repartido" },
+      { key: "best_5_seasons", name: "Mejor media de cinco temporadas", l1: "Cinco", l2: "temporadas" },
+      { key: "same_entrant", name: "Mismo equipo inscrito", l1: "Mismo", l2: "equipo" }
+    ];
+
+    function posText(v) { return v === null || v === undefined ? "sin posición" : ord(v); }
+
+    function renderJourney(rows) {
+      var select = document.getElementById("journey-select");
+      var box = document.getElementById("journey-chart");
+      var readout = document.getElementById("journey-readout");
+      var tbody = document.querySelector("#journey-table tbody");
+      var byDriver = byId(rows);
+      var current = byDriver["lewis-hamilton"] ? "lewis-hamilton" : rows[0].driver;
+
+      rows.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "es"); }).forEach(function (r) {
+        select.appendChild(H("option", { value: r.driver, text: r.name }));
+      });
+      select.value = current;
+
+      var maxPos = 1;
+      rows.forEach(function (r) { STEPS.forEach(function (s) { if (r[s.key] !== null) maxPos = Math.max(maxPos, r[s.key]); }); });
+      maxPos = Math.max(150, maxPos);
+
+      function draw(W) {
+        var narrow = W < 520;
+        var Hh = narrow ? 330 : 360;
+        var m = { l: 34, r: 14, t: 22, b: narrow ? 26 : 40 };
+        var band = 34;                               // "no position" strip under the plot
+        var plotH = Hh - m.t - m.b - band;
+        var svg = svgRoot(box, W, Hh, null);
+        svg.setAttribute("aria-hidden", "true");     // the table below carries the values
+        var x0 = m.l + 18, x1 = W - m.r - 18;
+        function x(i) { return x0 + (x1 - x0) * i / (STEPS.length - 1); }
+        function y(p) { return m.t + Math.log(p) / Math.log(maxPos) * plotH; }
+        var yNull = m.t + plotH + band / 2 + 4;
+
+        [1, 3, 10, 30, 100].forEach(function (t) {
+          if (t > maxPos) return;
+          S("line", { class: "grid-line", x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }, svg);
+          S("text", { class: "axis-text", x: m.l - 6, y: y(t) + 4, "text-anchor": "end", text: t + ".º" }, svg);
+        });
+        S("rect", { class: "fill-band", x: m.l, y: m.t + plotH + 10, width: W - m.l - m.r, height: band - 10, rx: 8 }, svg);
+        S("text", { class: "axis-text", x: W - m.r - 6, y: m.t + plotH + 22, "text-anchor": "end", text: "sin posición" }, svg);
+
+        STEPS.forEach(function (s, i) {
+          var ty = m.t + plotH + band + 16;
+          if (narrow) {
+            S("text", { class: "axis-text axis-text--strong", x: x(i), y: ty, "text-anchor": "middle", text: String(i + 1) }, svg);
+          } else {
+            S("text", { class: "axis-text axis-text--strong", x: x(i), y: ty, "text-anchor": "middle", text: (i + 1) + " · " + s.l1 }, svg);
+            S("text", { class: "axis-text", x: x(i), y: ty + 14, "text-anchor": "middle", text: s.l2 }, svg);
+          }
+        });
+
+        // A path that breaks at every null (no line is drawn into the "no position" strip).
+        function pathFor(r) {
+          var d = "", pen = false;
+          STEPS.forEach(function (s, i) {
+            var v = r[s.key];
+            if (v === null) { pen = false; return; }
+            d += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1);
+            pen = true;
+          });
+          return d;
+        }
+
+        var ctxGroup = S("g", {}, svg);
+        rows.forEach(function (r) {
+          if (r.driver === current) return;
+          var p = S("path", { class: "m-ctx", d: pathFor(r) }, ctxGroup);
+          var hit = S("path", { class: "m-hit", d: pathFor(r) }, ctxGroup);
+          hit.addEventListener("pointerenter", function (e) { p.classList.add("is-hover"); if (isMouse(e)) showTip(r.name + " · toca para elegir", e.clientX, e.clientY); });
+          hit.addEventListener("pointermove", function (e) { if (isMouse(e)) showTip(r.name + " · toca para elegir", e.clientX, e.clientY); });
+          hit.addEventListener("pointerleave", function () { p.classList.remove("is-hover"); hideTip(); });
+          hit.addEventListener("click", function () { hideTip(); choose(r.driver); });
+        });
+
+        var r = byDriver[current];
+        S("path", { class: "m-hi", d: pathFor(r) }, svg);
+        STEPS.forEach(function (s, i) {
+          var v = r[s.key];
+          if (v === null) {
+            S("circle", { class: "dot-null", cx: x(i), cy: yNull, r: 5 }, svg);
+            return;
+          }
+          S("circle", { class: "dot-hi", cx: x(i), cy: y(v), r: 5 }, svg);
+          S("text", { class: "data-text", x: x(i), y: y(v) - 10, "text-anchor": "middle", text: String(v) }, svg);
+        });
+      }
+
+      var redraw = responsive(box, draw);
+
+      function describe() {
+        var r = byDriver[current];
+        readout.textContent = r.name + ": " + STEPS.map(function (s) { return posText(r[s.key]); }).join(" → ");
+        // One row per version, numbered like the chart (reads well on a phone).
+        document.getElementById("journey-col").textContent = "Posición de " + r.name;
+        tbody.textContent = "";
+        STEPS.forEach(function (s, i) {
+          tbody.appendChild(H("tr", {}, [H("th", { scope: "row", text: (i + 1) + ". " + s.name }), H("td", { text: posText(r[s.key]) })]));
+        });
+      }
+
+      function choose(id) {
+        current = id;
+        select.value = id;
+        redraw();
+        describe();
+      }
+
+      select.addEventListener("change", function () { choose(select.value); });
+      describe();
+    }
+
+    // Predictions written before running Elo (cell 31), checked in cell 40.
+    function renderPredictions(rows) {
+      var byDriver = byId(rows);
+      var PRED = [
+        { id: "jules-bianchi", dir: "down", text: "Bajará: sus compañeros eran débiles y 33 carreras son una muestra pequeña." },
+        { id: "lewis-hamilton", dir: "up", text: "Subirá: sus compañeros fueron fuertes (Alonso, Button, Rosberg, Russell, Leclerc)." },
+        { id: "jenson-button", dir: "up", text: "Subirá, por el mismo motivo (Hamilton, Alonso)." }
+      ];
+      var tbody = document.querySelector("#predictions-table tbody");
+      PRED.forEach(function (p) {
+        var r = byDriver[p.id];
+        if (!r) return;
+        // Positions: lower is better, so "rise" means a smaller number.
+        var held = p.dir === "up" ? r.final_elo < r.win_rate : r.final_elo > r.win_rate;
+        tbody.appendChild(H("tr", {}, [
+          H("th", { scope: "row", class: "nowrap", text: r.name }),
+          H("td", { class: "left", text: p.text }),
+          H("td", { text: posText(r.win_rate) }),
+          H("td", { text: posText(r.final_elo) }),
+          H("td", { class: "left ok", text: held ? "Sí ✓" : "No ✗" }),
+          H("td", { text: posText(r.same_entrant) })
+        ]));
+      });
+    }
+
+    // =====================================================================
+    // 4a. The Elo curve with its slider
+    // =====================================================================
+    function expected(diff) { return 1 / (1 + Math.pow(10, -diff / 400)); }   // cell 32, with diff = Ra − Rb
+    var K = 32;                                                               // cell 34
+
+    function renderCurve() {
+      var box = document.getElementById("curve-chart");
+      var slider = document.getElementById("curve-slider");
+      var outP = document.getElementById("curve-p"), outA = document.getElementById("curve-a"), outB = document.getElementById("curve-b");
+      var mateButtons = Array.prototype.slice.call(document.querySelectorAll("[data-mates]"));
+      var mates = 1;
+      var MIN = -800, MAX = 800;
+      var width = 0;
+
+      function draw(W) {
+        width = W;
+        var narrow = W < 520;
+        var Hh = narrow ? 230 : 270;
+        var m = { l: 44, r: 14, t: 14, b: 34 };
+        var svg = svgRoot(box, W, Hh, null);
+        svg.setAttribute("aria-hidden", "true");   // the slider and the three boxes carry the values
+        var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+        function x(d) { return m.l + (d - MIN) / (MAX - MIN) * pw; }
+        function y(p) { return m.t + (1 - p) * ph; }
+
+        [0, 0.25, 0.5, 0.75, 1].forEach(function (p) {
+          S("line", { class: "grid-line", x1: m.l, x2: W - m.r, y1: y(p), y2: y(p) }, svg);
+          S("text", { class: "axis-text", x: m.l - 6, y: y(p) + 4, "text-anchor": "end", text: Math.round(p * 100) + NBSP + "%" }, svg);
+        });
+        (narrow ? [-800, -400, 0, 400, 800] : [-800, -600, -400, -200, 0, 200, 400, 600, 800]).forEach(function (d) {
+          S("text", { class: "axis-text", x: x(d), y: Hh - m.b + 18, "text-anchor": "middle", text: d > 0 ? "+" + d : d < 0 ? "−" + Math.abs(d) : "0" }, svg);
+        });
+        S("line", { class: "ref-line", x1: x(0), x2: x(0), y1: m.t, y2: m.t + ph }, svg);
+
+        var d = "";
+        for (var v = MIN; v <= MAX; v += 10) d += (v === MIN ? "M" : "L") + x(v).toFixed(1) + "," + y(expected(v)).toFixed(1);
+        S("path", { class: "m-hi", d: d }, svg);
+
+        var diff = +slider.value, p = expected(diff);
+        S("line", { class: "cross", x1: x(diff), x2: x(diff), y1: y(0), y2: y(p) }, svg);
+        S("line", { class: "cross", x1: m.l, x2: x(diff), y1: y(p), y2: y(p) }, svg);
+        S("circle", { class: "dot-hi", cx: x(diff), cy: y(p), r: 6 }, svg);
+        var anchor = diff > 400 ? "end" : "start";
+        S("text", { class: "data-text", x: x(diff) + (anchor === "end" ? -10 : 10), y: y(p) + (p > 0.85 ? 18 : -10), "text-anchor": anchor, text: fDec(p * 100, 1) + NBSP + "%" }, svg);
+      }
+
+      function signed(v) { return (v >= 0 ? "+" : "−") + fDec(Math.abs(v), 1); }
+
+      function update() {
+        var diff = +slider.value, p = expected(diff), k = K / mates;
+        var gainIfA = k * (1 - p), gainIfB = k * p;
+        outP.textContent = "A " + fDec(p * 100, 1) + NBSP + "% · B " + fDec((1 - p) * 100, 1) + NBSP + "%";
+        outA.textContent = "A " + signed(gainIfA) + " · B " + signed(-gainIfA);
+        outB.textContent = "A " + signed(-gainIfB) + " · B " + signed(gainIfB);
+        slider.setAttribute("aria-valuetext", diff === 0 ? "Misma puntuación" :
+          "A tiene " + Math.abs(diff) + " puntos " + (diff > 0 ? "más" : "menos") + " que B");
+        if (width) draw(width);
+      }
+
+      responsive(box, draw);
+      slider.addEventListener("input", update);
+      mateButtons.forEach(function (b) {
+        b.addEventListener("click", function () {
+          mates = +b.dataset.mates;
+          mateButtons.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+          update();
+        });
+      });
+      update();
+    }
+
+    // =====================================================================
+    // 4b. Season-end Elo of the qualifying top 5 (small multiples)
+    // =====================================================================
+    function renderSeasons(D) {
+      var wrap = document.getElementById("seasons-chart");
+      var top = D.rankings.qualifying.slice(0, 5);
+      var windows = {};
+      D.drivers.forEach(function (d) { if (d.session === "qualifying") windows[d.driver] = d; });
+      var series = {};
+      D.elo_seasons.forEach(function (r) {
+        if (r.session !== "qualifying") return;
+        (series[r.driver] = series[r.driver] || []).push(r);
+      });
+      var all = [];
+      top.forEach(function (t) {
+        (series[t.driver] || []).sort(function (a, b) { return a.year - b.year; });
+        (series[t.driver] || []).forEach(function (r) { all.push(r.elo); });
+      });
+      var yMin = Math.floor(Math.min.apply(null, all.concat(1500)) / 100) * 100;
+      var yMax = Math.ceil(Math.max.apply(null, all) / 100) * 100;
+
+      top.forEach(function (t) {
+        var pts = series[t.driver] || [];
+        var win = windows[t.driver];
+        var fig = H("figure", { class: "multiple" });
+        fig.style.margin = "0";
+        fig.appendChild(H("h4", { text: ord(t.position) + " " + t.name }));
+        fig.appendChild(H("p", { class: "multiple__meta", text: "Mejor etapa " + win.first_year + "–" + win.last_year + " · media " + fDec(t.elo, 1) + " puntos" }));
+        var box = H("div", { class: "chart" });
+        fig.appendChild(box);
+        var readout = H("p", { class: "readout", "aria-live": "polite" });
+        fig.appendChild(readout);
+        wrap.appendChild(fig);
+
+        var idx = -1, geom = null;
+
+        function draw(W) {
+          var Hh = 170, m = { l: 40, r: 10, t: 10, b: 22 };
+          var svg = svgRoot(box, W, Hh, null);
+          svg.setAttribute("tabindex", "0");
+          svg.setAttribute("role", "img");
+          svg.setAttribute("aria-label", t.name + ": Elo al final de cada temporada, de " + pts[0].year + " a " + pts[pts.length - 1].year +
+            ". Mejor etapa " + win.first_year + "–" + win.last_year + ". Usa las flechas para recorrer las temporadas.");
+          var y0 = pts[0].year - 0.5, y1 = pts[pts.length - 1].year + 0.5;
+          var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+          function x(yr) { return m.l + (yr - y0) / (y1 - y0) * pw; }
+          function y(v) { return m.t + (1 - (v - yMin) / (yMax - yMin)) * ph; }
+
+          S("rect", { class: "fill-window", x: x(win.first_year - 0.5), y: m.t, width: x(win.last_year + 0.5) - x(win.first_year - 0.5), height: ph }, svg);
+          for (var v = yMin; v <= yMax; v += 200) {
+            S("line", { class: v === 1500 ? "ref-line" : "grid-line", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, svg);
+            S("text", { class: "axis-text", x: m.l - 5, y: y(v) + 4, "text-anchor": "end", text: fInt(v) }, svg);
+          }
+          if ((1500 - yMin) % 200 !== 0) {
+            S("line", { class: "ref-line", x1: m.l, x2: W - m.r, y1: y(1500), y2: y(1500) }, svg);
+          }
+          // Year ticks: first, last and the round years in between that fit.
+          var span = pts[pts.length - 1].year - pts[0].year;
+          var stepY = span > 14 ? 10 : 5;
+          var ticks = [];
+          for (var yr = Math.ceil(pts[0].year / stepY) * stepY; yr <= pts[pts.length - 1].year; yr += stepY) ticks.push(yr);
+          ticks.forEach(function (yr) {
+            S("text", { class: "axis-text", x: x(yr), y: Hh - 6, "text-anchor": "middle", text: String(yr) }, svg);
+          });
+
+          // Line broken where a season is missing (no row = no point, no joining line).
+          var d = "";
+          pts.forEach(function (p, i) {
+            var joined = i > 0 && p.year - pts[i - 1].year === 1;
+            d += (joined ? "L" : "M") + x(p.year).toFixed(1) + "," + y(p.elo).toFixed(1);
+          });
+          S("path", { class: "m-hi", d: d, style: "stroke-width: 2" }, svg);
+          pts.forEach(function (p) {
+            S("circle", { class: "dot-hi", cx: x(p.year), cy: y(p.elo), r: 3.5, "stroke-width": 1.5 }, svg);
+          });
+
+          var cross = S("line", { class: "cross", y1: m.t, y2: m.t + ph, visibility: "hidden" }, svg);
+          var ring = S("circle", { class: "dot-null", r: 6, visibility: "hidden" }, svg);
+          geom = { x: x, y: y, cross: cross, ring: ring };
+          if (idx >= 0) show(idx, false);
+
+          function nearest(e) {
+            var rect = svg.getBoundingClientRect();
+            var px = e.clientX - rect.left, best = 0, bd = Infinity;
+            pts.forEach(function (p, i) { var dd = Math.abs(x(p.year) - px); if (dd < bd) { bd = dd; best = i; } });
+            return best;
+          }
+          svg.addEventListener("pointermove", function (e) { show(nearest(e), isMouse(e), e); });
+          svg.addEventListener("pointerdown", function (e) { show(nearest(e), false); });
+          svg.addEventListener("pointerleave", hideTip);
+          svg.addEventListener("keydown", function (e) {
+            var n = idx;
+            if (e.key === "ArrowRight" || e.key === "ArrowUp") n = Math.min(pts.length - 1, idx + 1);
+            else if (e.key === "ArrowLeft" || e.key === "ArrowDown") n = Math.max(0, idx < 0 ? 0 : idx - 1);
+            else if (e.key === "Home") n = 0;
+            else if (e.key === "End") n = pts.length - 1;
+            else return;
+            e.preventDefault();
+            show(n, false);
+          });
+        }
+
+        function show(i, mouse, e) {
+          idx = i;
+          var p = pts[i];
+          var gx = geom.x(p.year), gy = geom.y(p.elo);
+          geom.cross.setAttribute("x1", gx); geom.cross.setAttribute("x2", gx); geom.cross.setAttribute("visibility", "visible");
+          geom.ring.setAttribute("cx", gx); geom.ring.setAttribute("cy", gy); geom.ring.setAttribute("visibility", "visible");
+          var inWin = p.year >= win.first_year && p.year <= win.last_year;
+          var text = p.year + ": " + fDec(p.elo, 1) + " puntos" + (inWin ? " · dentro de su mejor etapa" : "");
+          readout.textContent = text;
+          if (mouse && e) showTip(t.name + " · " + text, e.clientX, e.clientY); else hideTip();
+        }
+
+        responsive(box, draw);
+      });
+    }
+
+    // =====================================================================
+    // 5a. Mixed cars by decade (table) and 5b. duels by entrant (bars)
+    // =====================================================================
+    function renderMixed(rows, lastYear) {
+      var tbody = document.querySelector("#mixed-table tbody");
+      var tfoot = document.querySelector("#mixed-table tfoot");
+      // From the 1990s every value is 0: grouped in one row, as in Decision 3 (cell 18).
+      var early = rows.filter(function (r) { return r.decade < 1990; });
+      var late = rows.filter(function (r) { return r.decade >= 1990; });
+      function sum(list, k) { return list.reduce(function (s, r) { return s + r[k]; }, 0); }
+      early.forEach(function (r) {
+        tbody.appendChild(H("tr", {}, [H("th", { scope: "row", text: decadeLabel(r.decade, lastYear) }),
+          H("td", { text: fInt(r.mixed_engines) }), H("td", { text: fInt(r.mixed_tyres) }), H("td", { text: fInt(r.mixed_cases) })]));
+      });
+      if (late.length) {
+        tbody.appendChild(H("tr", {}, [H("th", { scope: "row", text: "1990–" + lastYear }),
+          H("td", { text: fInt(sum(late, "mixed_engines")) }), H("td", { text: fInt(sum(late, "mixed_tyres")) }), H("td", { text: fInt(sum(late, "mixed_cases")) })]));
+      }
+      // Total of cases from mixed_cases: the two columns cannot be added (a case can be in both).
+      tfoot.appendChild(H("tr", {}, [H("th", { scope: "row", text: "Total de casos" }), H("td", { text: "" }), H("td", { text: "" }), H("td", { text: fInt(sum(rows, "mixed_cases")) })]));
+    }
+
+    function horizontalBars(box, rows, opts) {
+      // rows: [{ label, bars: [{ value, cls, tip }] , strong }]
+      responsive(box, function (W) {
+        var narrow = W < 520;
+        var labelW = opts.labelW(narrow);
+        var barH = opts.barH || 11, gap = 2, rowGap = opts.rowGap || 14;
+        var valueW = 46;
+        var rowH = rows[0].bars.length * barH + (rows[0].bars.length - 1) * gap;
+        var top = opts.labelAbove ? 18 : 0;
+        var Hh = rows.length * (rowH + rowGap + top) + 4;
+        var svg = svgRoot(box, W, Hh, opts.aria);
+        var x0 = opts.labelAbove ? 0 : labelW, x1 = W - valueW;
+        var max = opts.max;
+        function bw(v) { return Math.max(v > 0 ? 2 : 0, (x1 - x0) * v / max); }
+        rows.forEach(function (r, i) {
+          var ry = i * (rowH + rowGap + top) + top;
+          if (opts.labelAbove) {
+            S("text", { class: "label-text", x: 0, y: ry - 6, text: r.label }, svg);
+          } else {
+            S("text", { class: "label-text", x: 0, y: ry + rowH / 2 + 4, text: r.label, "font-weight": r.strong ? 700 : 600 }, svg);
+          }
+          S("line", { class: "grid-line", x1: x0, x2: x0, y1: ry - 2, y2: ry + rowH + 2 }, svg);
+          r.bars.forEach(function (b, j) {
+            var by = ry + j * (barH + gap);
+            var w = bw(b.value);
+            // Square at the baseline, 4px rounded at the data end.
+            var rr = Math.min(4, w / 2, barH / 2);
+            var path = "M" + x0 + "," + by + "H" + (x0 + w - rr) + "Q" + (x0 + w) + "," + by + " " + (x0 + w) + "," + (by + rr) +
+              "V" + (by + barH - rr) + "Q" + (x0 + w) + "," + (by + barH) + " " + (x0 + w - rr) + "," + (by + barH) + "H" + x0 + "Z";
+            if (w > 0) {
+              var bar = S("path", { class: b.cls, d: path }, svg);
+              bar.addEventListener("pointermove", function (e) { if (isMouse(e)) showTip(b.tip, e.clientX, e.clientY); });
+              bar.addEventListener("pointerleave", hideTip);
+            }
+            S("text", { class: "data-text", x: x0 + w + 6, y: by + barH - 1.5, text: fInt(b.value) }, svg);
+          });
+        });
+      });
+    }
+
+    function renderEntrant(rows, lastYear) {
+      var max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.same_entrant, r.different_entrant); }));
+      var data = rows.map(function (r) {
+        var lab = decadeLabel(r.decade, lastYear);
+        var total = r.same_entrant + r.different_entrant + r.no_entrant_data;
+        return {
+          label: lab,
+          strong: r.different_entrant > r.same_entrant,
+          bars: [
+            { value: r.same_entrant, cls: "fill-alt", tip: lab + " · mismo equipo inscrito: " + fInt(r.same_entrant) + " duelos (" + fPct(100 * r.same_entrant / total, 1) + ")" },
+            { value: r.different_entrant, cls: "fill-hi", tip: lab + " · equipos distintos: " + fInt(r.different_entrant) + " duelos (" + fPct(100 * r.different_entrant / total, 1) + ")" }
+          ]
+        };
+      });
+      var aria = "Duelos por década. " + rows.map(function (r) {
+        return decadeLabel(r.decade, lastYear) + ": " + fInt(r.same_entrant) + " con el mismo equipo inscrito y " + fInt(r.different_entrant) + " con equipos distintos";
+      }).join("; ") + ".";
+      horizontalBars(document.getElementById("entrant-chart"), data, { labelW: function () { return 62; }, max: max, aria: aria, rowGap: 12 });
+    }
+
+    // =====================================================================
+    // 6a. Retirements by type and the share of race duels with a winner
+    // =====================================================================
+    var DNF_NAMES = {
+      mechanical_or_team: "Avería o decisión del equipo",
+      driver_error: "Error del piloto",
+      ambiguous: "Ambiguo (colisión)",
+      other: "Otros motivos"
+    };
+
+    function renderDnf(rr) {
+      var total = rr.retirements.reduce(function (s, r) { return s + r.retirements; }, 0);
+      var max = Math.max.apply(null, rr.retirements.map(function (r) { return r.retirements; }));
+      var data = rr.retirements.map(function (r) {
+        var name = DNF_NAMES[r.category] || r.category;
+        return {
+          label: name,
+          bars: [{ value: r.retirements, cls: r.category === "driver_error" ? "fill-hi" : "fill-ctx",
+                   tip: name + ": " + fInt(r.retirements) + " abandonos (" + fPct(100 * r.retirements / total, 1) + ")" }]
+        };
+      });
+      var aria = "Abandonos por tipo: " + data.map(function (d) { return d.label + ", " + fInt(d.bars[0].value); }).join("; ") +
+        ". Total: " + fInt(total) + ". Solo el error del piloto cuenta como derrota.";
+      horizontalBars(document.getElementById("dnf-chart"), data, { labelW: function () { return 0; }, labelAbove: true, barH: 14, max: max, aria: aria, rowGap: 10 });
+
+      var share = rr.race_duels.with_winner / rr.race_duels.all_duels;
+      document.getElementById("split-win").style.flex = String(share);
+      document.getElementById("split-rest").style.flex = String(1 - share);
+    }
+
+    // =====================================================================
+    // 6b. Scatter: position in qualifying vs position in the race (log–log)
+    // =====================================================================
+    // Labels only for the cases cited in the text; placed by hand so they do not collide.
+    var CITED = {
+      "fernando-alonso": { dx: 9, dy: 4, anchor: "start" },
+      "sebastian-vettel": { dx: -9, dy: 4, anchor: "end" },
+      "jenson-button": { dx: 9, dy: -5, anchor: "start" },
+      "charles-leclerc": { dx: -8, dy: 14, anchor: "end" },
+      "rubens-barrichello": { dx: -9, dy: 4, anchor: "end" }
+    };
+
+    function renderScatter(rows) {
+      var box = document.getElementById("scatter-chart");
+      var readout = document.getElementById("scatter-readout");
+      var order = rows.slice().sort(function (a, b) { return a.position - b.position || a.name.localeCompare(b.name, "es"); });
+      var maxX = Math.max.apply(null, rows.map(function (r) { return r.position_quali; }));
+      var maxY = Math.max.apply(null, rows.map(function (r) { return r.position_race; }));
+      var dom = Math.max(maxX, maxY, 100);
+      var picked = -1, geom = null;
+
+      function surnameOf(name) { var w = name.replace(/\s+(Jr|Sr)\.?$/, "").split(" "); return w[w.length - 1]; }
+
+      function draw(W) {
+        var m = { l: 40, r: 16, t: 12, b: 40 };
+        var size = Math.min(W - m.l - m.r, 560);
+        // Same scale on both axes, so the diagonal is the 45° line.
+        var pw = size, ph = size * Math.log(Math.max(maxY, 100)) / Math.log(dom);
+        var Hh = m.t + ph + m.b;
+        var svg = svgRoot(box, W, Hh, null);
+        svg.setAttribute("tabindex", "0");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "Gráfico de dispersión de " + rows.length + " pilotos: puesto en clasificación (eje horizontal) y en carrera (eje vertical). Usa las flechas para recorrerlos en el orden del ranking general.");
+        function x(p) { return m.l + Math.log(p) / Math.log(dom) * pw; }
+        function y(p) { return m.t + Math.log(p) / Math.log(dom) * pw; }
+        var yEnd = Math.max(maxY, 100);
+
+        [1, 2, 5, 10, 20, 50, 100, 150].forEach(function (t) {
+          if (t <= dom) {
+            S("line", { class: "grid-line", x1: x(t), x2: x(t), y1: m.t, y2: m.t + ph }, svg);
+            S("text", { class: "axis-text", x: x(t), y: m.t + ph + 16, "text-anchor": "middle", text: String(t) }, svg);
+          }
+          if (t <= yEnd) {
+            S("line", { class: "grid-line", x1: m.l, x2: m.l + pw, y1: y(t), y2: y(t) }, svg);
+            S("text", { class: "axis-text", x: m.l - 6, y: y(t) + 4, "text-anchor": "end", text: String(t) }, svg);
+          }
+        });
+        S("text", { class: "axis-text axis-text--strong", x: m.l + pw, y: m.t + ph + 34, "text-anchor": "end", text: "Puesto en clasificación →" }, svg);
+        // Vertical axis title, rotated; positions grow downwards, so no arrow.
+        S("text", { class: "axis-text axis-text--strong", x: 0, y: 0, "text-anchor": "middle",
+                    transform: "translate(11," + (m.t + ph / 2) + ") rotate(-90)", text: "Puesto en carrera" }, svg);
+
+        // Diagonal: same place in both rankings.
+        S("line", { class: "ref-line", x1: x(1), y1: y(1), x2: x(yEnd), y2: y(yEnd) }, svg);
+        // Along the diagonal (45°: same scale on both axes), near the top-left, where few dots are.
+        S("text", { class: "axis-text", x: 0, y: 0, transform: "translate(" + (x(1.25) + 4) + "," + (y(1.25) - 4) + ") rotate(45)", text: "mismo puesto" }, svg);
+        S("text", { class: "axis-text axis-text--strong", x: m.l + pw - 4, y: m.t + 14, "text-anchor": "end", text: "Mejor en carrera" }, svg);
+        S("text", { class: "axis-text axis-text--strong", x: m.l + 6, y: m.t + ph - 8, "text-anchor": "start", text: "Mejor en clasificación" }, svg);
+
+        var dots = S("g", {}, svg);
+        rows.forEach(function (r) {
+          if (CITED[r.driver]) return;
+          S("circle", { class: "dot-ctx", cx: x(r.position_quali), cy: y(r.position_race), r: 4 }, dots);
+        });
+        rows.forEach(function (r) {
+          var c = CITED[r.driver];
+          if (!c) return;
+          var cx = x(r.position_quali), cy = y(r.position_race);
+          S("circle", { class: "dot-hi", cx: cx, cy: cy, r: 5 }, dots);
+          S("text", { class: "label-text", x: cx + c.dx, y: cy + c.dy, "text-anchor": c.anchor, text: surnameOf(r.name) }, dots);
+        });
+        var ring = S("circle", { class: "dot-null", r: 8, visibility: "hidden", "pointer-events": "none" }, svg);
+        geom = { x: x, y: y, ring: ring };
+        if (picked >= 0) show(picked, false);
+
+        function nearest(e) {
+          var rect = svg.getBoundingClientRect();
+          var px = e.clientX - rect.left, py = e.clientY - rect.top, best = -1, bd = 24 * 24;
+          order.forEach(function (r, i) {
+            var dx = x(r.position_quali) - px, dy = y(r.position_race) - py, dd = dx * dx + dy * dy;
+            if (dd < bd) { bd = dd; best = i; }
+          });
+          return best;
+        }
+        svg.addEventListener("pointermove", function (e) {
+          var i = nearest(e);
+          if (i < 0) { if (isMouse(e)) hideTip(); return; }
+          show(i, isMouse(e), e);
+        });
+        svg.addEventListener("pointerdown", function (e) { var i = nearest(e); if (i >= 0) show(i, false); });
+        svg.addEventListener("pointerleave", hideTip);
+        svg.addEventListener("keydown", function (e) {
+          var n = picked;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") n = Math.min(order.length - 1, picked + 1);
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = Math.max(0, picked - 1);
+          else if (e.key === "Home") n = 0;
+          else if (e.key === "End") n = order.length - 1;
+          else return;
+          e.preventDefault();
+          show(n, false);
+        });
+      }
+
+      function show(i, mouse, e) {
+        picked = i;
+        var r = order[i];
+        geom.ring.setAttribute("cx", geom.x(r.position_quali));
+        geom.ring.setAttribute("cy", geom.y(r.position_race));
+        geom.ring.setAttribute("visibility", "visible");
+        var text = r.name + ": " + ord(r.position_quali) + " en clasificación, " + ord(r.position_race) + " en carrera · " + ord(r.position) + " en el general";
+        readout.textContent = text;
+        if (mouse && e) showTip(text, e.clientX, e.clientY); else hideTip();
+      }
+
+      responsive(box, draw);
+    }
+
+    // =====================================================================
+    // 7a. The three rankings: tabs, search and "show all"
+    // =====================================================================
+    function renderRankings(D) {
+      var TOP = 20;
+      var details = { qualifying: {}, race: {} };
+      D.drivers.forEach(function (d) { details[d.session][d.driver] = d; });
+      var NOTES = {
+        combined: "Media de las posiciones en clasificación y en carrera (menos es mejor). Los pilotos con la misma media comparten posición.",
+        qualifying: "Elo: mejor media de cinco temporadas disputadas, solo con duelos de clasificación. Mínimo de 30 carreras.",
+        race: "Elo: mejor media de cinco temporadas disputadas, solo con duelos de carrera con un ganador claro. Mínimo de 30 carreras."
+      };
+      var tabs = Array.prototype.slice.call(document.querySelectorAll("#resultados [role=tab]"));
+      var panel = document.getElementById("rank-panel");
+      var table = document.getElementById("rank-table");
+      var note = document.getElementById("rank-note");
+      var count = document.getElementById("rank-count");
+      var more = document.getElementById("rank-more");
+      var search = document.getElementById("rank-search");
+      var state = { tab: "combined", all: false };
+
+      function norm(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+      function duels(d) { return d ? fInt(d.won) + " de " + fInt(d.duels) + " (" + Math.round(100 * d.won / d.duels) + NBSP + "%)" : "—"; }
+
+      function head(cols) {
+        var tr = H("tr", {}, cols.map(function (c) { return H("th", { scope: "col", class: c[1] || "", text: c[0] }); }));
+        table.tHead.textContent = "";
+        table.tHead.appendChild(tr);
+      }
+
+      function draw() {
+        var rows = D.rankings[state.tab];
+        var q = norm(search.value.trim());
+        var filtered = q ? rows.filter(function (r) { return norm(r.name).indexOf(q) >= 0; }) : rows;
+        var shown = q || state.all ? filtered : filtered.slice(0, TOP);
+        var tb = table.tBodies[0];
+        tb.textContent = "";
+
+        if (state.tab === "combined") {
+          head([["Pos.", ""], ["Piloto", "name"], ["Clasificación", ""], ["Carrera", ""], ["Media", ""]]);
+          var counts = {};
+          rows.forEach(function (r) { counts[r.position] = (counts[r.position] || 0) + 1; });
+          shown.forEach(function (r) {
+            var tied = counts[r.position] > 1;
+            tb.appendChild(H("tr", {}, [
+              H("td", { text: String(r.position) + (tied ? " =" : ""), title: tied ? "Empate" : "" }),
+              H("th", { scope: "row", class: "name", text: r.name }),
+              H("td", { text: ord(r.position_quali) }),
+              H("td", { text: ord(r.position_race) }),
+              H("td", { text: fDec(r.avg_position, 1) })
+            ]));
+          });
+        } else {
+          head([["Pos.", ""], ["Piloto", "name"], ["Elo", ""], ["Carreras", ""], ["Mejor etapa", ""], ["Duelos ganados", ""], ["Compañero más duro", "left"]]);
+          shown.forEach(function (r) {
+            var d = details[state.tab][r.driver];
+            var rival = d && d.rival ? d.rival_name + " (" + d.rival_won + " de " + d.rival_duels + ")" : "—";
+            tb.appendChild(H("tr", {}, [
+              H("td", { text: String(r.position) }),
+              H("th", { scope: "row", class: "name", text: r.name }),
+              H("td", { text: fDec(r.elo, 1) }),
+              H("td", { text: fInt(r.races) }),
+              H("td", { class: "nowrap", text: d ? d.first_year + "–" + d.last_year : "—" }),
+              H("td", { class: "nowrap", text: duels(d) }),
+              H("td", { class: "left nowrap", text: rival })
+            ]));
+          });
+        }
+        if (!shown.length) tb.appendChild(H("tr", {}, [H("td", { colspan: "7", class: "left", text: "Ningún piloto coincide con la búsqueda." })]));
+
+        note.textContent = NOTES[state.tab] + (state.tab === "combined" ? "" :
+          " Duelos ganados: en toda su trayectoria. Compañero más duro: aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos (entre paréntesis, duelos ganados por el piloto de la fila).");
+        count.textContent = q
+          ? filtered.length + (filtered.length === 1 ? " piloto coincide" : " pilotos coinciden") + " con la búsqueda, de " + rows.length + "."
+          : "Se muestran " + shown.length + " de " + rows.length + " pilotos.";
+        more.hidden = !!q || rows.length <= TOP;
+        more.textContent = state.all ? "Ver solo los " + TOP + " primeros" : "Ver los " + rows.length + " pilotos";
+        more.setAttribute("aria-expanded", String(state.all));
+      }
+
+      function select(tab, focus) {
+        state.tab = tab;
+        tabs.forEach(function (t) {
+          var on = t.dataset.tab === tab;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          if (on) { panel.setAttribute("aria-labelledby", t.id); if (focus) t.focus(); }
+        });
+        draw();
+      }
+
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { select(t.dataset.tab); });
+        t.addEventListener("keydown", function (e) {
+          var n = null;
+          if (e.key === "ArrowRight") n = tabs[(i + 1) % tabs.length];
+          else if (e.key === "ArrowLeft") n = tabs[(i - 1 + tabs.length) % tabs.length];
+          else if (e.key === "Home") n = tabs[0];
+          else if (e.key === "End") n = tabs[tabs.length - 1];
+          if (n) { e.preventDefault(); select(n.dataset.tab, true); }
+        });
+      });
+      search.addEventListener("input", draw);
+      more.addEventListener("click", function () {
+        state.all = !state.all;
+        draw();
+        if (!state.all) document.getElementById("rank-panel").scrollIntoView({ block: "start" });
+      });
+      select("combined");
+    }
+
+    // =====================================================================
+    // 7b. Elo of the qualifying top 20 and the gap to the driver above
+    // =====================================================================
+    var TIE_POINTS = 5;   // cell 108: "many drivers are 1–5 Elo points apart"
+
+    function renderGaps(rows) {
+      var box = document.getElementById("gaps-chart");
+      var top = rows.slice(0, 20);
+      var lo = Math.floor(Math.min.apply(null, top.map(function (r) { return r.elo; })) / 50) * 50;
+      var hi = Math.ceil(Math.max.apply(null, top.map(function (r) { return r.elo; })) / 50) * 50;
+      var gaps = top.map(function (r, i) { return i === 0 ? null : top[i - 1].elo - r.elo; });
+
+      responsive(box, function (W) {
+        var narrow = W < 520;
+        var rowH = 24, m = { t: 22, b: 6 };
+        var nameW = narrow ? 128 : 176, gapW = narrow ? 50 : 70;
+        var Hh = m.t + top.length * rowH + m.b;
+        var aria = "Elo de clasificación del top 20: " + top.map(function (r, i) {
+          return ord(r.position) + " " + r.name + ", " + fDec(r.elo, 1) + (i ? " (" + fDec(gaps[i], 1) + " menos que el anterior)" : "");
+        }).join("; ") + ".";
+        var svg = svgRoot(box, W, Hh, aria);
+        var x0 = nameW + 8, x1 = W - gapW - 10;
+        function x(v) { return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+        function yc(i) { return m.t + i * rowH + rowH / 2; }
+
+        // Bands: runs of consecutive drivers less than TIE_POINTS apart.
+        var i = 1;
+        while (i < top.length) {
+          if (gaps[i] < TIE_POINTS) {
+            var start = i - 1;
+            while (i < top.length && gaps[i] < TIE_POINTS) i++;
+            S("rect", { class: "fill-tie", x: 0, y: yc(start) - rowH / 2 + 1, width: W, height: (i - start) * rowH - 2, rx: 8 }, svg);
+          } else { i++; }
+        }
+
+        for (var v = lo; v <= hi; v += 50) {
+          S("line", { class: "grid-line", x1: x(v), x2: x(v), y1: m.t - 4, y2: Hh - m.b }, svg);
+          if (!narrow || v % 100 === 0) S("text", { class: "axis-text", x: x(v), y: m.t - 8, "text-anchor": "middle", text: fInt(v) }, svg);
+        }
+        S("text", { class: "axis-text axis-text--strong", x: W, y: m.t - 8, "text-anchor": "end", text: narrow ? "Dif." : "Diferencia" }, svg);
+
+        top.forEach(function (r, i) {
+          var cy = yc(i);
+          var name = narrow ? r.name.replace(/^(\S)\S*\s/, "$1. ") : r.name;
+          S("text", { class: "label-text", x: 0, y: cy + 4, text: r.position + "  " + name, "font-weight": 600, style: "white-space: pre" }, svg);
+          S("line", { class: "grid-line", x1: x0, x2: x(r.elo), y1: cy, y2: cy }, svg);
+          var dot = S("circle", { class: "dot-hi", cx: x(r.elo), cy: cy, r: 5 }, svg);
+          dot.addEventListener("pointermove", function (e) { if (isMouse(e)) showTip(r.name + " · " + fDec(r.elo, 1) + " puntos", e.clientX, e.clientY); });
+          dot.addEventListener("pointerleave", hideTip);
+          if (gaps[i] !== null) {
+            var small = gaps[i] < TIE_POINTS;
+            S("text", { class: "data-text" + (small ? "" : " data-text--muted"), x: W, y: cy + 4, "text-anchor": "end", text: (small ? "≈ " : "") + "−" + fDec(gaps[i], 1) }, svg);
+          }
+        });
+      });
+    }
+
+    // =====================================================================
+    // 8. Robustness table
+    // =====================================================================
+    var THRESHOLD = 3;   // Decision 2 (cell 12): a top-10 driver moving 3 places or more
+
+    function renderRobustness(rows) {
+      var tbody = document.querySelector("#rob-table tbody");
+      var COLS = ["three_seasons", "null_as_loss", "old_teammate_rule", "race"];
+      rows.forEach(function (r) {
+        var tr = H("tr", { class: r.main === 10 ? "top10-end" : "" }, [H("th", { scope: "row", class: "nowrap", text: r.name }), H("td", { text: String(r.main) })]);
+        COLS.forEach(function (c) {
+          var v = r[c];
+          var td = H("td", { class: c === "race" ? "sep" : "" });
+          if (v === null) { td.textContent = "—"; tr.appendChild(td); return; }
+          var d = v - r.main;               // positive: a worse (higher) position
+          var a = Math.abs(d);
+          td.appendChild(document.createTextNode(String(v)));
+          if (a === 0) {
+            td.appendChild(H("span", { class: "sr-only", text: " (misma posición)" }));
+          } else {
+            td.classList.add(a >= THRESHOLD ? "d3" : "d1");
+            td.appendChild(H("span", { class: "delta", "aria-hidden": "true", text: (d > 0 ? "▼" : "▲") + a }));
+            td.appendChild(H("span", { class: "sr-only", text: " (" + (d > 0 ? "baja " : "sube ") + a + (a === 1 ? " puesto" : " puestos") + ")" }));
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

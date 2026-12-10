@@ -597,28 +597,33 @@
       <!-- b) Drivers (Case 2): taking the car out (middle glass, 55% day / 58% night) -->
       <li class="card card--tight ds-glass-card ds-glass-card--mid">
         <h2 data-i18n="b_title">The best drivers, in equal cars</h2>
-        <!-- Timing tower: top 5 of the combined ranking, notebooks/02_best_driver.ipynb,
-             cell 106: average of each driver's qualifying and race positions
-             (Senna 1 and 4, Schumacher 2 and 3, Verstappen 4 and 2, Hamilton 3 and 5,
-             Alonso 8 and 1). Bar length = (6 − average) / 3.5, as in the mockup. -->
+        <!-- Timing tower: the first five rows of the combined ranking, read at load time
+             from drivers/data/rankings.json ("combined": name, avg_position), which
+             notebooks/02_best_driver.ipynb writes (section 11). If the file cannot be read,
+             the script shows the values written in it (TOWER), so the card is never empty.
+             Bar length = (6 − average) / 3.5, as in the mockup. -->
         <ol class="tower" id="tower"></ol>
-        <p class="note" data-i18n="b_note">Average position in the qualifying and race rankings (lower is better). Senna and Schumacher, tied.</p>
+        <!-- Note: written by the script from rankings.json (who is 1st, tied or not). The
+             text here and the b_note translations are the fallback if the file fails. -->
+        <p class="note" id="tower-note" data-i18n="b_note">Average position in the qualifying and race rankings (lower is better). Senna and Schumacher, tied.</p>
         <a class="more ds-bubble" href="drivers/" data-i18n="more">See more →</a>
       </li>
 
       <!-- c) The study in numbers (dark glass, light text in both themes) -->
       <li class="card card--dark card--tight ds-glass-card ds-glass-card--dark">
         <h2 data-i18n="c_title">The study in numbers</h2>
-        <!-- Figures: notebooks/02_best_driver.ipynb, section 10:
-             1,161 races (cell 111, checked in cell 112: every race except the 11 Indy 500s);
-             19,276 valid duels (cell 114: 12,782 qualifying + 6,494 race);
-             77 seasons, 1950–2026 (cell 5). -->
+        <!-- Figures: read at load time from drivers/data/key_figures.json (notebook 02,
+             section 11): races_analysed, qualifying_duels + race_duels, seasons.
+             The data-value below are the fallback if the file cannot be read: the same
+             figures, from notebook 02, section 10 (cells 111–114). -->
         <ul class="board" id="board">
           <li data-value="1161" data-key="races"></li>
           <li data-value="19276" data-key="duels"></li>
           <li data-value="77" data-key="seasons"></li>
         </ul>
-        <p class="source" data-i18n="c_source">Source: F1DB, seasons 1950–2026</p>
+        <!-- Years: key_figures.json (first_year, last_year), written by the script; the
+             text here and the c_source translations are the fallback. -->
+        <p class="source" id="board-source" data-i18n="c_source">Source: F1DB, seasons 1950–2026</p>
         <a class="more ds-bubble more--dark" href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener" data-i18n="more_ext">See more ↗</a>
       </li>
     </ul>
@@ -655,7 +660,7 @@
         era4: "McLaren contra Williams", era5: "La Ferrari de Schumacher", era6: "Red Bull y Mercedes",
         record: "Récord: <b>Mercedes, 86 %</b> de las victorias (media de 3 años, 2015). 2025–26: sin dominador.",
         b_title: "Los mejores pilotos, a igualdad de coche",
-        b_note: "Posición media en los rankings de qualy y de carrera (menos es mejor). Senna y Schumacher, empatados.",
+        b_note: "Posición media en los rankings de clasificación y de carrera (menos es mejor). Senna y Schumacher, empatados.",
         c_title: "El estudio en cifras", c_source: "Fuente: F1DB, temporadas 1950–2026",
         footer_data: "Datos:",
         footer_disclaimer: "Proyecto personal, sin relación con la Fórmula 1",
@@ -686,9 +691,18 @@
 
     // Texts built by the scripts below.
     var DYNAMIC = {
-      en: { races: "races analysed", duels: "valid duels", seasons: "seasons", avg: "average position" },
-      es: { races: "carreras analizadas", duels: "duelos válidos", seasons: "temporadas", avg: "posición media" },
-      fr: { races: "courses analysées", duels: "duels valides", seasons: "saisons", avg: "position moyenne" }
+      en: { races: "races analysed", duels: "valid duels", seasons: "seasons", avg: "average position",
+            note: "Average position in the qualifying and race rankings (lower is better).",
+            tied: "{names}, tied.", leader: "{name}, first.", and: " and ",
+            source: "Source: F1DB, seasons {from}–{to}" },
+      es: { races: "carreras analizadas", duels: "duelos válidos", seasons: "temporadas", avg: "posición media",
+            note: "Posición media en los rankings de clasificación y de carrera (menos es mejor).",
+            tied: "{names}, empatados.", leader: "{name}, primero.", and: " y ",
+            source: "Fuente: F1DB, temporadas {from}–{to}" },
+      fr: { races: "courses analysées", duels: "duels valides", seasons: "saisons", avg: "position moyenne",
+            note: "Position moyenne dans les classements des qualifications et de la course (plus bas, c'est mieux).",
+            tied: "{names}, à égalité.", leader: "{name}, en tête.", and: " et ",
+            source: "Source : F1DB, saisons {from}–{to}" }
     };
 
     var lang = window.SiteNav ? window.SiteNav.lang : "en";
@@ -702,21 +716,45 @@
     var THOUSANDS = { es: ".", en: ",", fr: " " };   // French: narrow no-break space
 
     // =====================================================================
-    // b) Timing tower (notebook 02, cell 106: combined ranking, average position)
+    // b) Timing tower: top 5 of the combined ranking (surname, average position).
+    //    Fallback values; replaced by drivers/data/rankings.json when it loads.
     // =====================================================================
     var TOWER = [["Senna", 2.5], ["Schumacher", 2.5], ["Verstappen", 3.0], ["Hamilton", 4.0], ["Alonso", 4.5]];
 
+    // "Max Verstappen" → "Verstappen"; drops "Jr." and keeps particles ("de la Rosa").
+    function surname(full) {
+      var words = full.replace(/\s+(Jr|Sr)\.?$/, "").split(" ");
+      var i = words.length - 1;
+      while (i > 1 && /^(de|da|di|del|la|van|von|der|dos)$/.test(words[i - 1])) i--;
+      return words.slice(i).join(" ");
+    }
+
+    function span(cls, text, hidden) {
+      var s = document.createElement("span");
+      s.className = cls;
+      if (text !== undefined) s.textContent = text;
+      if (hidden) s.setAttribute("aria-hidden", "true");
+      return s;
+    }
+
     function renderTower() {
       var list = document.getElementById("tower");
-      list.innerHTML = "";
+      list.textContent = "";
       TOWER.forEach(function (d) {
         var avg = d[1].toFixed(1).replace(".", DECIMAL[lang] || ".");
         var li = document.createElement("li");
-        li.innerHTML =
-          '<span class="tower__tab" aria-hidden="true"></span>' +
-          '<span class="tower__name">' + d[0] + '</span>' +
-          '<span class="tower__bar" aria-hidden="true"><span style="width:' + Math.round((6 - d[1]) / 3.5 * 100) + '%"></span></span>' +
-          '<span class="tower__avg"><span class="ds-sr-only">' + dyn("avg") + ' </span>' + avg + '</span>';
+        li.appendChild(span("tower__tab", undefined, true));
+        li.appendChild(span("tower__name", d[0]));
+        var bar = span("tower__bar", undefined, true);
+        var fill = span("");
+        // Same formula as the mockup, kept between 0 and 100% if the data change.
+        fill.style.width = Math.max(0, Math.min(100, Math.round((6 - d[1]) / 3.5 * 100))) + "%";
+        bar.appendChild(fill);
+        li.appendChild(bar);
+        var value = span("tower__avg");
+        value.appendChild(span("ds-sr-only", dyn("avg") + " "));
+        value.appendChild(document.createTextNode(avg));
+        li.appendChild(value);
         list.appendChild(li);
       });
     }
@@ -776,13 +814,81 @@
       });
     }
 
+    // =====================================================================
+    // Data: the Drivers JSON files (notebook 02, section 11). The tower shows its
+    // fallback at once and is redrawn when the data arrive. The board waits a moment
+    // for them, so it spins only once and stops on the real figure; if the files fail
+    // or are slow, it shows the fallback values written in the HTML (data-value).
+    // =====================================================================
+    function getJSON(path) {
+      return fetch(path).then(function (r) {
+        if (!r.ok) throw new Error(path + ": " + r.status);
+        return r.json();
+      });
+    }
+
+    // Tower note and board source. Until the data arrive (or if they never do), the
+    // data-i18n translations stay in place; once they arrive, these texts replace them.
+    var NOTE_DATA = null;   // { leaders: ["Senna", "Schumacher"], from: 1950, to: 2026 }
+
+    function joinNames(names) {
+      if (names.length === 1) return names[0];
+      return names.slice(0, -1).join(", ") + dyn("and") + names[names.length - 1];
+    }
+
+    function renderNotes() {
+      if (!NOTE_DATA) return;
+      var lead = NOTE_DATA.leaders.length > 1
+        ? dyn("tied").replace("{names}", joinNames(NOTE_DATA.leaders))
+        : dyn("leader").replace("{name}", NOTE_DATA.leaders[0]);
+      document.getElementById("tower-note").textContent = dyn("note") + " " + lead;
+      document.getElementById("board-source").textContent =
+        dyn("source").replace("{from}", NOTE_DATA.from).replace("{to}", NOTE_DATA.to);
+    }
+
+    function applyData(rankings, key) {
+      TOWER = rankings.combined.slice(0, 5).map(function (r) { return [surname(r.name), r.avg_position]; });
+      NOTE_DATA = {
+        leaders: rankings.combined.filter(function (r) { return r.position === 1; })
+                                  .map(function (r) { return surname(r.name); }),
+        from: key.first_year,
+        to: key.last_year
+      };
+      var values = { races: key.races_analysed, duels: key.qualifying_duels + key.race_duels, seasons: key.seasons };
+      document.querySelectorAll("#board li").forEach(function (row) {
+        if (values[row.dataset.key] !== undefined) row.dataset.value = String(values[row.dataset.key]);
+      });
+    }
+
+    var boardShown = false;
+    function showBoard() {
+      if (boardShown) return;
+      boardShown = true;
+      renderBoard(!reduceMotion);   // with reduced motion the figures appear still
+    }
+
     renderTower();
-    renderBoard(!reduceMotion);   // with reduced motion the figures appear still
+    var boardTimer = setTimeout(showBoard, 1200);
+
+    Promise.all([getJSON("drivers/data/rankings.json"), getJSON("drivers/data/key_figures.json")])
+      .then(function (files) {
+        applyData(files[0], files[1]);
+        renderTower();
+        renderNotes();
+        if (boardShown) renderBoard(false);   // arrived late: update without spinning again
+        else { clearTimeout(boardTimer); showBoard(); }
+      })
+      .catch(function (err) {
+        console.warn("Home: Drivers data not loaded, showing the fallback values.", err);
+        clearTimeout(boardTimer);
+        showBoard();
+      });
 
     document.addEventListener("sitenav:langchange", function (ev) {
       lang = ev.detail.lang;
       renderTower();
       renderBoard(false);
+      renderNotes();   // runs after nav.js has put the data-i18n fallback back
     });
 
     // =====================================================================
