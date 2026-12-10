@@ -239,7 +239,7 @@
   :root.is-scrolled .site-nav .site-nav__round { color: var(--ds-text); }
   :root.is-scrolled .site-nav .site-nav__about-pill,
   :root.is-scrolled .site-nav .site-nav__round { background: transparent; border-color: var(--ds-g-edge); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root.is-scrolled .site-nav .site-nav__tab[aria-current="page"] { background: var(--ds-accent-soft); box-shadow: none; }
+  :root.is-scrolled .site-nav .site-nav__tab[aria-current="page"] { background: var(--ds-accent-soft); box-shadow: none; font-weight: 600; }
   :root.is-scrolled .site-nav .site-nav__round[aria-expanded="true"],
   :root.is-scrolled .site-nav .site-nav__about-pill[aria-expanded="true"] { background: var(--ds-g-edge); }
 
@@ -247,7 +247,8 @@
   :root.is-scrolled .site-nav__brand svg { width: 22px; height: 22px; }
   :root.is-scrolled .site-nav__brand-text { font-size: 17px; }
   :root.is-scrolled .site-nav .site-nav__tabs { padding: 3px; }
-  :root.is-scrolled .site-nav .site-nav__tab { padding: 6px 13px; font-size: 14px; }
+  /* Saira 500 inside the pill (300 looked grey and thin there); the big bar keeps 300. */
+  :root.is-scrolled .site-nav .site-nav__tab { padding: 6px 13px; font-size: 14px; font-weight: 500; }
   :root.is-scrolled .site-nav__end { gap: 6px; }
   :root.is-scrolled .site-nav .site-nav__about-pill { height: 38px; padding: 0 14px 0 8px; font-size: 14px; }
   :root.is-scrolled .site-nav .site-nav__round { width: 38px; height: 38px; }

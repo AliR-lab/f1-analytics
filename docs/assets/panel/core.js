@@ -1,0 +1,447 @@
+/* =====================================================================
+   panel/core.js: the panel's engine (docs/index.html).
+
+   - Routes: each section is a state in the URL (#escuderias, #pilotos, #cara-a-cara,
+     #cifras), so the Back button works. <html data-view> says which one is open; the
+     CSS (panel.css) reads it.
+   - Back to the start: the chosen card again, the logo, "Home" (nav.js) or Escape.
+   - Numbers in each language's style, a helper for "data not exported yet" and a
+     hook for texts that depend on the language.
+   - The cards' contents, read from the JSON files the notebooks export. A number that
+     is not in a JSON file is never written here.
+
+   Public API (for the section scripts of the later parts): window.Panel =
+     { lang, view, fmt, getJSON, pending, onLang(fn), onView(fn), t(dict) }.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var html = document.documentElement;
+  var nav = window.SiteNav;
+
+  // ---------- 1. Routes ----------
+  var ROUTES = { "#escuderias": "teams", "#pilotos": "drivers", "#cara-a-cara": "h2h", "#cifras": "figures" };
+  var HASH = { teams: "#escuderias", drivers: "#pilotos", h2h: "#cara-a-cara", figures: "#cifras" };
+
+  // ---------- 2. Texts written by this script ----------
+  var STR = {
+    es: {
+      more: "Ver más →", close: "Cerrar ✕",
+      close_label: "Cerrar {name} y volver al inicio",
+      pending: "Datos pendientes de exportar",
+      avg: "posición media", tied: "{names}, empatados en cabeza", leader: "{name}, en cabeza", and: " y ",
+      races: "CARRERAS", duels: "DUELOS", seasons: "TEMPORADAS",
+      duels_hook: "{n} duelos analizados",
+      drivers_count: "{n} pilotos", duels_count: "{n} duelos"
+    },
+    en: {
+      more: "See more →", close: "Close ✕",
+      close_label: "Close {name} and go back to the start",
+      pending: "Data not exported yet",
+      avg: "average position", tied: "{names}, tied at the top", leader: "{name}, at the top", and: " and ",
+      races: "RACES", duels: "DUELS", seasons: "SEASONS",
+      duels_hook: "{n} duels analysed",
+      drivers_count: "{n} drivers", duels_count: "{n} duels"
+    },
+    fr: {
+      more: "Voir plus →", close: "Fermer ✕",
+      close_label: "Fermer {name} et revenir à l'accueil",
+      pending: "Données pas encore exportées",
+      avg: "position moyenne", tied: "{names}, à égalité en tête", leader: "{name}, en tête", and: " et ",
+      races: "COURSES", duels: "DUELS", seasons: "SAISONS",
+      duels_hook: "{n} duels analysés",
+      drivers_count: "{n} pilotes", duels_count: "{n} duels"
+    }
+  };
+
+  var lang = nav ? nav.lang : "es";
+  function t(dict) { return dict[lang] || dict.es; }
+  function s(key, vars) {
+    var text = t(STR)[key];
+    Object.keys(vars || {}).forEach(function (k) { text = text.replace("{" + k + "}", vars[k]); });
+    return text;
+  }
+
+  // ---------- 3. Numbers in each language's style ----------
+  // es 1.161 · 2,5 · 94,4 %   en 1,161 · 2.5 · 94.4%   fr 1 161 · 2,5 · 94,4 %
+  // (by hand: Intl in Spanish does not group four-digit numbers, "1161").
+  var SEP = {
+    es: { dec: ",", thou: ".", pct: " %" },
+    en: { dec: ".", thou: ",", pct: "%" },
+    fr: { dec: ",", thou: " ", pct: " %" }
+  };
+
+  var fmt = {
+    num: function (n, digits) {
+      var sep = SEP[lang] || SEP.es;
+      var parts = Number(n).toFixed(digits || 0).split(".");
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep.thou);
+      return parts.join(sep.dec);
+    },
+    pct: function (n, digits) { return fmt.num(n, digits) + (SEP[lang] || SEP.es).pct; }
+  };
+
+  // ---------- 4. Data ----------
+  var cache = {};
+  function getJSON(path) {
+    if (!cache[path]) {
+      cache[path] = fetch(path).then(function (r) {
+        if (!r.ok) throw new Error(path + ": " + r.status);
+        return r.json();
+      });
+    }
+    return cache[path];
+  }
+
+  // Puts "Data not exported yet" in a box (and keeps it translated).
+  function pending(el) {
+    el.textContent = "";
+    var box = document.createElement("p");
+    box.className = "pending";
+    box.dataset.pending = "";
+    box.textContent = s("pending");
+    el.appendChild(box);
+  }
+
+  var langHooks = [];
+  var viewHooks = [];
+  function onLang(fn) { langHooks.push(fn); }
+  function onView(fn) { viewHooks.push(fn); fn(view, null); }
+
+  // ---------- 5. Card states ----------
+  var view = "home";
+
+  function readView() { return ROUTES[location.hash] || "home"; }
+
+  function cardName(link) {
+    var card = link.closest("[data-view]");
+    var h = card && card.querySelector("h2, .mini__title");
+    return h ? h.textContent.trim() : "";
+  }
+
+  // The card's link: "See more →" leads to its section; on the chosen card it reads
+  // "Close ✕" and leads back to the start.
+  function syncLinks() {
+    document.querySelectorAll("[data-view] .pcard__go, a.mini[data-view]").forEach(function (link) {
+      var owner = link.closest("[data-view]");
+      var here = owner.dataset.view === view;
+      var round = link.classList.contains("pcard__go--round");
+      if (owner.classList.contains("pcard")) {
+        if (!round) link.textContent = here ? s("close") : s("more");
+        else link.textContent = here ? "✕" : "→";
+      }
+      if (link.classList.contains("mini")) {
+        var icon = link.querySelector(".mini__icon");
+        if (owner.dataset.view === "home") icon.textContent = here ? "●" : "⌂";
+        else icon.textContent = here ? "✕" : "→";
+      }
+      if (here && owner.dataset.view !== "home") {
+        link.setAttribute("href", "./");
+        link.setAttribute("aria-label", s("close_label", { name: cardName(link) }));
+      } else {
+        link.setAttribute("href", owner.dataset.view === "home" ? "./" : HASH[owner.dataset.view]);
+        link.removeAttribute("aria-label");
+      }
+      if (here) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function render(fromUser) {
+    var prev = view;
+    view = readView();
+    html.dataset.view = view;
+
+    document.querySelectorAll(".pcard[data-view], .mini[data-view]").forEach(function (card) {
+      card.classList.toggle("is-current", card.dataset.view === view);
+    });
+    document.querySelector(".home").hidden = view !== "home";
+    document.querySelectorAll(".dash[data-view]").forEach(function (d) { d.hidden = d.dataset.view !== view; });
+    syncLinks();
+
+    // Phones: keep the chosen compact card in sight.
+    var mini = document.querySelector(".mini.is-current");
+    if (mini && mini.scrollIntoView) {
+      var row = mini.closest(".minis");
+      var r = row.getBoundingClientRect(), m = mini.getBoundingClientRect();
+      if (m.left < r.left || m.right > r.right) row.scrollTo({ left: row.scrollLeft + m.left - r.left - 12, behavior: fromUser ? "smooth" : "auto" });
+    }
+
+    // When the user opens a section: the focus goes to its title (screen readers hear
+    // where they are), and on phones the frame comes into view.
+    if (fromUser && view !== prev) {
+      var target = view === "home" ? null : document.querySelector('.dash[data-view="' + view + '"] .dash__title');
+      if (target) target.focus({ preventScroll: true });
+      if (!window.matchMedia("(min-width: 1024px)").matches && window.scrollY > 0) window.scrollTo(0, 0);
+    }
+
+    viewHooks.forEach(function (fn) { fn(view, prev); });
+  }
+
+  function goHome() {
+    if (nav) nav.goHome();
+    else { history.pushState(null, "", location.pathname + location.search); render(true); }
+  }
+
+  // The chosen card (or "Home" in the phone row) again: back to the start, without
+  // reloading. The other cards only change the hash.
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest(".pcard__go, a.mini");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    var owner = link.closest("[data-view]");
+    if (owner.dataset.view === "home" || owner.dataset.view === view) {
+      event.preventDefault();
+      goHome();
+    }
+  });
+
+  // Escape: back to the start. nav.js runs first and keeps Escape for itself when one
+  // of its floating cards (menu, languages, "About me") is open.
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || view === "home") return;
+    if (event.target.closest && event.target.closest("input, select, textarea")) return;
+    var current = document.querySelector('.pcard.is-current .pcard__go');
+    goHome();
+    if (current && window.matchMedia("(min-width: 1024px)").matches) current.focus({ preventScroll: true });
+  });
+
+  window.addEventListener("hashchange", function () { render(true); });
+
+  // ---------- 6. The cards' contents ----------
+  // "Max Verstappen" → "Verstappen"; drops "Jr." and keeps particles ("de la Rosa").
+  function surname(full) {
+    var words = full.replace(/\s+(Jr|Sr)\.?$/, "").split(" ");
+    var i = words.length - 1;
+    while (i > 1 && /^(de|da|di|del|la|van|von|der|dos)$/.test(words[i - 1])) i--;
+    return words.slice(i).join(" ");
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function joinNames(names) {
+    if (names.length === 1) return names[0];
+    return names.slice(0, -1).join(", ") + s("and") + names[names.length - 1];
+  }
+
+  var DATA = { rankings: null, key: null };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // -- Drivers: timing tower, top 5 of the combined ranking (rankings.json). The bar:
+  //    (6 − average) / 3.5, as in the mockup, kept between 0 and 100%.
+  function renderTower() {
+    var list = document.getElementById("tower");
+    var slot = document.querySelector("[data-slot=tower]");
+    list.hidden = !DATA.rankings;
+    if (!DATA.rankings) { pending(slot); return; }
+    slot.textContent = "";
+    list.textContent = "";
+    DATA.rankings.combined.slice(0, 5).forEach(function (r) {
+      var li = el("li");
+      var tab = el("span", "tower__tab"); tab.setAttribute("aria-hidden", "true");
+      var bar = el("span", "tower__bar"); bar.setAttribute("aria-hidden", "true");
+      var fill = el("span");
+      fill.style.width = Math.max(0, Math.min(100, Math.round((6 - r.avg_position) / 3.5 * 100))) + "%";
+      bar.appendChild(fill);
+      var value = el("span", "tower__avg");
+      value.appendChild(el("span", "ds-sr-only", s("avg") + " "));
+      value.appendChild(document.createTextNode(fmt.num(r.avg_position, 1)));
+      li.appendChild(tab);
+      li.appendChild(el("span", "tower__name", surname(r.name)));
+      li.appendChild(bar);
+      li.appendChild(value);
+      list.appendChild(li);
+    });
+    fitTower();
+  }
+
+  // Wide screens: the card is as tall as the screen allows. Rows that do not fit are
+  // hidden, from the bottom; the note stays.
+  function fitTower() {
+    var list = document.getElementById("tower");
+    var card = list.closest(".pcard");
+    var rows = list.children;
+    for (var i = 0; i < rows.length; i++) rows[i].hidden = false;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    // The last thing in the card (the note) must end above the card's bottom padding.
+    var last = card.lastElementChild;
+    function overflows() {
+      var limit = card.getBoundingClientRect().bottom - parseFloat(getComputedStyle(card).paddingBottom);
+      return last.getBoundingClientRect().bottom > limit + 0.5;
+    }
+    for (var j = rows.length - 1; j > 0 && overflows(); j--) rows[j].hidden = true;
+  }
+
+  // Again whenever the card changes size (window, fonts arriving, language).
+  if (window.ResizeObserver) {
+    var fitQueued = false;
+    new ResizeObserver(function () {
+      if (fitQueued || !DATA.rankings) return;
+      fitQueued = true;
+      requestAnimationFrame(function () { fitQueued = false; fitTower(); });
+    }).observe(document.querySelector('.pcard[data-view="drivers"]'));
+  }
+  if (document.fonts) document.fonts.ready.then(function () { if (DATA.rankings) fitTower(); });
+
+  function leaders() {
+    return DATA.rankings.combined.filter(function (r) { return r.position === 1; })
+      .map(function (r) { return surname(r.name); });
+  }
+
+  // -- The study in figures: split-flap rows (key_figures.json).
+  function figureRows() {
+    var k = DATA.key;
+    return [
+      ["races", k.races_analysed],
+      ["duels", k.qualifying_duels + k.race_duels],
+      ["seasons", k.seasons]
+    ];
+  }
+
+  function renderFlaps(animate) {
+    var list = document.getElementById("flaps");
+    if (!DATA.key) { list.hidden = true; pending(document.querySelector("[data-slot=flaps]")); return; }
+    list.hidden = false;
+    document.querySelector("[data-slot=flaps]").textContent = "";
+    list.textContent = "";
+    figureRows().forEach(function (row, r) {
+      var text = fmt.num(row[1]);
+      var li = el("li");
+      li.appendChild(el("span", "ds-sr-only", text + " " + s(row[0]).toLowerCase()));
+      var label = el("span", "flaps__label", s(row[0]));
+      label.setAttribute("aria-hidden", "true");
+      var tiles = el("span", "flap-row");
+      tiles.setAttribute("aria-hidden", "true");
+      var spinning = [];
+      text.split("").forEach(function (ch) {
+        var digit = /\d/.test(ch);
+        var kind = digit ? " flap--d" : /\s/.test(ch) ? " flap--space" : " flap--sep";
+        // The space is drawn as an empty, narrow gap (a monospace space is as wide
+        // as a digit); the figure itself is read out by the .ds-sr-only text above.
+        var face = digit && animate ? String(Math.floor(Math.random() * 10)) : kind === " flap--space" ? "" : ch;
+        var tile = el("span", "flap" + kind, face);
+        if (digit) spinning.push([tile, ch]);
+        tiles.appendChild(tile);
+      });
+      li.appendChild(label);
+      li.appendChild(tiles);
+      list.appendChild(li);
+
+      if (animate) {
+        spinning.forEach(function (pair, i) {
+          var stopAt = 600 + r * 220 + i * 100, start = performance.now();
+          var timer = setInterval(function () {
+            var done = performance.now() - start >= stopAt;
+            pair[0].textContent = done ? pair[1] : String(Math.floor(Math.random() * 10));
+            pair[0].classList.remove("is-flipping");
+            void pair[0].offsetWidth;   // restart the flip animation
+            pair[0].classList.add("is-flipping");
+            if (done) clearInterval(timer);
+          }, 70);
+        });
+      }
+    });
+  }
+
+  // -- Texts that carry a number: the phone row's hooks and the Drivers header.
+  function renderHooks() {
+    var drv = document.querySelector('[data-hook="drivers"]');
+    var fig = document.querySelector('[data-hook="figures"]');
+    drv.textContent = DATA.rankings ? (leaders().length > 1 ? s("tied", { names: joinNames(leaders()) }) : s("leader", { name: leaders()[0] })) : s("pending");
+    fig.textContent = DATA.key ? s("duels_hook", { n: fmt.num(DATA.key.qualifying_duels + DATA.key.race_duels) }) : s("pending");
+    document.querySelectorAll('[data-hook="teams"]').forEach(function (n) { n.textContent = s("pending"); });
+
+    // The years of the study (eyebrows "PILOTOS · 1950–2026").
+    document.querySelectorAll("[data-years]").forEach(function (n) {
+      n.textContent = DATA.key ? " · " + DATA.key.first_year + "–" + DATA.key.last_year : "";
+    });
+
+    var count = document.querySelector('[data-count="drivers"]');
+    if (count) {
+      count.textContent = "";
+      if (DATA.key) {
+        count.appendChild(document.createTextNode(s("drivers_count", { n: fmt.num(DATA.key.drivers_qualifying) }).toUpperCase()));
+        count.appendChild(el("br"));
+        count.appendChild(document.createTextNode(s("duels_count", { n: fmt.num(DATA.key.qualifying_duels + DATA.key.race_duels) }).toUpperCase()));
+      }
+    }
+  }
+
+  // -- Teams: its JSON files are not exported yet (docs/teams/data). Until they are,
+  //    the card says so; the strip, the eras and the record come in part 5.
+  function renderTeamsCard() {
+    pending(document.querySelector("[data-slot=teams]"));
+  }
+
+  function renderCards(animate) {
+    renderTower();
+    renderFlaps(animate);
+    renderHooks();
+    renderTeamsCard();
+    fitReportButtons();   // the count beside the button has just changed
+  }
+
+  // The flaps wait a moment for the data, so they spin only once and stop on the
+  // real figure; with no data, the boxes say so.
+  Promise.allSettled([getJSON("drivers/data/rankings.json"), getJSON("drivers/data/key_figures.json")])
+    .then(function (res) {
+      DATA.rankings = res[0].status === "fulfilled" ? res[0].value : null;
+      DATA.key = res[1].status === "fulfilled" ? res[1].value : null;
+      res.forEach(function (r) { if (r.status === "rejected") console.warn("Panel:", r.reason); });
+      renderCards(!reduceMotion);
+    });
+
+  // ---------- 7. Language ----------
+  // nav.js translates the data-i18n texts first (its listener was registered first);
+  // then this redraws what it built itself.
+  document.addEventListener("sitenav:langchange", function (event) {
+    lang = event.detail.lang;
+    syncLinks();
+    if (DATA.rankings || DATA.key) renderCards(false);
+    else renderTeamsCard();
+    document.querySelectorAll("[data-pending]").forEach(function (n) { n.textContent = s("pending"); });
+    langHooks.forEach(function (fn) { fn(lang); });
+  });
+
+  // -- "Full report": the short label when the long one does not fit on one line
+  //    (French on phones: "Rapport (en anglais)").
+  function fitReportButtons() {
+    document.querySelectorAll(".report-btn").forEach(function (btn) {
+      btn.classList.remove("is-short");
+      var box = btn.closest(".dash");
+      if (!box || box.hidden) return;
+      var limit = box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
+      if (btn.getBoundingClientRect().right > limit + 0.5) btn.classList.add("is-short");
+    });
+  }
+
+  window.addEventListener("resize", fitReportButtons);
+  onView(function () { requestAnimationFrame(fitReportButtons); });
+  onLang(fitReportButtons);
+  if (document.fonts) document.fonts.ready.then(fitReportButtons);
+
+  // ---------- 8. Photo: the other theme's version, once the page has loaded ----------
+  window.addEventListener("load", function () {
+    var ready = function () { html.classList.add("bg-ready"); };
+    if ("requestIdleCallback" in window) requestIdleCallback(ready, { timeout: 3000 });
+    else setTimeout(ready, 1500);
+  });
+
+  // ---------- 9. Start ----------
+  render(false);
+
+  window.Panel = {
+    get lang() { return lang; },
+    get view() { return view; },
+    fmt: fmt,
+    getJSON: getJSON,
+    pending: pending,
+    onLang: onLang,
+    onView: onView,
+    t: t
+  };
+})();

@@ -1,0 +1,605 @@
+/* =====================================================================
+   panel.css: layout of the panel (docs/index.html).
+
+   Colours, glass and type come from theme.css (tokens taken from the panel mockups,
+   .t-day / .t-night); the bar comes from nav.css. Measurements from the mockups at
+   1440 × 900 (desktop) and 390 × 844 (phone).
+
+   Two layouts, switched at 1024px (the same breakpoint as nav.css):
+   - wide: four cards on the left, the frame on the right, no page scroll. The
+     chosen section opens inside the frame, over the circuit photo.
+   - phones: a row of compact cards under the bar, then a frame with the circuit and
+     the title; choosing a card turns the frame into that section.
+   The state lives in the URL (#escuderias, #pilotos, #cara-a-cara, #cifras) and in
+   <html data-view="...">, which the CSS below reads.
+   ===================================================================== */
+
+:root {
+  --home-gutter: 24px;
+  --home-col: clamp(300px, 25vw, 360px);   /* card column: 360px at 1440 */
+  --home-gap: 16px;                        /* between the column and the frame */
+  /* Small caption over the photo (credits). */
+  --caption-bg: rgba(255, 255, 255, 0.30);
+}
+
+:root[data-theme="dark"] { --caption-bg: rgba(34, 34, 42, 0.40); }
+
+.ds-page { overflow-x: hidden; }
+
+/* Things only one layout uses. */
+@media (max-width: 1023.98px) { .only-wide { display: none !important; } }
+@media (min-width: 1024px) { .only-narrow { display: none !important; } }
+
+[data-slot]:empty { display: none; }
+
+/* A box that says the data are not exported yet (never a number written by hand). */
+.pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px dashed var(--ds-text-muted);
+  border-radius: 12px;
+  color: var(--ds-text);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ds-label);
+}
+
+/* =====================================================================
+   The circuit photo
+   Wide screens: one FIXED layer behind everything (the cards' glass blurs it),
+   centred and fitted to the height (mockup: auto 100%).
+   Phones: inside the frame (see "Phones" below).
+   ===================================================================== */
+.photo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+  background: var(--ds-bg);
+  pointer-events: none;
+  transition: background-color var(--ds-dur-slow) var(--ds-ease);
+}
+
+/* The photo shows only inside the frame: this wrapper is cut to the frame's box
+   (wide screens, below). The blobs stay outside it, behind the cards. */
+.photo__clip { position: absolute; inset: 0; }
+
+.photo__layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: min(100cqh, var(--cap, 1080px));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--ds-dur-slow) var(--ds-ease), visibility 0s linear var(--ds-dur-slow);
+}
+
+/* Where an edge of the photo is on screen, it fades into the page colour (= the
+   photo's measured border colour). */
+.photo__layer::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 6vmin 4vmin var(--ds-bg); }
+
+:root:not([data-theme="dark"]) .photo__layer--light,
+:root[data-theme="dark"] .photo__layer--dark {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--ds-dur-slow) var(--ds-ease), visibility 0s;
+}
+
+/* Never larger than its real pixels: 1x screens get the 1920px copy. The other
+   theme's photo is downloaded after the page has loaded (.bg-ready), so the first
+   switch is a cross-fade with nothing to wait for. */
+:root:not([data-theme="dark"]) .photo__layer--light,
+.bg-ready .photo__layer--light {
+  background-image: url("img/home-desktop-light-1920.webp");
+  background-image: -webkit-image-set(url("img/home-desktop-light-1920.webp") 1x, url("img/home-desktop-light.webp") 2x);
+  background-image: image-set(url("img/home-desktop-light-1920.webp") 1x, url("img/home-desktop-light.webp") 2x);
+}
+
+:root[data-theme="dark"] .photo__layer--dark,
+.bg-ready .photo__layer--dark {
+  background-image: url("img/home-desktop-dark-1920.webp");
+  background-image: -webkit-image-set(url("img/home-desktop-dark-1920.webp") 1x, url("img/home-desktop-dark.webp") 2x);
+  background-image: image-set(url("img/home-desktop-dark-1920.webp") 1x, url("img/home-desktop-dark.webp") 2x);
+}
+
+/* Colour blobs behind the card column, so its glass has colour to blur. */
+.blob { position: absolute; border-radius: 50%; pointer-events: none; }
+.blob--1 { left: -120px; top: 60px; width: 460px; aspect-ratio: 1; background: radial-gradient(closest-side, var(--ds-blob2), transparent); }
+.blob--2 { left: 120px; top: 420px; width: 420px; aspect-ratio: 1; background: radial-gradient(closest-side, var(--ds-blob1), transparent); }
+.blob--3 { left: -80px; top: 640px; width: 380px; aspect-ratio: 1; background: radial-gradient(closest-side, var(--ds-blob3), transparent); }
+
+/* =====================================================================
+   The frame and what goes in it
+   ===================================================================== */
+.frame {
+  position: relative;
+  border: 1px solid var(--ds-g-edge);
+  box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
+  overflow: hidden;
+}
+
+/* Start: the text straight on the photo, no box, with a soft halo (--ds-glow). */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ds-text);
+  text-shadow: var(--ds-glow);
+}
+
+.home__title {
+  margin: 0;
+  color: var(--ds-accent);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.home__lead { margin: 0; line-height: 1.45; }
+
+.ds-page .home__lead a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--ds-accent);
+  text-underline-offset: 3px;
+}
+
+/* Credits over the photo: a small caption. */
+.caption {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--caption-bg);
+  -webkit-backdrop-filter: var(--ds-g-blur-bubble);
+  backdrop-filter: var(--ds-g-blur-bubble);
+  color: var(--ds-text);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.ds-page .caption a { color: inherit; text-decoration-color: var(--ds-accent); }
+:root:not([data-view="home"]) .caption { display: none; }
+
+/* A section opened in the frame: a glass panel. */
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--ds-g-panel);
+  -webkit-backdrop-filter: var(--ds-g-blur);
+  backdrop-filter: var(--ds-g-blur);
+  color: var(--ds-text);
+}
+
+.dash[hidden], .home[hidden] { display: none; }
+
+.dash__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-shrink: 0; }
+.dash__title { margin: 4px 0 0; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; text-wrap: balance; }
+.dash__title:focus { outline: none; }
+.dash__side { display: flex; align-items: center; gap: 14px; }
+.dash__count { margin: 0; white-space: nowrap; font-family: var(--ds-font-mono); font-size: 12px; line-height: 1.5; text-align: right; color: var(--ds-text-muted); }
+
+.dash--h2h { background: var(--ds-h2h-panel); }
+.dash--h2h > svg { color: var(--ds-text); }
+.dash__lead { max-width: 32em; margin: 0; font-size: 15px; line-height: 1.5; }
+
+/* "Full report →": always visible, always one line. */
+.report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 7px 0 20px;
+  border-radius: 999px;
+  background: var(--ds-g-solid);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ds-page a.report-btn { color: var(--ds-text); text-decoration: none; }
+/* The short label replaces the long one when the long one does not fit on one line
+   (panel/core.js adds .is-short). */
+.report-btn__short, .report-btn.is-short .report-btn__long { display: none; }
+.report-btn.is-short .report-btn__short { display: inline; }
+
+.report-btn__go {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+/* =====================================================================
+   The four cards (wide screens)
+   ===================================================================== */
+.cards { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  padding: 13px 18px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.pcard--grow { flex: 1 1 0; }
+.pcard--fit { flex: 0 0 auto; }
+.pcard:hover { transform: translateY(-1px); }
+.pcard h2 { margin: 2px 0 0; font-size: 19px; font-weight: 600; line-height: 1.15; }
+
+.pcard__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pcard__top + h2 { margin-top: 4px; }
+
+/* The card's link: "See more →", stretched over the whole card (::after), so a tap
+   anywhere on the card opens its section. */
+.pcard__go {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--ds-g-solid);
+  box-shadow: inset 0 1px 0 var(--ds-g-rim), var(--ds-chip-shadow);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ds-page a.pcard__go { color: var(--ds-text); text-decoration: none; }
+.pcard__go::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.pcard:has(.pcard__go:focus-visible) { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.pcard__go:focus-visible { outline: none; }
+
+/* Chosen card: a thin accent ring, the link turns into "Close ✕" on the accent. */
+.pcard.is-current {
+  box-shadow: 0 0 0 1.5px var(--ds-accent), inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
+}
+
+.pcard.is-current .pcard__go { background: var(--ds-accent); color: var(--ds-on-accent); }
+
+/* The others fade while a section is open. */
+:root:not([data-view="home"]) .pcard:not(.is-current) { opacity: 0.5; filter: saturate(0.55); }
+
+/* -- Teams: era strip and list (filled from the Teams data) -- */
+.era-strip { display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden; }
+.era-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.2; }
+.era-list li { display: flex; flex-direction: column; }
+.era-list time { font-family: var(--ds-font-mono); font-size: 10.5px; color: var(--ds-text-muted); }
+.era-list b { font-weight: 600; }
+.pcard__foot { margin: 0; padding-top: 7px; border-top: 1px solid var(--ds-g-edge); font-size: 12.5px; line-height: 1.35; }
+
+/* -- Drivers: timing tower -- */
+/* As many rows as the card has room for (panel/core.js hides the ones that do not
+   fit on short screens; never half a row). */
+.tower { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+
+.tower li {
+  display: grid;
+  grid-template-columns: 4px 1fr 96px 34px;
+  align-items: center;
+  gap: 10px;
+  height: 25px;
+  flex-shrink: 0;
+  padding-right: 6px;
+  border-radius: 8px;
+  background: var(--ds-g-edge);
+}
+
+.tower li[hidden] { display: none; }
+
+.tower__tab { height: 25px; border-radius: 8px 0 0 8px; background: var(--ds-accent); }
+.tower__name { overflow: hidden; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.tower__bar { height: 6px; border-radius: 3px; background: var(--ds-g-edge); overflow: hidden; }
+.tower__bar span { display: block; height: 6px; background: var(--ds-text); }
+.tower__avg { font-family: var(--ds-font-mono); font-size: 12px; text-align: right; }
+.pcard__note { margin: 0; font-size: 12px; line-height: 1.35; color: var(--ds-text-muted); }
+
+/* -- Head to head: a teal-tinted glass, helmets and a round button -- */
+.pcard--h2h { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 12px 18px; }
+.pcard--h2h > svg { flex-shrink: 0; width: 58px; height: 36px; }
+.pcard--h2h .pcard__text { flex: 1; min-width: 0; }
+.pcard--h2h .eyebrow { font-size: 10px; letter-spacing: 0.1em; white-space: nowrap; }
+.pcard--h2h p:not(.eyebrow) { margin: 3px 0 0; font-size: 13px; line-height: 1.35; }
+
+.pcard--h2h .pcard__go {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+/* -- The study in figures: light by day, dark by night -- */
+.pcard--data { gap: 9px; padding: 13px 18px 14px; }
+.pcard--data .pcard__top { align-items: center; }
+.pcard--data h2 { margin: 0; font-size: 17px; }
+:root[data-theme="dark"] .pcard--data { color: #f4f0f1; }
+
+.flaps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-family: var(--ds-font-mono); font-size: 11px; letter-spacing: 0.06em; }
+.flaps li { display: flex; align-items: center; gap: 8px; }
+.flaps__label { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.flaps__label::after { content: ""; flex: 1; border-bottom: 1px dotted var(--ds-data-dots); }
+
+/* Split-flap tiles: digits on a flap, separators bare. */
+.flap-row { display: inline-flex; gap: 2px; line-height: 1; }
+
+.flap {
+  display: inline-grid;
+  place-items: center;
+  width: 8px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--ds-flap-text);
+  font-family: var(--ds-font-mono);
+  font-size: 14px;
+}
+
+.flap--d { width: 17px; background: var(--ds-flap-bg); box-shadow: var(--ds-flap-shadow); }
+/* Thousands separators: narrow, so a space (French) does not look like a missing digit. */
+.flap--sep { width: 5px; overflow: visible; }
+.flap--space { width: 4px; }
+.flap.is-flipping { animation: flap 80ms ease-in; }
+
+@keyframes flap {
+  from { transform: scaleY(0.5); filter: brightness(1.2); }
+  to { transform: none; filter: none; }
+}
+
+/* =====================================================================
+   The row of compact cards (phones)
+   ===================================================================== */
+.minis {
+  position: sticky;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 12px 6px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 12px;
+  scrollbar-width: none;
+}
+
+.minis::-webkit-scrollbar { display: none; }
+.minis li { display: flex; flex: 0 0 auto; scroll-snap-align: start; }
+
+/* Same size everywhere (start or a section): 150 × at least 104px ("Home": 112);
+   the row makes them all as tall as the tallest one. */
+.mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 150px;
+  min-height: 104px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  color: var(--ds-text);
+  text-decoration: none;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mini--home { width: 112px; }
+.ds-page a.mini { color: var(--ds-text); text-decoration: none; }
+/* Tints: set on background (not --tint), so theme.css's night rule for the clear
+   card does not replace them. */
+.ds-glass-card.pcard--h2h, .ds-glass-card.mini--h2h { background: var(--ds-h2h); }
+.ds-glass-card.pcard--data, .ds-glass-card.mini--data { background: var(--ds-data-card); }
+:root[data-theme="dark"] .ds-page a.mini--data:not(.is-current) { color: #f4f0f1; }
+
+.mini__top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.mini__eyebrow { font-family: var(--ds-font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.1em; color: var(--ds-label); }
+.mini__icon { font-size: 11px; }
+.mini__title { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.mini__hook { margin-top: auto; font-size: 11px; line-height: 1.3; color: var(--ds-text-muted); }
+:root[data-theme="dark"] .mini--data:not(.is-current) .mini__hook { color: #d8d1d4; }
+
+.ds-glass-card.mini.is-current { background: var(--ds-g-solid); }
+
+.mini.is-current {
+  box-shadow: 0 0 0 1.5px var(--ds-accent), inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
+}
+
+:root:not([data-view="home"]) .mini:not(.is-current) { opacity: 0.62; }
+
+/* =====================================================================
+   Wide screens: no page scroll
+   ===================================================================== */
+@media (min-width: 1024px) {
+  .panel { position: absolute; left: 0; right: 0; top: 0; height: max(100svh, 700px); }
+
+  /* Tall enough: the page does not scroll. Shorter windows scroll instead of
+     cutting anything off. */
+  @media (min-height: 700px) { html, body { overflow: hidden; } }
+
+  .cards,
+  .frame {
+    position: absolute;
+    top: calc(var(--bar-h) + 12px);
+    bottom: 20px;
+  }
+
+  .cards { left: var(--home-gutter); width: var(--home-col); }
+
+  .frame {
+    left: calc(var(--home-gutter) + var(--home-col) + var(--home-gap));
+    right: var(--home-gutter);
+    border-radius: var(--ds-radius-xl);
+  }
+
+  .frame__stage { display: none; }
+
+  /* Same box as .frame (below). */
+  .photo__clip {
+    clip-path: inset(calc(var(--bar-h) + 12px) var(--home-gutter) 20px
+      calc(var(--home-gutter) + var(--home-col) + var(--home-gap)) round var(--ds-radius-xl));
+  }
+
+  .home {
+    position: absolute;
+    left: 40px;
+    bottom: 30px;
+    width: min(860px, calc(100% - 80px));
+  }
+
+  .home__title { font-size: clamp(32px, 2.8vw, 40px); }
+  .home__lead { font-size: 15.5px; }
+
+  .caption { position: absolute; top: 16px; right: 18px; max-width: calc(100% - 36px); }
+
+  .dash {
+    position: absolute;
+    inset: 0;
+    padding: 20px 24px;
+    border-radius: var(--ds-radius-xl);
+  }
+
+  .dash__head { min-height: 52px; }
+  .dash__title { font-size: 27px; }
+  .dash--drivers .dash__title { font-size: 24px; }
+
+  .dash--h2h { align-items: center; justify-content: center; text-align: center; }
+
+  /* Short windows (laptops at 720–820px): tighter cards, so the tower keeps its rows. */
+  @media (max-height: 820px) {
+    .cards { gap: 8px; }
+    .pcard { gap: 6px; padding: 11px 16px; }
+    .pcard h2 { font-size: 17px; }
+    .pcard__go { padding: 5px 11px; font-size: 12.5px; }
+    .pcard--h2h { padding: 9px 16px; }
+    .pcard--h2h p:not(.eyebrow) { font-size: 12px; }
+    .pcard--data { gap: 6px; padding: 10px 16px 11px; }
+    .pcard--data h2 { font-size: 16px; }
+    .flaps { gap: 4px; }
+    .flap { height: 20px; font-size: 12.5px; }
+    .flap--d { width: 15px; }
+    .tower li, .tower__tab { height: 23px; }
+    .pcard__note { font-size: 11.5px; }
+  }
+}
+
+/* =====================================================================
+   Phones and narrow windows
+   ===================================================================== */
+@media (max-width: 1023.98px) {
+  .photo { display: none; }
+
+  .panel { padding-bottom: 12px; }
+
+  .frame {
+    margin: 4px 12px 0;
+    border-radius: 28px;
+    container-type: inline-size;
+    background: var(--ds-bg);
+  }
+
+  /* Start: the frame takes the rest of the first screen (bar, row of cards and
+     their margins: about 190px). */
+  /* The bar's place in the page and the row of cards stay at the top, on the page
+     colour, so nothing shows between them while the page scrolls. */
+  :root[data-nav="home"] .site-nav { position: sticky; top: 0; z-index: 60; background: var(--ds-bg); }
+  .minis { top: calc(var(--bar-h) + 12px); background: var(--ds-bg); }
+
+  /* Start: the frame takes the rest of the first screen (bar 68, row of cards about
+     112, margins 16). */
+  :root[data-view="home"] .frame {
+    display: flex;
+    flex-direction: column;
+    min-height: max(440px, calc(100svh - var(--bar-h) - 140px));
+  }
+
+  /* The circuit: its own space (the stage) takes what the text leaves, and the
+     circuit is centred in it at 92% of the frame's width, so it never runs under
+     the text. In the 2160 × 3840 photo the circuit measures x 419–1828, y 1751–2408
+     (1408 × 656 px, centre 1123, 2079). --s = CSS px per photo px. The rest of the
+     photo fills the frame (cut by its rounded corners). */
+  .frame__stage {
+    --s: calc(100cqw * 0.92 / 1408);
+    position: relative;
+    flex: 1 0 auto;
+    min-height: calc(var(--s) * 656 + 40px);
+  }
+
+  .frame__photo {
+    position: absolute;
+    left: calc(50% - var(--s) * 1123);
+    /* The circuit's bottom edge (y 2408) 20px above the end of the stage, so it
+       sits just above the title. */
+    top: calc(100% - 20px - var(--s) * 2408);
+    width: calc(var(--s) * 2160);
+    height: calc(var(--s) * 3840);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* Where the photo ends inside the frame, it fades into the page colour. */
+  .frame__photo::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 40px 24px var(--ds-bg); }
+
+  :root:not([data-theme="dark"]) .frame__photo { background-image: url("img/home-mobile-light.webp"); }
+  :root[data-theme="dark"] .frame__photo { background-image: url("img/home-mobile-dark.webp"); }
+
+  /* Inside a section, the frame holds the dashboard: no photo behind the text. */
+  :root:not([data-view="home"]) .frame__stage { display: none; }
+
+  .home {
+    position: relative;
+    gap: 7px;
+    padding: 0 18px 28px;
+  }
+
+  .home .eyebrow { font-size: 10px; }
+  .home__title { font-size: 25px; line-height: 1.1; letter-spacing: -0.015em; }
+  .home__title br { display: none; }   /* two lines on wide screens; here, balanced */
+  .home__lead { font-size: 14px; }
+
+  .caption { position: relative; align-self: center; margin: 0 14px 14px; text-align: center; border-radius: 14px; }
+
+  .dash { padding: 16px 14px; }
+  .dash__head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .dash__head .eyebrow { font-size: 10.5px; }
+  .dash__title { margin-top: 3px; font-size: 23px; }
+  .dash--drivers .dash__title { font-size: 21px; }
+  .dash__side { justify-content: space-between; gap: 10px; }
+  .dash__count { font-size: 10.5px; text-align: left; }
+  .report-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
+  .dash__side .report-btn { align-self: auto; }
+
+  .dash--h2h { align-items: center; padding: 48px 20px; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard, .mini { transition: none; }
+  .pcard:hover { transform: none; }
+}

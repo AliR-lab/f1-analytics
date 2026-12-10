@@ -1,26 +1,29 @@
 <!doctype html>
-<!-- data-langs: the languages of this page (nav.js builds the language picker from it).
-     data-nav="home": on wide screens the navigation sits directly on the page and has
-     no small theme button (this page has its own day/night switch).
-     FALLBACK: if blurred glass over the fixed photo shows grey rectangles on a phone,
-     add class="glass-baked" to this <html> tag (see "Baked glass" below). -->
-<html lang="en" data-langs="en,es,fr" data-nav="home">
+<!-- The panel: four cards and a frame; each section opens inside the frame.
+     data-langs: the languages of this page (nav.js builds the language picker from it).
+     data-nav="home": nav.js treats this page as the panel (logo and "Home" go back to
+     the start without reloading).
+     data-view: the open section; panel/core.js keeps it in step with the URL hash. -->
+<html lang="es" data-langs="es,en,fr" data-nav="home" data-view="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title data-i18n="doc_title">Still Point Lab · A data analytics lab with Formula 1 as its test track</title>
-  <!-- The former subtitle lives on as the page description (search results, link previews). -->
-  <meta name="description" content="Questions about F1, answered step by step: open data, every decision explained, and findings you can explore yourself." data-i18n-attr="content:meta_description">
+  <title data-i18n="doc_title">Still Point Lab · Un laboratorio de análisis de datos con la F1 como circuito de pruebas</title>
+  <meta name="description" content="Preguntas sobre la F1, respondidas paso a paso: datos abiertos, decisiones explicadas y conclusiones que puedes explorar tú." data-i18n-attr="content:meta_description">
   <link rel="icon" href="assets/brand/pebble.svg" type="image/svg+xml">
 
   <script>
     // Runs before the first paint (inline on purpose): sets the theme, so a dark-mode
-    // visitor never sees a light flash.
+    // visitor never sees a light flash, and the open section, so a link to #pilotos
+    // does not show the start first.
     (function () {
       var saved = null;
       try { saved = localStorage.getItem("theme"); } catch (e) {}
       var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+      var root = document.documentElement;
+      root.dataset.theme = saved || (prefersDark ? "dark" : "light");
+      var views = { "#escuderias": "teams", "#pilotos": "drivers", "#cara-a-cara": "h2h", "#cifras": "figures" };
+      root.dataset.view = views[location.hash] || "home";
     })();
   </script>
 
@@ -29,499 +32,16 @@
 
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="assets/nav.css">
-
-  <style>
-    /* Page layout only; colours, glass and type come from theme.css.
-       Measurements from the mockups at 1440×900 (desktop) and 390×844 (iPhone),
-       made fluid with clamp() so they adapt to other sizes. */
-
-    :root {
-      --home-gutter: clamp(16px, 1.67vw, 24px);   /* 24px at 1440 */
-      --home-col: clamp(300px, 25vw, 360px);       /* card column, 360px at 1440 */
-      --home-gap: 16px;                            /* between the column and the frame */
-    }
-
-    /* =================================================================
-       Photo of the circuit: one FIXED layer (position: fixed on an element, never
-       background-attachment: fixed, which iOS ignores). The cards scroll over it and
-       their glass blurs it. Kept as light as possible: no masks, no filters, and the
-       hidden theme layer is set to visibility: hidden after the fade, so the browser
-       does not have to paint it while scrolling.
-       ================================================================= */
-    .photo {
-      --lvh: 1vh;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: calc(var(--lvh) * 100);
-      z-index: -1;
-      overflow: hidden;
-      container-type: size;   /* the layers below are sized in cqw/cqh of this box */
-      background: var(--ds-bg);
-      pointer-events: none;
-      transition: background-color var(--ds-dur-slow) var(--ds-ease);
-    }
-
-    /* 100lvh = the tallest viewport (mobile toolbar hidden): the layer does not jump
-       when the toolbar shows or hides. 1vh is the fallback for older browsers. */
-    @supports (height: 1lvh) { .photo { --lvh: 1lvh; } }
-
-    .photo__layer {
-      position: absolute;
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity var(--ds-dur-slow) var(--ds-ease), visibility 0s linear var(--ds-dur-slow);
-    }
-
-    :root:not([data-theme="dark"]) .photo__layer--light,
-    :root[data-theme="dark"] .photo__layer--dark {
-      opacity: 1;
-      visibility: visible;
-      transition: opacity var(--ds-dur-slow) var(--ds-ease), visibility 0s;
-    }
-
-    /* Where an edge of the photo is on screen, it fades into the page colour (= the
-       photo's measured border colour). An inset shadow: painted once, no extra layer. */
-    .photo__layer::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 6vmin 4vmin var(--ds-bg); }
-
-    /* ---- Landscape: the photo CENTRED and fitted to the height (mockup: auto 100%),
-       so the circuit's left curve and the grandstand pass under the cards.
-       Never larger than its real pixels: at most 1080 CSS px tall (2160 real pixels on
-       Retina); image-set gives 1x screens the 1920 px copy. Big non-Retina screens get
-       the full file (below). */
-    @media (orientation: landscape) {
-      .photo__layer {
-        --cap: 1080px;
-        left: 50%;
-        top: 50%;
-        height: min(100cqh, var(--cap));
-        aspect-ratio: 16 / 9;
-        transform: translate(-50%, -50%);
-      }
-
-      :root:not([data-theme="dark"]) .photo__layer--light,
-      .bg-ready .photo__layer--light {
-        background-image: url("assets/img/home-desktop-light-1920.webp");
-        background-image: -webkit-image-set(url("assets/img/home-desktop-light-1920.webp") 1x, url("assets/img/home-desktop-light.webp") 2x);
-        background-image: image-set(url("assets/img/home-desktop-light-1920.webp") 1x, url("assets/img/home-desktop-light.webp") 2x);
-      }
-
-      :root[data-theme="dark"] .photo__layer--dark,
-      .bg-ready .photo__layer--dark {
-        background-image: url("assets/img/home-desktop-dark-1920.webp");
-        background-image: -webkit-image-set(url("assets/img/home-desktop-dark-1920.webp") 1x, url("assets/img/home-desktop-dark.webp") 2x);
-        background-image: image-set(url("assets/img/home-desktop-dark-1920.webp") 1x, url("assets/img/home-desktop-dark.webp") 2x);
-      }
-    }
-
-    @media (orientation: landscape) and (max-resolution: 1.49dppx) and (min-height: 1081px) {
-      .photo__layer { --cap: 2160px; }
-      :root:not([data-theme="dark"]) .photo__layer--light,
-      .bg-ready .photo__layer--light { background-image: url("assets/img/home-desktop-light.webp"); }
-      :root[data-theme="dark"] .photo__layer--dark,
-      .bg-ready .photo__layer--dark { background-image: url("assets/img/home-desktop-dark.webp"); }
-    }
-
-    /* ---- Portrait: zoom on the circuit. In the 2160×3840 photo the circuit measures
-       x 419–1828, y 1751–2408 (1408 × 656 px, centre 1123, 2079). It is scaled to 92%
-       of the screen width and centred at 34% of the screen height (41% in the mockup;
-       raised so the label, headline and line below it leave the circuit clear on a
-       360×740 phone). --s = CSS px per photo px, capped at 1/device-pixel-ratio so the photo
-       is never shown larger than its real pixels. */
-    @media (orientation: portrait) {
-      .photo__layer {
-        --s-max: 1px;
-        --s: min(calc(100cqw * 0.92 / 1408), var(--s-max));
-        width: calc(var(--s) * 2160);
-        height: calc(var(--s) * 3840);
-        left: calc(50cqw - var(--s) * 1123);
-        top: calc(34cqh - var(--s) * 2079);
-      }
-
-      :root:not([data-theme="dark"]) .photo__layer--light,
-      .bg-ready .photo__layer--light { background-image: url("assets/img/home-mobile-light.webp"); }
-
-      :root[data-theme="dark"] .photo__layer--dark,
-      .bg-ready .photo__layer--dark { background-image: url("assets/img/home-mobile-dark.webp"); }
-    }
-
-    @media (orientation: portrait) and (min-resolution: 2dppx) { .photo__layer { --s-max: 0.5px; } }
-    @media (orientation: portrait) and (min-resolution: 3dppx) { .photo__layer { --s-max: 0.3333px; } }
-
-    /* ---- Colour blobs (pink, coral, teal) behind the left cards, so their glass has
-       colour to blur. Positions from the desktop mockup; one coral blob on phones. */
-    .blob { position: absolute; border-radius: 50%; pointer-events: none; }
-    .blob--1 { left: -8.3vw; top: 6.7vh; width: 32vw; aspect-ratio: 1; background: radial-gradient(closest-side, var(--ds-blob2), transparent); }
-    .blob--2 { left: 8.3vw; top: 46.7vh; width: 29vw; aspect-ratio: 1; background: radial-gradient(closest-side, var(--ds-blob1), transparent); }
-    .blob--3 { left: -5.6vw; top: 71vh; width: 26vw; aspect-ratio: 1; background: radial-gradient(closest-side, var(--ds-blob3), transparent); }
-
-    /* =================================================================
-       Layout
-       ================================================================= */
-    .home { display: flex; flex-direction: column; gap: 8px; padding: 0 12px; }
-
-    /* ---------- The glass frame ---------- */
-    /* A large rounded rectangle with a thin border and a top highlight; no blur of
-       its own (it frames the photo, it does not cover it).
-       A flex column: the switch at the top, the text block pushed to the bottom
-       (margin-top: auto). Both are in the flow, so they can never overlap: if the
-       text needs more room than the frame has, the frame grows instead. */
-    .frame {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      padding: 12px 18px 18px;
-      border-radius: 28px;
-      border: 1px solid var(--ds-g-edge);
-      background: rgba(255, 255, 255, 0.03);
-      box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
-      /* Phones: at least the first screen, minus the bar and 6px of air at the bottom. */
-      min-height: max(520px, calc(100svh - var(--bar-h) - 12px - 6px));
-    }
-
-    /* Day / night switch: a glass track with a sun and a moon. The selected side is
-       a denser fill with a hairline (no relief). On phones ~2/3 of the desktop size:
-       34×26 buttons (the WCAG 2.2 AA minimum target is 24×24). */
-    .switch {
-      align-self: flex-end;
-      display: flex;
-      gap: 2px;
-      padding: 3px;
-      border-radius: var(--ds-radius-pill);
-    }
-
-    .switch button {
-      display: inline-grid;
-      place-items: center;
-      width: 34px;
-      height: 26px;
-      border: 1px solid transparent;
-      border-radius: var(--ds-radius-pill);
-      background: transparent;
-      color: var(--ds-text);
-      cursor: pointer;
-      transition: background-color var(--ds-dur-fast) var(--ds-ease);
-    }
-
-    .switch button svg { width: 14px; height: 14px; }
-
-    .switch button[aria-pressed="true"] {
-      border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
-      background: var(--ds-g-active);
-    }
-
-    /* Bottom of the frame: the text block (label, headline, line), then "Head to
-       head" and its paragraph. */
-    .frame__bottom {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .hero { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 10px; }
-
-    /* Soft veil under the text block and under "Head to head" (not in the mockup,
-       needed for AA): the photo has the red roof and the boats, where the coral
-       headline fell to 1.2–1.6:1, and at night the harbour lights, where the
-       "Head to head" paragraph fell to 2.9:1 on phones held sideways. A uniform 80%
-       layer of the page colour with blurred edges. */
-    .h2h { position: relative; z-index: 0; }
-
-    .hero::before,
-    .h2h::before {
-      content: "";
-      position: absolute;
-      inset: -8px -14px;
-      z-index: -1;
-      border-radius: 24px;
-      background: color-mix(in srgb, var(--ds-bg) 80%, transparent);
-      filter: blur(14px);
-      pointer-events: none;
-    }
-
-    .hero__label { color: var(--ds-text); }
-
-    .frame__title {
-      margin: 0;
-      color: var(--ds-accent);
-      font-size: 34px;
-      font-weight: var(--ds-weight-medium);
-      letter-spacing: -0.02em;
-      line-height: 1.06;
-      text-wrap: balance;
-    }
-
-    /* One line under the headline: thin Saira, much smaller than the headline. */
-    .hero__lead {
-      margin: 0;
-      max-width: 34em;
-      font-size: 15px;
-      font-weight: var(--ds-weight-thin);
-      line-height: 1.45;
-      text-wrap: pretty;
-    }
-
-    .ds-page .hero__lead a { color: inherit; font-weight: 600; text-decoration-color: var(--ds-accent); text-decoration-thickness: 2px; }
-
-    .h2h { display: flex; flex-direction: column; gap: 12px; }
-
-    /* "Head to head" pill: helmet icon, text and an accent circle with an arrow.
-       Glass button (.ds-bubble); --pill-fill is set below if AA needs more. */
-    .h2h__pill {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 54px;
-      padding: 0 8px 0 16px;
-      border-radius: var(--ds-radius-pill);
-    }
-
-    .ds-page a.h2h__pill { color: var(--ds-text); text-decoration: none; }
-    .h2h__pill svg { width: 24px; height: 24px; flex-shrink: 0; }
-    .h2h__label { flex: 1; font-size: 17px; font-weight: 600; }
-
-    .h2h__go {
-      display: inline-grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--ds-accent);
-      color: var(--ds-bg);
-      font-size: 17px;
-    }
-
-    .h2h__text { margin: -4px 0 0; padding: 0 6px; font-size: 14px; line-height: 1.45; }
-
-    /* ---------- Cards ---------- */
-    .cards { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
-
-    .card { display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 16px; }
-    .card--tight { gap: 10px; }
-
-    /* Card titles: bigger and bolder than the body, they carry the card. */
-    .card h2 { margin: 0 0 2px; font-size: 21px; font-weight: var(--ds-weight-black); letter-spacing: -0.01em; line-height: 1.12; text-wrap: balance; }
-
-    /* "See more": a glass pill at the end of the card, after the information. */
-    .more {
-      align-self: flex-start;
-      position: relative;
-      margin-top: 4px;
-      padding: 7px 14px;
-      border-radius: var(--ds-radius-pill);
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .ds-page a.more { color: inherit; text-decoration: none; }
-    .more::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
-
-    /* On the dark card the text is light in both themes, so the glass is white-based. */
-    .more--dark {
-      border-color: rgba(255, 255, 255, 0.40) rgba(255, 255, 255, 0.22) rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.10);
-      color: #f4f0f1;
-    }
-    .more--dark:hover { background: rgba(255, 255, 255, 0.18); }
-
-    .source { margin: 0; font-size: 12px; line-height: 1.35; opacity: 0.9; }
-
-    /* ---- a) Eras ---- */
-    .strip { display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden; }
-    .strip > div { display: flex; }
-    .strip > div > div { flex: 1; }
-    .strip__none { background: repeating-linear-gradient(45deg, var(--ds-text-muted) 0 1.5px, transparent 1.5px 5px); opacity: 0.5; }
-    .strip__open { border: 1px dashed var(--ds-text-muted); }
-
-    .eras { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.25; }
-    .eras li { display: grid; grid-template-columns: 70px 1fr; gap: 8px; }
-    .eras time { font-family: var(--ds-font-mono); font-size: 11.5px; }
-    .eras b { font-weight: 600; }
-
-    .record { margin: 0; padding-top: 10px; border-top: 1px solid var(--ds-g-edge); font-size: 12.5px; line-height: 1.35; }
-    .record b { font-weight: 600; }
-
-    /* ---- b) Timing tower ---- */
-    .tower { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-
-    .tower li {
-      display: grid;
-      grid-template-columns: 4px 1fr 96px 32px;
-      align-items: center;
-      gap: 10px;
-      height: 30px;
-      padding-right: 4px;
-      border-radius: 8px;
-      background: var(--ds-g-edge);
-    }
-
-    .tower__tab { height: 30px; border-radius: 8px 0 0 8px; background: var(--ds-accent); }
-    .tower__name { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-    .tower__bar { height: 6px; border-radius: 3px; background: var(--ds-g-edge); overflow: hidden; }
-    .tower__bar span { display: block; height: 6px; background: var(--ds-text); }
-    .tower__avg { font-family: var(--ds-font-mono); font-size: 13px; text-align: right; }
-
-    .note { margin: 0; font-size: 12.5px; line-height: 1.35; }
-
-    /* ---- c) Airport board ---- */
-    .board { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-family: var(--ds-font-mono); font-size: 11px; letter-spacing: 0.05em; }
-    .board li { display: flex; align-items: center; gap: 8px; }
-
-    /* Label on the left with a dotted leader line to the figure. */
-    .board__label { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; text-transform: uppercase; white-space: nowrap; }
-    .board__label::after { content: ""; flex: 1; border-bottom: 1px dotted rgba(255, 255, 255, 0.35); }
-
-    .board__tiles { display: inline-flex; gap: 2px; }
-
-    .tile {
-      display: inline-grid;
-      place-items: center;
-      width: 17px;
-      height: 26px;
-      border-radius: 4px;
-      background: #2b2a31;
-      box-shadow: inset 0 -13px 0 rgba(0, 0, 0, 0.18);   /* lower flap, a little darker */
-      color: #f6f1e9;
-      font-size: 15px;
-    }
-
-    .tile--sep { width: 8px; background: transparent; box-shadow: none; }
-    .tile.is-flipping { animation: flap 80ms ease-in; }
-
-    @keyframes flap {
-      from { transform: scaleY(0.5); filter: brightness(1.3); }
-      to { transform: none; filter: none; }
-    }
-
-    /* ---------- Footer ---------- */
-    .home-footer { padding: 18px 12px 24px; font-size: 12.5px; line-height: 1.5; text-align: center; }
-    .home-footer a { color: inherit; text-decoration-color: var(--ds-accent); text-decoration-thickness: 2px; }
-
-    /* =================================================================
-       Wide screens (from 960px): card column on the left, frame on the right
-       ================================================================= */
-    @media (min-width: 960px) {
-      .home {
-        display: grid;
-        grid-template-columns: var(--home-col) minmax(0, 1fr);
-        grid-template-areas: "cards frame";
-        column-gap: var(--home-gap);
-        align-items: start;
-        padding: 0 var(--home-gutter);
-      }
-
-      .cards { grid-area: cards; margin: 0; }
-
-      /* The frame fills the screen from under the top row to 20px from the bottom and
-         stays put (sticky) if the card column is taller than the screen and scrolls. */
-      .frame {
-        grid-area: frame;
-        position: sticky;
-        top: calc(var(--bar-h) + 12px);
-        height: calc(100vh - var(--bar-h) - 12px - 20px);
-        height: calc(100svh - var(--bar-h) - 12px - 20px);
-        min-height: 560px;
-        padding: 16px var(--home-gutter) 34px clamp(24px, 2.8vw, 40px);
-        border-radius: var(--ds-radius-xl);
-        box-shadow: inset 0 1.5px 0 var(--ds-g-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.08), var(--ds-g-shadow);
-      }
-
-      .frame { gap: 24px; }
-      .switch { margin-right: calc(16px - var(--home-gutter)); gap: 4px; padding: 5px; }
-      .switch button { width: 64px; height: 44px; }
-      .switch button svg { width: 22px; height: 22px; }
-
-      /* Text block bottom-left; "Head to head" bottom-right. */
-      .frame__bottom {
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 32px;
-      }
-
-      .hero { max-width: 600px; gap: 12px; }
-      .frame__title { font-size: clamp(36px, 3.47vw, 50px); line-height: 1.04; }
-      .hero__lead { font-size: clamp(15px, 1.2vw, 17px); }
-
-      .h2h { flex: 0 0 clamp(270px, 23vw, 330px); }
-      .h2h__pill { height: 58px; padding: 0 10px 0 18px; }
-      .h2h__pill svg { width: 26px; height: 26px; }
-      .h2h__label { font-size: 18px; }
-      .h2h__go { width: 40px; height: 40px; font-size: 18px; }
-      .h2h__text { margin: 0; padding: 0 8px; font-size: 14.5px; }
-
-      .card { padding: 20px 20px 18px; }
-      .card h2 { font-size: 22px; }
-      .eras li { grid-template-columns: 74px 1fr; }
-      .tower li { grid-template-columns: 4px 1fr 104px 34px; }
-      .tower { font-size: 14px; }
-      .board { font-size: 11.5px; letter-spacing: 0.06em; }
-      .tile { width: 18px; }
-      .tile--sep { width: 9px; }
-
-      .home-footer { padding: 24px var(--home-gutter); }
-    }
-
-    /* Phones and small tablets held sideways: no desktop layout, the same single
-       column, but the frame is only as tall as the screen allows (its content can
-       still make it grow) and the text block and "Head to head" sit side by side. */
-    @media (max-width: 959.98px) and (orientation: landscape) {
-      .frame { min-height: calc(100svh - var(--bar-h) - 12px - 6px); }
-    }
-
-    @media (min-width: 640px) and (max-width: 959.98px) and (orientation: landscape) {
-      .frame__bottom { flex-direction: row; align-items: flex-end; gap: 24px; }
-      .hero { flex: 1 1 auto; }
-      .h2h { flex: 0 0 260px; }
-    }
-
-    /* On phones only one blob; on wide screens the three of the mockup. */
-    @media (max-width: 959.98px) {
-      .blob--1, .blob--3 { display: none; }
-      .blob--2 { left: 46%; top: 50%; width: 300px; }
-    }
-
-    /* =================================================================
-       Baked glass (fallback, phones only): class "glass-baked" on <html>.
-       If live blurring over the fixed photo misbehaves on a phone, the cards and the
-       bar stop blurring: each card paints the pre-blurred photo
-       (home-mobile-*-baked.webp, blurred 22px and saturated 190% in Python) under its
-       tint, lined up with the fixed photo by the script at the end of the page.
-       ================================================================= */
-    @media (max-width: 959.98px) {
-      .glass-baked .ds-glass-card {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background:
-          linear-gradient(var(--tint), var(--tint)),
-          var(--baked) var(--bx, 0) var(--by, 0) / var(--bw, 100%) var(--bh, auto) no-repeat,
-          var(--ds-bg);
-      }
-
-      .glass-baked { --baked: url("assets/img/home-mobile-light-baked.webp"); }
-      .glass-baked[data-theme="dark"] { --baked: url("assets/img/home-mobile-dark-baked.webp"); }
-
-      /* The bar and the bubbles over the photo: no live blur, a denser tint instead. */
-      .glass-baked .site-nav__bar,
-      .glass-baked .ds-bubble {
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-        background: var(--ds-g-solid) !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/panel.css">
 </head>
 <body class="ds-page">
-  <!-- Fixed photo (two theme layers) and colour blobs. Decorative. -->
+  <!-- Wide screens: the circuit photo, fixed behind everything (two theme layers), and
+       colour blobs behind the cards. Decorative. -->
   <div class="photo" aria-hidden="true">
-    <div class="photo__layer photo__layer--light"></div>
-    <div class="photo__layer photo__layer--dark"></div>
+    <div class="photo__clip">
+      <div class="photo__layer photo__layer--light"></div>
+      <div class="photo__layer photo__layer--dark"></div>
+    </div>
     <div class="blob blob--1"></div>
     <div class="blob blob--2"></div>
     <div class="blob blob--3"></div>
@@ -530,437 +50,224 @@
   <!-- Empty on purpose: nav.js fills it. -->
   <header id="site-nav" class="site-nav"></header>
 
-  <main class="home">
-    <!-- The frame comes first in the HTML: it holds the headline (reading order for
-         screen readers, and the first screen on phones). -->
-    <section class="frame" aria-labelledby="hero-title">
-      <div class="switch ds-bubble" role="group" aria-label="Day or night" data-i18n-attr="aria-label:switch_label">
-        <button type="button" class="switch__day" aria-pressed="true" aria-label="Day" data-i18n-attr="aria-label:switch_day" data-theme-to="light">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
-        </button>
-        <button type="button" class="switch__night" aria-pressed="false" aria-label="Night" data-i18n-attr="aria-label:switch_night" data-theme-to="dark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg>
-        </button>
-      </div>
+  <main class="panel">
+    <!-- ================================================================
+         Phones: a row of compact cards. The texts that carry a number
+         (data-hook) are written by panel/core.js from the JSON files.
+         ================================================================ -->
+    <nav class="only-narrow" aria-label="Secciones" data-i18n-attr="aria-label:sections">
+      <ul class="minis">
+        <li><a class="mini mini--home ds-glass-card" href="./" data-view="home">
+          <span class="mini__top"><span class="mini__eyebrow" data-i18n="m_home_eyebrow">INICIO</span><span class="mini__icon" aria-hidden="true">⌂</span></span>
+          <span class="mini__title" data-i18n="m_home_title">El circuito</span>
+          <span class="mini__hook" data-i18n="m_home_hook">Vuelve al principio</span>
+        </a></li>
+        <li><a class="mini ds-glass-card" href="#escuderias" data-view="teams">
+          <span class="mini__top"><span class="mini__eyebrow" data-i18n="teams_eyebrow">ESCUDERÍAS</span><span class="mini__icon" aria-hidden="true">→</span></span>
+          <span class="mini__title" data-i18n="teams_title">Quién mandó en cada era</span>
+          <span class="mini__hook" data-hook="teams"></span>
+        </a></li>
+        <li><a class="mini ds-glass-card" href="#pilotos" data-view="drivers">
+          <span class="mini__top"><span class="mini__eyebrow" data-i18n="drivers_eyebrow">PILOTOS</span><span class="mini__icon" aria-hidden="true">→</span></span>
+          <span class="mini__title" data-i18n="drivers_title">Los mejores, a igualdad de coche</span>
+          <span class="mini__hook" data-hook="drivers"></span>
+        </a></li>
+        <li><a class="mini mini--h2h ds-glass-card" href="#cara-a-cara" data-view="h2h">
+          <span class="mini__top"><span class="mini__eyebrow" data-i18n="h2h_eyebrow">CARA A CARA</span><span class="mini__icon" aria-hidden="true">→</span></span>
+          <span class="mini__title" data-i18n="m_h2h_title">Uno frente al otro</span>
+          <span class="mini__hook" data-i18n="soon">Próximamente</span>
+        </a></li>
+        <li><a class="mini mini--data ds-glass-card" href="#cifras" data-view="figures">
+          <span class="mini__top"><span class="mini__eyebrow" data-i18n="m_data_eyebrow">EN CIFRAS</span><span class="mini__icon" aria-hidden="true">→</span></span>
+          <span class="mini__title" data-i18n="m_data_title">Lo que hay detrás</span>
+          <span class="mini__hook" data-hook="figures"></span>
+        </a></li>
+      </ul>
+    </nav>
 
-      <div class="frame__bottom">
-        <div class="hero">
-          <p class="hero__label ds-eyebrow" data-i18n="label">Open data · Formula 1 · 1950–2026</p>
-          <h1 class="frame__title" id="hero-title" data-i18n="title">A data analytics lab, with Formula 1 as its test track</h1>
-          <p class="hero__lead" data-i18n="lead">Every analysis starts from a question and answers it with open data. All the code, <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">on GitHub</a>.</p>
+    <!-- ================================================================
+         Wide screens: the four cards. A tap anywhere on a card opens its
+         section (the link stretches over the card).
+         ================================================================ -->
+    <ul class="cards only-wide">
+      <!-- Teams: era strip, eras and record. Its JSON files (docs/teams/data) are not
+           exported yet: until they are, the card says so (data-slot="teams"). -->
+      <li class="pcard pcard--grow ds-glass-card" data-view="teams">
+        <div>
+          <div class="pcard__top">
+            <p class="eyebrow" data-i18n="teams_eyebrow">ESCUDERÍAS</p>
+            <a class="pcard__go" href="#escuderias">Ver más →</a>
+          </div>
+          <h2 data-i18n="teams_title">Quién mandó en cada era</h2>
         </div>
-        <div class="h2h">
-          <!-- Driver profiles: temporarily points to Drivers. -->
-          <a class="h2h__pill ds-bubble" href="drivers/">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17v-4A8 8 0 0 1 11.5 5h1a6.5 6.5 0 0 1 6.5 6.5V12h-7v3.2h6.5V17z"/><path d="M5.5 14h4"/></svg>
-            <span class="h2h__label" data-i18n="h2h">Head to head</span>
-            <span class="h2h__go" aria-hidden="true">→</span>
-          </a>
-          <p class="h2h__text" data-i18n="h2h_text">One profile per driver: their duels with each teammate, season by season, in qualifying and in the race.</p>
-        </div>
-      </div>
-    </section>
-
-    <ul class="cards">
-      <!-- a) Teams (Case 1): who ruled each era (clear glass, no tint) -->
-      <li class="card ds-glass-card">
-        <h2 data-i18n="a_title">Teams that dominated each era</h2>
-        <!-- Strip: the six chapters (and the open end, 2025–26), each as wide as its
-             seasons; inside each chapter, the colours of its dominant teams.
-             Chapter widths from the mockup: 9 + 14 + 12 + 15 + 10 + 15 + 2 = 77 seasons
-             (the 2000s chapter takes 2000–2009). Colours: the Case 1 dashboard's. -->
-        <div class="strip" aria-hidden="true">
-          <div style="flex:9"><div style="background:#636efa"></div><div style="background:#ef553b"></div><div style="background:#ff97ff"></div></div>
-          <div style="flex:14"><div style="background:#00cc96"></div><div style="background:#ab63fa"></div><div style="background:#ffa15a"></div></div>
-          <div style="flex:12" class="strip__none"></div>
-          <div style="flex:15"><div style="background:#19d3f3"></div><div style="background:#ff6692"></div></div>
-          <div style="flex:10;background:#ef553b"></div>
-          <div style="flex:15"><div style="background:#fecb52"></div><div style="background:#ff97ff"></div></div>
-          <div style="flex:2" class="strip__open"></div>
-        </div>
-        <!-- Chapter names: Alicia's summary of the Case 1 conclusions (not a computed
-             label). Years and teams: notebooks/01_dominant_teams.ipynb, cell 72 (team
-             chart, 3-year average) with the "dominant" threshold of cell 32 (>= 40%). -->
-        <ol class="eras">
-          <li><time>1950–58</time><span><b data-i18n="era1">The pioneers</b> · Alfa Romeo, Ferrari, Mercedes</span></li>
-          <li><time>1959–72</time><span><b data-i18n="era2">British garagistes</b> · Cooper, Lotus, Tyrrell</span></li>
-          <li><time>1973–84</time><span><b data-i18n="era3">No clear leader</b></span></li>
-          <li><time>1985–99</time><span><b data-i18n="era4">McLaren vs Williams</b></span></li>
-          <li><time>2000–07</time><span><b data-i18n="era5">Schumacher's Ferrari</b></span></li>
-          <li><time>2010–24</time><span><b data-i18n="era6">Red Bull and Mercedes</b></span></li>
-        </ol>
-        <!-- 86%: Mercedes' peak, 86.3% in 2015 (team_peaks, cell 74). -->
-        <p class="record" data-i18n="record">Record: <b>Mercedes, 86%</b> of the wins (3-year average, 2015). 2025–26: no dominant team.</p>
-        <a class="more ds-bubble" href="teams/" data-i18n="more">See more →</a>
+        <div data-slot="teams"></div>
       </li>
 
-      <!-- b) Drivers (Case 2): taking the car out (middle glass, 55% day / 58% night) -->
-      <li class="card card--tight ds-glass-card ds-glass-card--mid">
-        <h2 data-i18n="b_title">The best drivers, in equal cars</h2>
-        <!-- Timing tower: the first five rows of the combined ranking, read at load time
-             from drivers/data/rankings.json ("combined": name, avg_position), which
-             notebooks/02_best_driver.ipynb writes (section 11). If the file cannot be read,
-             the script shows the values written in it (TOWER), so the card is never empty.
-             Bar length = (6 − average) / 3.5, as in the mockup. -->
-        <ol class="tower" id="tower"></ol>
-        <!-- Note: written by the script from rankings.json (who is 1st, tied or not). The
-             text here and the b_note translations are the fallback if the file fails. -->
-        <p class="note" id="tower-note" data-i18n="b_note">Average position in the qualifying and race rankings (lower is better). Senna and Schumacher, tied.</p>
-        <a class="more ds-bubble" href="drivers/" data-i18n="more">See more →</a>
+      <!-- Drivers: timing tower, top 5 of the combined ranking
+           (drivers/data/rankings.json, notebook 02, section 11). -->
+      <li class="pcard pcard--grow ds-glass-card" data-view="drivers">
+        <div>
+          <div class="pcard__top">
+            <p class="eyebrow" data-i18n="drivers_eyebrow">PILOTOS</p>
+            <a class="pcard__go" href="#pilotos">Ver más →</a>
+          </div>
+          <h2 data-i18n="drivers_title">Los mejores, a igualdad de coche</h2>
+        </div>
+        <ol class="tower" id="tower" hidden></ol>
+        <div data-slot="tower"></div>
+        <p class="pcard__note" data-i18n="tower_note">Posición media en clasificación y carrera.</p>
       </li>
 
-      <!-- c) The study in numbers (dark glass, light text in both themes) -->
-      <li class="card card--dark card--tight ds-glass-card ds-glass-card--dark">
-        <h2 data-i18n="c_title">The study in numbers</h2>
-        <!-- Figures: read at load time from drivers/data/key_figures.json (notebook 02,
-             section 11): races_analysed, qualifying_duels + race_duels, seasons.
-             The data-value below are the fallback if the file cannot be read: the same
-             figures, from notebook 02, section 10 (cells 111–114). -->
-        <ul class="board" id="board">
-          <li data-value="1161" data-key="races"></li>
-          <li data-value="19276" data-key="duels"></li>
-          <li data-value="77" data-key="seasons"></li>
-        </ul>
-        <!-- Years: key_figures.json (first_year, last_year), written by the script; the
-             text here and the c_source translations are the fallback. -->
-        <p class="source" id="board-source" data-i18n="c_source">Source: F1DB, seasons 1950–2026</p>
-        <a class="more ds-bubble more--dark" href="https://github.com/AliR-lab/f1-analytics/blob/main/notebooks/02_best_driver.ipynb" target="_blank" rel="noopener" data-i18n="more_ext">See more ↗</a>
+      <!-- Head to head: coming soon (teal-tinted glass). -->
+      <li class="pcard pcard--fit pcard--h2h ds-glass-card" data-view="h2h">
+        <svg viewBox="0 0 58 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g transform="translate(1 6)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
+          <g transform="translate(57 6) scale(-1 1)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
+        </svg>
+        <div class="pcard__text">
+          <p class="eyebrow"><span data-i18n="h2h_eyebrow">CARA A CARA</span> · <span data-i18n="soon_caps">PRÓXIMAMENTE</span></p>
+          <h2 class="ds-sr-only" data-i18n="h2h_name">Cara a cara</h2>
+          <p data-i18n="h2h_text">Para comparar los datos de dos pilotos, uno frente al otro.</p>
+        </div>
+        <a class="pcard__go pcard__go--round" href="#cara-a-cara">→</a>
+      </li>
+
+      <!-- The study in figures: split-flap rows from drivers/data/key_figures.json. -->
+      <li class="pcard pcard--fit pcard--data ds-glass-card" data-view="figures">
+        <div class="pcard__top">
+          <h2 data-i18n="figures_title">El estudio en cifras</h2>
+          <a class="pcard__go" href="#cifras">Ver más →</a>
+        </div>
+        <ul class="flaps" id="flaps" hidden></ul>
+        <div data-slot="flaps"></div>
       </li>
     </ul>
 
-  </main>
+    <!-- ================================================================
+         The frame: the start (text on the photo) or the open section.
+         ================================================================ -->
+    <div class="frame">
+      <!-- Phones: the circuit, in its own space above the text (never under it). -->
+      <div class="frame__stage" aria-hidden="true"><div class="frame__photo"></div></div>
 
-  <!-- Outside <main> on purpose: the sticky frame stops at the end of <main>, so the
-       footer scrolls in below it instead of sliding over it. -->
-  <footer class="home-footer">
-    <span data-i18n="footer_data">Data:</span> <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB (CC BY 4.0)</a> ·
-    <span data-i18n="footer_disclaimer">A personal project, not affiliated with Formula 1</span> ·
-    <span data-i18n="footer_art">Illustrations: Alicia Reig Santamaría, created with AI</span>
-  </footer>
+      <section class="home" aria-labelledby="home-title">
+        <p class="eyebrow" data-i18n="welcome">TE DAMOS LA BIENVENIDA A STILL POINT LAB</p>
+        <h1 class="home__title" id="home-title" data-i18n="title">Un laboratorio de análisis de datos<br> con la F1 como circuito de pruebas</h1>
+        <p class="home__lead" data-i18n="lead">Cada análisis parte de una pregunta y la responde con datos abiertos. Todo el código, en <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">GitHub ↗</a>.</p>
+      </section>
+
+      <!-- Credits (formerly the footer). -->
+      <p class="caption">
+        <span data-i18n="credit_data">Datos:</span> <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB (CC BY 4.0)</a> ·
+        <span data-i18n="credit_disclaimer">Proyecto personal, sin relación con la Fórmula 1</span> ·
+        <span data-i18n="credit_art">Ilustraciones: Alicia Reig Santamaría, creadas con IA</span>
+      </p>
+
+      <!-- Sections. Their contents come in the next parts; for now, the header. -->
+      <section class="dash dash--teams" data-view="teams" aria-labelledby="teams-title" hidden>
+        <div class="dash__head">
+          <div>
+            <p class="eyebrow"><span data-i18n="teams_eyebrow">ESCUDERÍAS</span></p>
+            <h2 class="dash__title" id="teams-title" tabindex="-1" data-i18n="teams_title">Quién mandó en cada era</h2>
+          </div>
+          <a class="report-btn" href="teams/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
+        </div>
+        <p class="pending" data-i18n="building">Esta sección se completa en la siguiente fase.</p>
+      </section>
+
+      <section class="dash dash--drivers" data-view="drivers" aria-labelledby="drivers-title" hidden>
+        <div class="dash__head">
+          <div>
+            <p class="eyebrow"><span data-i18n="drivers_eyebrow">PILOTOS</span><span data-years></span></p>
+            <h2 class="dash__title" id="drivers-title" tabindex="-1" data-i18n="drivers_question">¿Quién es el mejor si quitamos el efecto del coche?</h2>
+          </div>
+          <div class="dash__side">
+            <p class="dash__count" data-count="drivers"></p>
+            <a class="report-btn" href="drivers/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <p class="pending" data-i18n="building">Esta sección se completa en la siguiente fase.</p>
+      </section>
+
+      <section class="dash dash--h2h" data-view="h2h" aria-labelledby="h2h-title" hidden>
+        <svg viewBox="0 0 58 36" width="116" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g transform="translate(1 6)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
+          <g transform="translate(57 6) scale(-1 1)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
+        </svg>
+        <p class="eyebrow" data-i18n="h2h_eyebrow">CARA A CARA</p>
+        <h2 class="dash__title" id="h2h-title" tabindex="-1" data-i18n="soon">Próximamente</h2>
+        <p class="dash__lead" data-i18n="h2h_long">Un espacio para comparar los datos de dos pilotos, uno frente al otro.</p>
+      </section>
+
+      <section class="dash dash--figures" data-view="figures" aria-labelledby="figures-title" hidden>
+        <div class="dash__head">
+          <div>
+            <p class="eyebrow" data-i18n="figures_eyebrow">EL ESTUDIO EN CIFRAS</p>
+            <h2 class="dash__title" id="figures-title" tabindex="-1" data-i18n="m_data_title">Lo que hay detrás</h2>
+          </div>
+        </div>
+        <p class="pending" data-i18n="building">Esta sección se completa en la siguiente fase.</p>
+      </section>
+    </div>
+  </main>
 
   <script src="assets/nav.js"></script>
 
   <script>
-    // =====================================================================
-    // Translations (English lives in the HTML)
-    // =====================================================================
-    var translations = {
-      es: {
-        doc_title: "Still Point Lab · Un laboratorio de análisis de datos con la F1 como circuito de pruebas",
-        meta_description: "Preguntas sobre la F1, respondidas paso a paso: datos abiertos, decisiones explicadas y conclusiones que puedes explorar tú.",
-        switch_label: "Día o noche", switch_day: "Día", switch_night: "Noche",
-        label: "Datos abiertos · Fórmula 1 · 1950–2026",
-        title: "Un laboratorio de análisis de datos con la F1 como circuito de pruebas",
-        lead: 'Cada análisis parte de una pregunta y la responde con datos abiertos. Todo el código, <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">en GitHub</a>.',
-        h2h: "Cara a cara",
-        h2h_text: "Una ficha por piloto: sus duelos con cada compañero de equipo, temporada a temporada, en clasificación y en carrera.",
-        more: "Ver más →", more_ext: "Ver más ↗",
-        a_title: "Escuderías que dominaron cada era",
-        era1: "Los pioneros", era2: "Garajistas británicos", era3: "Sin líder claro",
-        era4: "McLaren contra Williams", era5: "La Ferrari de Schumacher", era6: "Red Bull y Mercedes",
-        record: "Récord: <b>Mercedes, 86 %</b> de las victorias (media de 3 años, 2015). 2025–26: sin dominador.",
-        b_title: "Los mejores pilotos, a igualdad de coche",
-        b_note: "Posición media en los rankings de clasificación y de carrera (menos es mejor). Senna y Schumacher, empatados.",
-        c_title: "El estudio en cifras", c_source: "Fuente: F1DB, temporadas 1950–2026",
-        footer_data: "Datos:",
-        footer_disclaimer: "Proyecto personal, sin relación con la Fórmula 1",
-        footer_art: "Ilustraciones: Alicia Reig Santamaría, creadas con IA"
-      },
-      fr: {
-        doc_title: "Still Point Lab · Un laboratoire d'analyse de données, avec la F1 pour circuit d'essai",
-        meta_description: "Des questions sur la F1, traitées pas à pas : des données ouvertes, des choix expliqués et des conclusions à explorer par vous-même.",
-        switch_label: "Jour ou nuit", switch_day: "Jour", switch_night: "Nuit",
-        label: "Données ouvertes · Formule 1 · 1950–2026",
-        title: "Un laboratoire d'analyse de données, avec la F1 pour circuit d'essai",
-        lead: 'Chaque analyse part d\'une question et y répond avec des données ouvertes. Tout le code, <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">sur GitHub</a>.',
-        h2h: "Face-à-face",
-        h2h_text: "Une fiche par pilote : ses duels avec chaque coéquipier, saison après saison, en qualifications et en course.",
-        more: "Voir plus →", more_ext: "Voir plus ↗",
-        a_title: "Les écuries qui ont dominé chaque ère",
-        era1: "Les pionniers", era2: "Les garagistes britanniques", era3: "Pas de leader net",
-        era4: "McLaren contre Williams", era5: "La Ferrari de Schumacher", era6: "Red Bull et Mercedes",
-        record: "Record : <b>Mercedes, 86 %</b> des victoires (moyenne sur 3 ans, 2015). 2025-26 : pas de dominateur.",
-        b_title: "Les meilleurs pilotes, à voiture égale",
-        b_note: "Position moyenne dans les classements des qualifications et de la course (plus bas, c'est mieux). Senna et Schumacher, à égalité.",
-        c_title: "L'étude en chiffres", c_source: "Source : F1DB, saisons 1950–2026",
-        footer_data: "Données :",
-        footer_disclaimer: "Projet personnel, sans lien avec la Formule 1",
-        footer_art: "Illustrations : Alicia Reig Santamaría, créées avec l'IA"
-      }
+    // Translations: Spanish lives in the HTML; nav.js applies these by key.
+    var HTML_EN = {
+      doc_title: "Still Point Lab · A data analytics lab, with Formula 1 as its test track",
+      meta_description: "Questions about F1, answered step by step: open data, every decision explained, and findings you can explore yourself.",
+      sections: "Sections",
+      m_home_eyebrow: "HOME", m_home_title: "The circuit", m_home_hook: "Back to the start",
+      teams_eyebrow: "TEAMS", teams_title: "Who ruled each era",
+      drivers_eyebrow: "DRIVERS", drivers_title: "The best, in equal cars",
+      drivers_question: "Who is the best once you remove the effect of the car?",
+      h2h_eyebrow: "HEAD TO HEAD", h2h_name: "Head to head", m_h2h_title: "Side by side",
+      soon: "Coming soon", soon_caps: "COMING SOON",
+      h2h_text: "To compare the data of two drivers, side by side.",
+      h2h_long: "A space to compare the data of two drivers, side by side.",
+      m_data_eyebrow: "IN FIGURES", m_data_title: "What lies behind",
+      figures_title: "The study in figures", figures_eyebrow: "THE STUDY IN FIGURES",
+      tower_note: "Average position in qualifying and in the race.",
+      welcome: "WELCOME TO STILL POINT LAB",
+      title: "A data analytics lab,<br> with Formula 1 as its test track",
+      lead: 'Every analysis starts from a question and answers it with open data. All the code is on <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">GitHub ↗</a>.',
+      credit_data: "Data:",
+      credit_disclaimer: "A personal project, not affiliated with Formula 1",
+      credit_art: "Illustrations: Alicia Reig Santamaría, created with AI",
+      report: "Full report", report_short: "Full report",
+      building: "This section is completed in the next phase."
     };
 
-    // Texts built by the scripts below.
-    var DYNAMIC = {
-      en: { races: "races analysed", duels: "valid duels", seasons: "seasons", avg: "average position",
-            note: "Average position in the qualifying and race rankings (lower is better).",
-            tied: "{names}, tied.", leader: "{name}, first.", and: " and ",
-            source: "Source: F1DB, seasons {from}–{to}" },
-      es: { races: "carreras analizadas", duels: "duelos válidos", seasons: "temporadas", avg: "posición media",
-            note: "Posición media en los rankings de clasificación y de carrera (menos es mejor).",
-            tied: "{names}, empatados.", leader: "{name}, primero.", and: " y ",
-            source: "Fuente: F1DB, temporadas {from}–{to}" },
-      fr: { races: "courses analysées", duels: "duels valides", seasons: "saisons", avg: "position moyenne",
-            note: "Position moyenne dans les classements des qualifications et de la course (plus bas, c'est mieux).",
-            tied: "{names}, à égalité.", leader: "{name}, en tête.", and: " et ",
-            source: "Source : F1DB, saisons {from}–{to}" }
+    var HTML_FR = {
+      doc_title: "Still Point Lab · Un laboratoire d'analyse de données, avec la F1 pour circuit d'essai",
+      meta_description: "Des questions sur la F1, traitées pas à pas : des données ouvertes, des choix expliqués et des conclusions à explorer par vous-même.",
+      sections: "Sections",
+      m_home_eyebrow: "ACCUEIL", m_home_title: "Le circuit", m_home_hook: "Revenir au début",
+      teams_eyebrow: "ÉCURIES", teams_title: "Qui a dominé chaque ère",
+      drivers_eyebrow: "PILOTES", drivers_title: "Les meilleurs, à voiture égale",
+      drivers_question: "Qui est le meilleur une fois l'effet de la voiture retiré ?",
+      h2h_eyebrow: "FACE-À-FACE", h2h_name: "Face-à-face", m_h2h_title: "L'un face à l'autre",
+      soon: "Bientôt", soon_caps: "BIENTÔT",
+      h2h_text: "Pour comparer les données de deux pilotes, l'un face à l'autre.",
+      h2h_long: "Un espace pour comparer les données de deux pilotes, l'un face à l'autre.",
+      m_data_eyebrow: "EN CHIFFRES", m_data_title: "Ce qu'il y a derrière",
+      figures_title: "L'étude en chiffres", figures_eyebrow: "L'ÉTUDE EN CHIFFRES",
+      tower_note: "Position moyenne en qualifications et en course.",
+      welcome: "BIENVENUE À STILL POINT LAB",
+      title: "Un laboratoire d'analyse de données,<br> avec la F1 pour circuit d'essai",
+      lead: 'Chaque analyse part d\'une question et y répond avec des données ouvertes. Tout le code est sur <a href="https://github.com/AliR-lab/f1-analytics" target="_blank" rel="noopener">GitHub ↗</a>.',
+      credit_data: "Données :",
+      credit_disclaimer: "Projet personnel, sans lien avec la Formule 1",
+      credit_art: "Illustrations : Alicia Reig Santamaría, créées avec l'IA",
+      // The reports exist in Spanish and English only: the button says it opens in English.
+      report: "Rapport complet (en anglais)", report_short: "Rapport (en anglais)",
+      building: "Cette section sera complétée lors de la prochaine phase."
     };
 
-    var lang = window.SiteNav ? window.SiteNav.lang : "en";
-    function dyn(key) { return (DYNAMIC[lang] || DYNAMIC.en)[key]; }
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (window.SiteNav) window.SiteNav.translatePage(translations);
-
-    // Numbers in each language's style: 2,5 / 2.5 and 1.161 / 1,161 / 1 161.
-    var DECIMAL = { es: ",", fr: ",", en: "." };
-    var THOUSANDS = { es: ".", en: ",", fr: " " };   // French: narrow no-break space
-
-    // =====================================================================
-    // b) Timing tower: top 5 of the combined ranking (surname, average position).
-    //    Fallback values; replaced by drivers/data/rankings.json when it loads.
-    // =====================================================================
-    var TOWER = [["Senna", 2.5], ["Schumacher", 2.5], ["Verstappen", 3.0], ["Hamilton", 4.0], ["Alonso", 4.5]];
-
-    // "Max Verstappen" → "Verstappen"; drops "Jr." and keeps particles ("de la Rosa").
-    function surname(full) {
-      var words = full.replace(/\s+(Jr|Sr)\.?$/, "").split(" ");
-      var i = words.length - 1;
-      while (i > 1 && /^(de|da|di|del|la|van|von|der|dos)$/.test(words[i - 1])) i--;
-      return words.slice(i).join(" ");
-    }
-
-    function span(cls, text, hidden) {
-      var s = document.createElement("span");
-      s.className = cls;
-      if (text !== undefined) s.textContent = text;
-      if (hidden) s.setAttribute("aria-hidden", "true");
-      return s;
-    }
-
-    function renderTower() {
-      var list = document.getElementById("tower");
-      list.textContent = "";
-      TOWER.forEach(function (d) {
-        var avg = d[1].toFixed(1).replace(".", DECIMAL[lang] || ".");
-        var li = document.createElement("li");
-        li.appendChild(span("tower__tab", undefined, true));
-        li.appendChild(span("tower__name", d[0]));
-        var bar = span("tower__bar", undefined, true);
-        var fill = span("");
-        // Same formula as the mockup, kept between 0 and 100% if the data change.
-        fill.style.width = Math.max(0, Math.min(100, Math.round((6 - d[1]) / 3.5 * 100))) + "%";
-        bar.appendChild(fill);
-        li.appendChild(bar);
-        var value = span("tower__avg");
-        value.appendChild(span("ds-sr-only", dyn("avg") + " "));
-        value.appendChild(document.createTextNode(avg));
-        li.appendChild(value);
-        list.appendChild(li);
-      });
-    }
-
-    // =====================================================================
-    // c) Airport board: tiles spin on load, then stop on the real figure.
-    // =====================================================================
-    function format(n) {
-      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS[lang] || ",");
-    }
-
-    function renderBoard(animate) {
-      document.querySelectorAll("#board li").forEach(function (row, r) {
-        var text = format(row.dataset.value);
-        var label = dyn(row.dataset.key);
-        row.innerHTML = "";
-
-        // The real figure as text for screen readers; the board itself is hidden.
-        var sr = document.createElement("span");
-        sr.className = "ds-sr-only";
-        sr.textContent = text + " " + label;
-        row.appendChild(sr);
-
-        var lab = document.createElement("span");
-        lab.className = "board__label";
-        lab.setAttribute("aria-hidden", "true");
-        lab.textContent = label;
-        row.appendChild(lab);
-
-        var tiles = document.createElement("span");
-        tiles.className = "board__tiles";
-        tiles.setAttribute("aria-hidden", "true");
-        var spinning = [];
-        text.split("").forEach(function (ch) {
-          var t = document.createElement("span");
-          var digit = /\d/.test(ch);
-          t.className = "tile" + (digit ? "" : " tile--sep");
-          t.textContent = digit && animate ? String(Math.floor(Math.random() * 10)) : ch;
-          if (digit) spinning.push([t, ch]);
-          tiles.appendChild(t);
-        });
-        row.appendChild(tiles);
-
-        if (animate) {
-          spinning.forEach(function (pair, i) {
-            var stopAt = 700 + r * 250 + i * 110, start = performance.now();
-            var timer = setInterval(function () {
-              var done = performance.now() - start >= stopAt;
-              pair[0].textContent = done ? pair[1] : String(Math.floor(Math.random() * 10));
-              pair[0].classList.remove("is-flipping");
-              void pair[0].offsetWidth;   // restart the flip animation
-              pair[0].classList.add("is-flipping");
-              if (done) clearInterval(timer);
-            }, 70);
-          });
-        }
-      });
-    }
-
-    // =====================================================================
-    // Data: the Drivers JSON files (notebook 02, section 11). The tower shows its
-    // fallback at once and is redrawn when the data arrive. The board waits a moment
-    // for them, so it spins only once and stops on the real figure; if the files fail
-    // or are slow, it shows the fallback values written in the HTML (data-value).
-    // =====================================================================
-    function getJSON(path) {
-      return fetch(path).then(function (r) {
-        if (!r.ok) throw new Error(path + ": " + r.status);
-        return r.json();
-      });
-    }
-
-    // Tower note and board source. Until the data arrive (or if they never do), the
-    // data-i18n translations stay in place; once they arrive, these texts replace them.
-    var NOTE_DATA = null;   // { leaders: ["Senna", "Schumacher"], from: 1950, to: 2026 }
-
-    function joinNames(names) {
-      if (names.length === 1) return names[0];
-      return names.slice(0, -1).join(", ") + dyn("and") + names[names.length - 1];
-    }
-
-    function renderNotes() {
-      if (!NOTE_DATA) return;
-      var lead = NOTE_DATA.leaders.length > 1
-        ? dyn("tied").replace("{names}", joinNames(NOTE_DATA.leaders))
-        : dyn("leader").replace("{name}", NOTE_DATA.leaders[0]);
-      document.getElementById("tower-note").textContent = dyn("note") + " " + lead;
-      document.getElementById("board-source").textContent =
-        dyn("source").replace("{from}", NOTE_DATA.from).replace("{to}", NOTE_DATA.to);
-    }
-
-    function applyData(rankings, key) {
-      TOWER = rankings.combined.slice(0, 5).map(function (r) { return [surname(r.name), r.avg_position]; });
-      NOTE_DATA = {
-        leaders: rankings.combined.filter(function (r) { return r.position === 1; })
-                                  .map(function (r) { return surname(r.name); }),
-        from: key.first_year,
-        to: key.last_year
-      };
-      var values = { races: key.races_analysed, duels: key.qualifying_duels + key.race_duels, seasons: key.seasons };
-      document.querySelectorAll("#board li").forEach(function (row) {
-        if (values[row.dataset.key] !== undefined) row.dataset.value = String(values[row.dataset.key]);
-      });
-    }
-
-    var boardShown = false;
-    function showBoard() {
-      if (boardShown) return;
-      boardShown = true;
-      renderBoard(!reduceMotion);   // with reduced motion the figures appear still
-    }
-
-    renderTower();
-    var boardTimer = setTimeout(showBoard, 1200);
-
-    Promise.all([getJSON("drivers/data/rankings.json"), getJSON("drivers/data/key_figures.json")])
-      .then(function (files) {
-        applyData(files[0], files[1]);
-        renderTower();
-        renderNotes();
-        if (boardShown) renderBoard(false);   // arrived late: update without spinning again
-        else { clearTimeout(boardTimer); showBoard(); }
-      })
-      .catch(function (err) {
-        console.warn("Home: Drivers data not loaded, showing the fallback values.", err);
-        clearTimeout(boardTimer);
-        showBoard();
-      });
-
-    document.addEventListener("sitenav:langchange", function (ev) {
-      lang = ev.detail.lang;
-      renderTower();
-      renderBoard(false);
-      renderNotes();   // runs after nav.js has put the data-i18n fallback back
-    });
-
-    // =====================================================================
-    // Day / night switch: changes the theme (and with it the photo, cross-faded).
-    // =====================================================================
-    (function () {
-      var buttons = document.querySelectorAll(".switch button");
-      function sync() {
-        var t = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-        buttons.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeTo === t ? "true" : "false"); });
-      }
-      buttons.forEach(function (b) {
-        b.addEventListener("click", function () {
-          if (window.SiteNav) window.SiteNav.setTheme(b.dataset.themeTo);
-          else document.documentElement.dataset.theme = b.dataset.themeTo;
-          sync();
-        });
-      });
-      document.addEventListener("sitenav:themechange", sync);
-      sync();
-    })();
-
-    // =====================================================================
-    // Photo: download the other theme's version once the page has loaded, so the
-    // first switch is a cross-fade with nothing to wait for (.bg-ready in the CSS).
-    // =====================================================================
-    window.addEventListener("load", function () {
-      var ready = function () { document.documentElement.classList.add("bg-ready"); };
-      if ("requestIdleCallback" in window) requestIdleCallback(ready, { timeout: 3000 });
-      else setTimeout(ready, 1500);
-    });
-
-    // =====================================================================
-    // Baked glass (fallback, only with class "glass-baked" on <html>, phones only):
-    // lines up each card's pre-blurred photo with the fixed photo behind it.
-    // One passive scroll listener + requestAnimationFrame: at most one update per
-    // frame, and scrolling is never blocked waiting for this code.
-    // =====================================================================
-    (function () {
-      var root = document.documentElement;
-      var narrow = window.matchMedia("(max-width: 959.98px)");
-      var cards = document.querySelectorAll(".ds-glass-card");
-      var queued = false;
-
-      function activeLayer() {
-        return document.querySelector(root.dataset.theme === "dark" ? ".photo__layer--dark" : ".photo__layer--light");
-      }
-
-      function update() {
-        queued = false;
-        if (!root.classList.contains("glass-baked") || !narrow.matches) return;
-        var p = activeLayer().getBoundingClientRect();
-        cards.forEach(function (card) {
-          var c = card.getBoundingClientRect();
-          // Skip cards far off screen: nothing to line up there.
-          if (c.bottom < -100 || c.top > window.innerHeight + 100) return;
-          card.style.setProperty("--bx", (p.left - c.left) + "px");
-          card.style.setProperty("--by", (p.top - c.top) + "px");
-          card.style.setProperty("--bw", p.width + "px");
-          card.style.setProperty("--bh", p.height + "px");
-        });
-      }
-
-      function queue() {
-        if (!queued) { queued = true; requestAnimationFrame(update); }
-      }
-
-      window.addEventListener("scroll", queue, { passive: true });
-      window.addEventListener("resize", queue, { passive: true });
-      document.addEventListener("sitenav:themechange", queue);
-      queue();
-    })();
+    if (window.SiteNav) window.SiteNav.translatePage({ en: HTML_EN, fr: HTML_FR });
   </script>
+  <script src="assets/panel/core.js"></script>
 </body>
 </html>
