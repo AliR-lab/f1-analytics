@@ -1,51 +1,41 @@
 /* =====================================================================
-   nav.css: the shared navigation of Still Point Lab (built by nav.js).
+   nav.css: the one top bar of Still Point Lab (built by nav.js).
 
-   Depends on theme.css for colours, glass (.ds-bubble, .ds-round, .ds-tabs,
-   .ds-tab), fonts and radii. Every selector starts with .site-nav, so it wins over
-   generic page rules such as "a { ... }" without !important.
-   The bar is FIXED on every page and every screen size, and it is the same bar on
-   every page: on wide screens a transparent row (a glass band appears behind it once
-   the page scrolls), on phones a floating glass pill.
+   Depends on theme.css for colours, glass (.ds-bubble), fonts and radii. Every
+   selector starts with .site-nav, so it wins over generic page rules such as
+   "a { ... }" without !important.
+   Sizes from the panel mockups:
+   - wide screens (>= 1024px): a 60px row on the page; 46px round buttons; the section
+     tabs in a pill of clear glass. On the reports, once the page scrolls, the row
+     shrinks into a smaller floating pill (nav.js adds .is-scrolled).
+   - phones (< 1024px): one 46px pill, 12px from the edges; 34px round buttons whose
+     tap area still reaches 44px in height.
    ===================================================================== */
 
 /* Geometry, exposed because pages need it (sticky elements, anchor jumps).
-   --bar-h: from the top of the viewport to the bottom of the bar. */
+   --bar-h: from the top of the viewport to the bottom of the bar at rest. The
+   scrolled pill is smaller, but --bar-h does not change, so nothing jumps. */
 :root {
-  --nav-top: calc(12px + env(safe-area-inset-top));
-  --nav-h: 60px;
+  --nav-top: calc(10px + env(safe-area-inset-top));
+  --nav-h: 46px;
   --bar-h: calc(var(--nav-top) + var(--nav-h));
 }
 
 /* Placeholder in the page flow: reserves the space under the fixed bar. */
 .site-nav { height: calc(var(--bar-h) + 12px); }
 
-/* Base: a floating pill of glass (the phone look; wide screens change it below). */
 .site-nav__bar {
   position: fixed;
   top: var(--nav-top);
-  left: 50%;
   z-index: 1000;
-  width: min(1240px, calc(100% - 24px));
-  height: var(--nav-h);
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 7px 0 14px;
-  border: 1px solid var(--ds-g-hair);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-g-mid);
-  -webkit-backdrop-filter: var(--ds-g-blur);
-  backdrop-filter: var(--ds-g-blur);
-  border-top-color: var(--ds-g-edge-top);
-  box-shadow: var(--ds-g-float);
   color: var(--ds-text);
   font-family: var(--ds-font-sans);
   font-size: 15px;
   font-weight: 300;
   font-synthesis: none;
   line-height: 1.2;
-  transform: translateX(-50%);
 }
 
 .site-nav__bar *,
@@ -62,67 +52,74 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  height: 46px;
-  padding: 0 6px;
   white-space: nowrap;
 }
 
-.site-nav__brand svg { width: 30px; height: 30px; flex-shrink: 0; }
+.site-nav__brand svg { flex-shrink: 0; }
+.site-nav__brand-text { font-family: var(--ds-font-brand); font-weight: 400; }
 
-.site-nav__brand-text {
-  font-family: var(--ds-font-brand);
-  font-size: 23px;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-}
-
-/* ---------- Section tabs ---------- */
-.site-nav__links { min-width: 0; }
-
-/* ---------- Buttons on the right ---------- */
+/* ---------- Right-hand group ---------- */
 .site-nav__end {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
   min-width: 0;
   margin-left: auto;
 }
 
-/* "About me" pill: icon + text (wide screens). */
-.site-nav__about-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 18px 0 14px;
-  border-radius: var(--ds-radius-pill);
+/* Round glass buttons (GitHub, language, day/night, AR on phones, menu). */
+.site-nav .site-nav__round {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ds-text);
   font: inherit;
-  font-size: 15px;
-  font-weight: 600;
   cursor: pointer;
 }
 
-.site-nav__about-pill svg { width: 20px; height: 20px; }
+.site-nav__lang-code { font-family: var(--ds-font-mono); font-weight: 500; }
 
-.site-nav__lang-code { font-family: var(--ds-font-mono); font-size: 13px; font-weight: 500; }
+/* "About me" pill: an "AR" circle and the text. */
+.site-nav .site-nav__about-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
 
-/* An open card's button: a denser fill, the same cue as the active tab. */
-.site-nav .ds-round[aria-expanded="true"],
-.site-nav__about-pill[aria-expanded="true"] { background: var(--ds-g-active); }
+.site-nav__initials {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--ds-btn-ring);
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 
-/* Moon in light mode (go dark), sun in dark mode (go light). */
+.site-nav__initials-text { font-weight: 600; letter-spacing: 0.02em; }
+
+/* An open card's button: the denser fill of the selected state. */
+.site-nav .site-nav__round[aria-expanded="true"],
+.site-nav .site-nav__about-pill[aria-expanded="true"] { background: var(--ds-g-solid); }
+
+/* Moon by day (go dark), sun by night (go light). */
 .site-nav .site-nav__sun { display: none; }
 :root[data-theme="dark"] .site-nav .site-nav__sun { display: block; }
 :root[data-theme="dark"] .site-nav .site-nav__moon { display: none; }
 
-/* Only on phones (see below). */
-.site-nav__about-btn,
-.site-nav__menu-btn { display: none; }
-
-/* Slot for page-specific controls (the report's "Contents" button, the dashboard's
-   "Report →" pill). */
+/* Slot for page-specific controls (the reports' "Contents" button). */
 .site-nav__slot { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .site-nav__slot:empty { display: none; }
 
@@ -130,11 +127,11 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--ds-g-hair);
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ds-btn-ring);
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-g-clear);
+  background: var(--ds-btn-fill);
   color: var(--ds-text);
   font: inherit;
   font-weight: 600;
@@ -144,65 +141,181 @@
 
 .site-nav .nav-chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
 
-/* ---------- Wide screens, every page: items on the page, no pill behind ----------
-   At rest the items sit directly on the page (on the photo, at home), as in the
-   mockup. On the home page the brand fills the width of the card column, so the tabs
-   start exactly where the glass frame starts (--home-col and --home-gap are set by
-   the home page). */
-@media (min-width: 960px) {
+/* =====================================================================
+   Wide screens: a row on the page (on the photo, at home)
+   ===================================================================== */
+@media (min-width: 1024px) {
   :root {
     --nav-top: calc(20px + env(safe-area-inset-top));
+    --nav-h: 60px;
   }
 
   /* Lined up with the page's content column: a page with a centred column sets
      --page-max (its max width) and uses a 24px side padding on wide screens. */
   .site-nav__bar {
-    --edge: max(var(--home-gutter, 24px), calc((100vw - var(--page-max, 100vw)) / 2 + var(--home-gutter, 24px)));
+    --edge: max(24px, calc((100vw - var(--page-max, 100vw)) / 2 + 24px));
     left: var(--edge);
     right: var(--edge);
-    width: auto;
-    gap: 10px;
-    padding: 0;
-    border-color: transparent;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    transform: none;
-    transition: background-color var(--ds-dur-slow) var(--ds-ease);
+    height: var(--nav-h);
+    gap: 12px;
   }
 
-  :root[data-nav="home"] .site-nav__brand {
-    width: calc(var(--home-col, 360px) + var(--home-gap, 16px) - 10px);
-    padding-left: 6px;
+  .site-nav__brand { gap: 12px; height: var(--nav-h); padding-left: 6px; }
+  .site-nav__brand svg { width: 30px; height: 30px; }
+  .site-nav__brand-text { font-size: 23px; letter-spacing: -0.015em; }
+
+  /* On the panel the logo fills the card column, so the section tabs start exactly
+     where the frame starts (--home-col and --home-gap are set by the panel). */
+  :root[data-nav="home"] .site-nav__brand { width: calc(var(--home-col, 360px) + var(--home-gap, 16px) - 12px); }
+
+  /* Section tabs in a pill of clear glass. */
+  .site-nav .site-nav__tabs {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--ds-radius-pill);
+    background: var(--ds-g-clear);
   }
 
-  /* Once the page scrolls, a glass band appears behind the row (nav.js adds the
-     class), so the brand and tabs stay readable over the content. */
-  :root.is-scrolled .site-nav__bar::before {
-    content: "";
-    position: absolute;
-    inset: -8px calc(-1 * var(--edge));
-    top: calc(-1 * var(--nav-top) - 1px);
-    z-index: -1;
-    border-bottom: 1px solid var(--ds-g-hair);
-    background: var(--ds-g-mid);
+  .site-nav .site-nav__tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border-radius: var(--ds-radius-pill);
+    font-size: 15px;
+    font-weight: 300;
+    white-space: nowrap;
+  }
+
+  /* 44px tap area around the 38px tab. */
+  .site-nav__tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
+  .site-nav .site-nav__tab:hover { background: color-mix(in srgb, transparent, var(--ds-g-solid) 45%); }
+
+  /* Current section: solid fill and bold text (never the fill alone). */
+  .site-nav .site-nav__tab[aria-current="page"] {
+    font-weight: 600;
+    background: var(--ds-g-solid);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  }
+
+  .site-nav__end { gap: 12px; }
+
+  .site-nav .site-nav__about-pill { height: 46px; padding: 0 18px 0 14px; font-size: 15px; }
+  .site-nav .site-nav__round { width: 46px; height: 46px; }
+  .site-nav__round svg { width: 20px; height: 20px; }
+  .site-nav__lang-btn .site-nav__lang-code { font-size: 13px; }
+
+  .site-nav__about-round,
+  .site-nav__menu-btn,
+  .site-nav__panel { display: none !important; }
+
+  /* ---------- The reports, scrolled: a smaller floating pill ----------
+     Centred and almost opaque, like the menu and language cards: the text underneath
+     must not show through, and the pill's own text keeps the normal text colour. */
+  :root.is-scrolled .site-nav__bar {
+    left: 50%;
+    right: auto;
+    top: calc(12px + env(safe-area-inset-top));
+    height: 52px;
+    gap: 8px;
+    padding: 0 6px 0 14px;
+    border: 1px solid var(--ds-btn-ring);
+    border-radius: var(--ds-radius-pill);
+    background: var(--ds-g-opaque);
+    color: var(--ds-text);
     -webkit-backdrop-filter: var(--ds-g-blur);
     backdrop-filter: var(--ds-g-blur);
+    box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
+    transform: translateX(-50%);
+    animation: site-nav-pop var(--ds-dur-slow) var(--ds-ease);
   }
+
+  /* Inside the opaque pill the controls lose their own glass (it would grey the text
+     out): the tabs track and the buttons get a hairline and the text colour. */
+  :root.is-scrolled .site-nav .site-nav__tabs { background: transparent; border-color: var(--ds-g-edge); box-shadow: none; }
+  :root.is-scrolled .site-nav .site-nav__tab,
+  :root.is-scrolled .site-nav .site-nav__about-pill,
+  :root.is-scrolled .site-nav .site-nav__round { color: var(--ds-text); }
+  :root.is-scrolled .site-nav .site-nav__about-pill,
+  :root.is-scrolled .site-nav .site-nav__round { background: transparent; border-color: var(--ds-g-edge); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root.is-scrolled .site-nav .site-nav__tab[aria-current="page"] { background: var(--ds-accent-soft); box-shadow: none; }
+  :root.is-scrolled .site-nav .site-nav__round[aria-expanded="true"],
+  :root.is-scrolled .site-nav .site-nav__about-pill[aria-expanded="true"] { background: var(--ds-g-edge); }
+
+  :root.is-scrolled .site-nav__brand { gap: 8px; height: 40px; padding-left: 0; }
+  :root.is-scrolled .site-nav__brand svg { width: 22px; height: 22px; }
+  :root.is-scrolled .site-nav__brand-text { font-size: 17px; }
+  :root.is-scrolled .site-nav .site-nav__tabs { padding: 3px; }
+  :root.is-scrolled .site-nav .site-nav__tab { padding: 6px 13px; font-size: 14px; }
+  :root.is-scrolled .site-nav__end { gap: 6px; }
+  :root.is-scrolled .site-nav .site-nav__about-pill { height: 38px; padding: 0 14px 0 8px; font-size: 14px; }
+  :root.is-scrolled .site-nav .site-nav__round { width: 38px; height: 38px; }
+  :root.is-scrolled .site-nav__round svg { width: 17px; height: 17px; }
+  :root.is-scrolled .site-nav__lang-btn .site-nav__lang-code { font-size: 12px; }
+
+  /* The pill is narrower than the row: the cards stay under its right end. */
+  :root.is-scrolled .site-nav__card { right: 0; }
+}
+
+/* Only a short slide: no fade, so the pill is never caught half transparent. */
+@keyframes site-nav-pop {
+  from { transform: translate(-50%, -6px); }
+  to   { transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.is-scrolled .site-nav__bar { animation: none; }
+}
+
+/* =====================================================================
+   Phones and narrow windows: one line in a pill of glass
+   ===================================================================== */
+@media (max-width: 1023.98px) {
+  .site-nav__bar {
+    left: 12px;
+    right: 12px;
+    height: var(--nav-h);
+    gap: 4px;
+    padding: 0 5px 0 12px;
+    border: 1px solid var(--ds-btn-ring);
+    border-radius: var(--ds-radius-pill);
+    background: var(--ds-g-solid);
+    -webkit-backdrop-filter: var(--ds-g-blur-bubble);
+    backdrop-filter: var(--ds-g-blur-bubble);
+    box-shadow: inset 0 1.5px 0 var(--ds-g-rim), inset 0 -8px 12px -8px var(--ds-g-depth), var(--ds-bubble-shadow);
+  }
+
+  .site-nav__brand { gap: 6px; min-height: var(--ds-hit); }
+  .site-nav__brand svg { width: 16px; height: 16px; }
+  .site-nav__brand-text { font-size: 14px; letter-spacing: -0.01em; }
+
+  .site-nav__links,
+  .site-nav .site-nav__about-pill { display: none; }
+
+  .site-nav__end { gap: 4px; }
+
+  .site-nav .site-nav__round { width: 34px; height: 34px; }
+  .site-nav__round svg { width: 15px; height: 15px; }
+  .site-nav__menu-btn svg { width: 16px; height: 16px; }
+  .site-nav__lang-btn .site-nav__lang-code { font-size: 11px; }
+  .site-nav__initials-text { font-size: 11.5px; }
+
+  /* 34px buttons, 44px tap area in height (the bar is 46px tall). */
+  .site-nav__round::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
 }
 
 /* ---------- Floating cards: menu, "About me", languages ----------
    They open over text, so they are almost opaque: nothing must show through. */
 .site-nav__card {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   right: 0;
   max-height: calc(100dvh - var(--bar-h) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--ds-g-hair);
-  border-radius: var(--ds-radius-lg);
+  border-radius: 22px;
   background: var(--ds-g-opaque);
   -webkit-backdrop-filter: var(--ds-g-blur);
   backdrop-filter: var(--ds-g-blur);
@@ -212,57 +325,54 @@
 
 .site-nav__card[hidden] { display: none; }
 
-.site-nav__langs-card { padding: 6px; }
-.site-nav__langs { padding: 0; }
+/* Languages: one row per language, code and name. */
+.site-nav__langs-card { width: 200px; padding: 6px; }
+.site-nav__langs { display: flex; flex-direction: column; gap: 2px; }
 
-.site-nav__panel { width: min(330px, 100%); padding: 8px; }
-
-.site-nav__list { display: flex; flex-direction: column; }
-
-.site-nav__link {
+.site-nav .site-nav__lang {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   min-height: var(--ds-hit);
-  padding: 0 12px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--ds-radius-sm);
+  border-radius: 16px;
   background: none;
   color: var(--ds-text);
   font: inherit;
-  font-size: 16px;
+  font-size: 14.5px;
   text-align: left;
   cursor: pointer;
 }
 
-.site-nav .site-nav__link:hover { background: var(--ds-accent-soft); }
-.site-nav__link svg { width: 18px; height: 18px; flex-shrink: 0; }
+.site-nav__lang .site-nav__lang-code { width: 22px; font-size: 12px; color: var(--ds-text-muted); }
+.site-nav .site-nav__lang:hover { background: var(--ds-g-edge); }
+.site-nav .site-nav__lang[aria-pressed="true"] { background: var(--ds-g-solid); font-weight: 600; box-shadow: inset 0 1px 0 var(--ds-g-rim); }
 
-/* Current section in the menu: bold plus a short coral dash (not colour alone). */
-.site-nav__list a[aria-current="page"] { position: relative; font-weight: 600; }
+/* Phone menu: the five sections. */
+.site-nav__panel { width: 230px; padding: 6px; }
+.site-nav__list { display: flex; flex-direction: column; gap: 2px; }
 
-.site-nav__list a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  bottom: 6px;
-  width: 20px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ds-accent);
+.site-nav .site-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--ds-hit);
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 14.5px;
 }
 
-.site-nav__panel > * + * {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ds-g-edge);
-}
+.site-nav .site-nav__link:hover { background: var(--ds-g-edge); }
 
-.site-nav__panel .site-nav__langs { justify-content: center; border-radius: var(--ds-radius-pill); }
+/* Current section: solid fill, bold text and a coral dot (not colour alone). */
+.site-nav .site-nav__link[aria-current="page"] { background: var(--ds-g-solid); font-weight: 600; box-shadow: inset 0 1px 0 var(--ds-g-rim); }
+.site-nav__mark { width: 7px; height: 7px; border-radius: 50%; }
+.site-nav__link[aria-current="page"] .site-nav__mark { background: var(--ds-accent); }
 
 /* "About me" card */
-.site-nav__about { width: min(400px, 100%); padding: 32px 24px 24px; }
+.site-nav__about { width: min(400px, calc(100vw - 24px)); padding: 32px 24px 24px; }
 
 .site-nav__about-name {
   margin: 0 48px 12px 0;
@@ -278,6 +388,7 @@
 .site-nav__about-bio { margin: 0 0 24px; font-size: 1.02rem; font-weight: 300; line-height: 1.6; }
 
 .site-nav .site-nav__about-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; }
+.site-nav__about-close svg { width: 18px; height: 18px; }
 
 .site-nav .site-nav__about-link {
   display: inline-flex;
@@ -293,78 +404,14 @@
 
 .site-nav__about-link svg { width: 16px; height: 16px; }
 
-/* ---------- Phones and narrow windows (every page) ----------
-   A fixed glass pill: pebble + name, the page's own controls, the small theme button
-   (case pages only), "About me" (small text pill) and the menu ☰. 12px from the
-   edges, 56px tall, 46px round bubbles. */
-@media (max-width: 959.98px) {
-  :root { --nav-h: 56px; }
-
-  .site-nav__bar {
-    left: 12px;
-    right: 12px;
-    width: auto;
-    height: var(--nav-h);
-    gap: 8px;
-    padding: 0 4px 0 10px;
-    border: 1px solid var(--ds-g-hair);
-    background: var(--ds-g-clear);
-    -webkit-backdrop-filter: var(--ds-g-blur-bubble);
-    backdrop-filter: var(--ds-g-blur-bubble);
-    border-top-color: var(--ds-g-edge-top);
-    box-shadow: var(--ds-g-float);
-    transform: none;
-  }
-
-  /* Night: 7% white let light content scrolling underneath show through, and white
-     text in the pill's buttons dropped to 4.2:1 (Drivers page, over the "limits" box).
-     The graphite glass of the night cards keeps it at AA over anything. */
-  :root[data-theme="dark"] .site-nav__bar { background: rgba(34, 34, 42, 0.55); }
-
-  .site-nav__links,
-  .site-nav__about-pill,
-  .site-nav__end > .site-nav__github,
-  .site-nav__end > .site-nav__lang-btn { display: none; }
-
-  .site-nav__menu-btn { display: inline-grid; }
-
-  /* "About me" on phones: a small pill with text only. */
-  .site-nav .site-nav__about-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: var(--ds-radius-pill);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  /* 38px tall, but the tap target still reaches 44px (invisible extension). */
-  .site-nav__about-btn { position: relative; }
-  .site-nav__about-btn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ds-hit); transform: translateY(-50%); }
-  .site-nav__about-btn[aria-expanded="true"] { background: var(--ds-g-active); }
-
-  .site-nav__end { gap: 6px; }
-
-  .site-nav__brand { gap: 8px; padding-left: 4px; }
-  .site-nav__brand svg { width: 20px; height: 20px; }
-  .site-nav__brand-text { font-size: 16px; }
-
+@media (max-width: 1023.98px) {
   .site-nav__about { left: 0; right: 0; width: auto; padding: 24px 16px 16px; }
   .site-nav__about-name { font-size: 1.3rem; margin-bottom: 8px; }
   .site-nav__about-bio { margin-bottom: 16px; font-size: 0.9rem; line-height: 1.55; }
 }
 
-@media (min-width: 960px) { .site-nav__panel { display: none; } }
-
-/* Narrow phones: the name is dropped before the buttons get squeezed. The case pages
-   carry one more button (theme) and the report also its "Contents" chip, so there the
-   name goes first. */
-@media (max-width: 359.98px) { .site-nav__brand-text { display: none; } }
-@media (max-width: 389.98px) { :root:not([data-nav="home"]) .site-nav__brand-text { display: none; } }
-/* A page control marked data-nav-optional (shown only in some layouts, like the
-   dashboard's "Report →" chip) does not count. */
-@media (max-width: 519.98px) { .site-nav__bar:has(.site-nav__slot > :not([data-nav-optional])) .site-nav__brand-text { display: none; } }
+/* Narrow phones: the name is dropped before the buttons get squeezed. A report also
+   carries its "Contents" chip, so there the name goes earlier. A page control marked
+   data-nav-optional (shown only in some layouts) does not count. */
+@media (max-width: 339.98px) { .site-nav__brand-text { display: none; } }
+@media (max-width: 559.98px) { .site-nav__bar:has(.site-nav__slot > :not([data-nav-optional])) .site-nav__brand-text { display: none; } }

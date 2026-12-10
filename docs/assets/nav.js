@@ -1,65 +1,70 @@
 /* =====================================================================
-   nav.js: the shared navigation of Still Point Lab.
+   nav.js: the one top bar of Still Point Lab (the panel's bar, on every page).
 
    How a page uses it:
-     <html data-langs="en,es,fr">            languages that page is written in
-     (optional) data-nav="home" on <html>    home page: the brand lines up with its
-                                             card column and there is no small theme
-                                             button (it has its own day/night switch)
+     <html data-langs="es,en,fr">            languages that page is written in
+     (optional) data-nav="home" on <html>    the panel (docs/index.html): its sections
+                                             are states of the same page (#pilotos...)
      <header id="site-nav" class="site-nav"></header>   first thing in <body>
      ...page content...
      <script src="assets/nav.js"></script>   (or ../assets/nav.js) after the
                                              content, BEFORE the page's own scripts
 
-   The bar is fixed on every page and every screen size.
+   Wide screens: logo, sections (Inicio · Escuderías · Pilotos · Cara a cara), "About
+   me" with an "AR" circle, GitHub, language and day/night. On the reports the bar
+   turns into a smaller floating pill once the page scrolls.
+   Phones (< 1024px, the panel's breakpoint): one line, small logo and name, then AR,
+   GitHub, language, day/night and a ☰ menu with the five sections.
 
    What it gives back to the page:
    - window.SiteNav.lang (current language) and window.SiteNav.langs;
    - a "sitenav:langchange" event on document when the visitor picks a language;
    - a "sitenav:themechange" event on document when light/dark mode changes;
-   - window.SiteNav.setTheme(theme) (used by the home page's big switch);
-   - window.SiteNav.translatePage(dict): ready-made translation for simple pages.
+   - window.SiteNav.setTheme(theme);
+   - window.SiteNav.translatePage(dict): ready-made translation for simple pages;
+   - window.SiteNav.goHome(): on the panel, back to the start without reloading.
    ===================================================================== */
 (function () {
   "use strict";
 
   // ---------- 1. Site map: THE list to edit when a section is added ----------
-  // href is relative to the site root (the docs/ folder); "" is the home page.
-  // Sections have names, not numbers: case numbers live only in the README and the
-  // notebooks (teams/ is Case 1, drivers/ is Case 2). The old case-1/ and case-2/
-  // folders only hold redirects to these addresses.
+  // The panel (docs/index.html) holds every section; each one is a state in the URL
+  // (#escuderias...), so the Back button works. href is relative to the site root.
+  // "report" says which folder's pages (the full reports) belong to that section.
+  // menuOnly: in the phone menu, not in the wide bar ("The study in figures" has its
+  // card on the panel; in the wide bar it counts as "Home").
   var PAGES = [
-    { href: "", label: { en: "Home", es: "Inicio", fr: "Accueil", it: "Home" } },
+    { id: "home", href: "", label: { es: "Inicio", en: "Home", fr: "Accueil" } },
     {
-      href: "teams/",
-      label: { en: "Teams", es: "Escuderías", fr: "Écuries", it: "Scuderie" },
+      id: "teams", href: "#escuderias", report: "teams/",
+      label: { es: "Escuderías", en: "Teams", fr: "Écuries" },
       title: {
-        en: "Which teams dominated each era of F1?",
         es: "¿Qué equipos dominaron cada era de la F1?",
-        fr: "Quelles équipes ont dominé chaque ère de la F1 ?",
-        it: "Quali squadre hanno dominato ogni era della F1?"
+        en: "Which teams dominated each era of F1?",
+        fr: "Quelles équipes ont dominé chaque ère de la F1 ?"
       }
     },
     {
-      href: "drivers/",
-      label: { en: "Drivers", es: "Pilotos", fr: "Pilotes", it: "Piloti" },
+      id: "drivers", href: "#pilotos", report: "drivers/",
+      label: { es: "Pilotos", en: "Drivers", fr: "Pilotes" },
       title: {
-        en: "Who is the best driver once you take the car out of the equation?",
         es: "¿Quién es el mejor piloto si quitamos el efecto del coche?",
-        fr: "Qui est le meilleur pilote une fois l'effet de la voiture retiré ?",
-        it: "Chi è il pilota migliore se togliamo l'effetto della macchina?"
+        en: "Who is the best driver once you remove the effect of the car?",
+        fr: "Qui est le meilleur pilote une fois l'effet de la voiture retiré ?"
       }
     },
     {
-      // Driver profiles. Temporarily points to Drivers; change href when it has its page.
-      href: "drivers/",
-      label: { en: "Head to head", es: "Cara a cara", fr: "Face-à-face", it: "Testa a testa" },
+      id: "h2h", href: "#cara-a-cara",
+      label: { es: "Cara a cara", en: "Head to head", fr: "Face-à-face" },
       title: {
-        en: "One profile per driver: their duels with each teammate",
-        es: "Una ficha por piloto: sus duelos con cada compañero",
-        fr: "Une fiche par pilote : ses duels avec chaque coéquipier",
-        it: "Una scheda per pilota: i suoi duelli con ogni compagno"
+        es: "Próximamente: los datos de dos pilotos, uno frente al otro",
+        en: "Coming soon: the data of two drivers, side by side",
+        fr: "Bientôt : les données de deux pilotes, face à face"
       }
+    },
+    {
+      id: "figures", href: "#cifras", menuOnly: true,
+      label: { es: "El estudio en cifras", en: "The study in figures", fr: "L'étude en chiffres" }
     }
   ];
 
@@ -70,6 +75,7 @@
   // Short name here; the full name is on the LinkedIn profile.
   var ABOUT = {
     name: "Ali Reig",
+    initials: "AR",
     linkedin: "https://www.linkedin.com/in/aliciareigsantamaria",
     bio: {
       en: "I've always been curious about what lies behind a decision, from a person's to a company's. Good ones rest on data, and data tells stories, if you know what to ask it.",
@@ -80,54 +86,41 @@
 
   // ---------- 3. Texts of the bar itself ----------
   var UI = {
-    en: { brand: "still point lab", home: "Still Point Lab: home", nav: "Sections", menu: "Menu",
-          language: "Language", theme: "Dark mode", about: "About me", close: "Close",
-          github: "GitHub", github_title: "Source code on GitHub (opens in a new tab)",
-          linkedin_title: "LinkedIn profile (opens in a new tab)" },
-    es: { brand: "still point lab", home: "Still Point Lab: inicio", nav: "Secciones", menu: "Menú",
-          language: "Idioma", theme: "Modo oscuro", about: "Sobre mí", close: "Cerrar",
-          github: "GitHub", github_title: "Código fuente en GitHub (se abre en otra pestaña)",
+    es: { brand: "still point lab", home: "Still Point Lab: inicio", nav: "Secciones", menu: "Secciones",
+          language: "Idioma", theme_dark: "Cambiar a noche", theme_light: "Cambiar a día",
+          about: "Sobre mí", close: "Cerrar",
+          github_title: "Código en GitHub (se abre en otra pestaña)",
           linkedin_title: "Perfil de LinkedIn (se abre en otra pestaña)" },
-    fr: { brand: "still point lab", home: "Still Point Lab : accueil", nav: "Sections", menu: "Menu",
-          language: "Langue", theme: "Mode sombre", about: "À propos", close: "Fermer",
-          github: "GitHub", github_title: "Code source sur GitHub (s'ouvre dans un nouvel onglet)",
-          linkedin_title: "Profil LinkedIn (s'ouvre dans un nouvel onglet)" },
-    it: { brand: "still point lab", home: "Still Point Lab: home", nav: "Sezioni", menu: "Menu",
-          language: "Lingua", theme: "Modalità scura", about: "Chi sono", close: "Chiudi",
-          github: "GitHub", github_title: "Codice sorgente su GitHub (si apre in una nuova scheda)",
-          linkedin_title: "Profilo LinkedIn (si apre in una nuova scheda)" }
+    en: { brand: "still point lab", home: "Still Point Lab: home", nav: "Sections", menu: "Sections",
+          language: "Language", theme_dark: "Switch to night", theme_light: "Switch to day",
+          about: "About me", close: "Close",
+          github_title: "Code on GitHub (opens in a new tab)",
+          linkedin_title: "LinkedIn profile (opens in a new tab)" },
+    fr: { brand: "still point lab", home: "Still Point Lab : accueil", nav: "Sections", menu: "Sections",
+          language: "Langue", theme_dark: "Passer en mode nuit", theme_light: "Passer en mode jour",
+          about: "À propos", close: "Fermer",
+          github_title: "Code sur GitHub (s'ouvre dans un nouvel onglet)",
+          linkedin_title: "Profil LinkedIn (s'ouvre dans un nouvel onglet)" }
   };
 
-  var LANG_NAMES = { en: "English", es: "Español", fr: "Français", it: "Italiano" };
+  var LANG_NAMES = { es: "Español", en: "English", fr: "Français" };
 
-  // Same keys the Case 1 pages already used, so visitors keep their saved choices.
+  // Same keys the pages already used, so visitors keep their saved choices.
   var KEY_LANG = "lang";
   var KEY_THEME = "theme";
 
   var html = document.documentElement;
-  var isHome = html.dataset.nav === "home";
+  var isPanel = html.dataset.nav === "home";
 
   // ---------- 4. Site root ----------
   // This file lives in <root>/assets/, so the root is one level up from its own URL:
-  // links work from any folder depth, locally and on GitHub Pages.
+  // links work from any folder depth, locally and on GitHub Pages (a sub-folder).
   var script = document.currentScript;
   var ROOT = new URL("../", script ? script.src : location.href);
 
   var here = location.pathname.indexOf(ROOT.pathname) === 0
     ? location.pathname.slice(ROOT.pathname.length)
     : "";
-
-  // Current section: "Home" only on the home page; otherwise the FIRST page whose
-  // folder contains this one ("Head to head" shares the Drivers folder for now).
-  var currentIndex = -1;
-  if (here === "" || here === "index.html") {
-    currentIndex = 0;
-  } else {
-    PAGES.some(function (page, i) {
-      if (page.href && here.indexOf(page.href) === 0) { currentIndex = i; return true; }
-      return false;
-    });
-  }
 
   // ---------- 5. Storage helpers ----------
   function load(key) {
@@ -141,8 +134,9 @@
   // ---------- 6. Language ----------
   var pageLangs = (html.dataset.langs || "en").split(",").map(function (s) { return s.trim(); });
 
-  // Rule for the whole site: a saved choice is used if this page has it; otherwise
-  // English, without overwriting the choice; with no choice, the browser language.
+  // Rule for the whole site: a saved choice is used if this page has it (the reports
+  // have no French: a French visitor reads them in English, without losing the
+  // choice); with no choice, the browser language; otherwise English.
   // A page not written in English (none today: every page lists "en" in data-langs)
   // falls back to the first language in its data-langs.
   var fallbackLang = pageLangs.indexOf("en") !== -1 ? "en" : pageLangs[0];
@@ -164,7 +158,22 @@
   function ui(key) { return (UI[currentLang] && UI[currentLang][key]) || UI.en[key]; }
   function pick(dict) { return dict ? dict[currentLang] || dict.en : ""; }
 
-  // ---------- 7. DOM helpers ----------
+  // ---------- 7. Current section ----------
+  // On the panel it follows the #hash; on a report, the folder it lives in.
+  var HASHES = {};
+  PAGES.forEach(function (p) { if (p.href) HASHES[p.href] = p.id; });
+
+  function currentId() {
+    if (isPanel) return HASHES[location.hash] || "home";
+    var found = "home";
+    PAGES.some(function (p) {
+      if (p.report && here.indexOf(p.report) === 0) { found = p.id; return true; }
+      return false;
+    });
+    return found;
+  }
+
+  // ---------- 8. DOM helpers ----------
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (name) {
@@ -182,7 +191,7 @@
     if (!opts || !opts.raw) {
       s.setAttribute("fill", "none");
       s.setAttribute("stroke", "currentColor");
-      s.setAttribute("stroke-width", "1.6");
+      s.setAttribute("stroke-width", "1.7");
       s.setAttribute("stroke-linecap", "round");
       s.setAttribute("stroke-linejoin", "round");
     }
@@ -215,8 +224,7 @@
     moon: '<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'
+    close: '<path d="M6 6l12 12M18 6L6 18"/>'
   };
 
   // GitHub and LinkedIn marks, used only to link to each service (Simple Icons, CC0).
@@ -228,14 +236,15 @@
   var textNodes = [];
   var attrNodes = [];
   var langButtons = [];
+  var sectionLinks = [];
 
   function bindText(node, fn) { textNodes.push({ node: node, fn: fn }); return node; }
   function bindAttr(node, attr, fn) { attrNodes.push({ node: node, attr: attr, fn: fn }); return node; }
 
-  // A round glass button with an icon only: its name comes from aria-label/title.
-  function round(tag, attrs, iconNode, labelFn) {
-    var node = el(tag, attrs, [iconNode]);
-    node.classList.add("ds-bubble", "ds-round");
+  // A round glass button: its name comes from aria-label/title.
+  function round(tag, attrs, child, labelFn) {
+    var node = el(tag, attrs, [child]);
+    node.classList.add("ds-bubble", "site-nav__round");
     if (labelFn) {
       bindAttr(node, "aria-label", labelFn);
       bindAttr(node, "title", labelFn);
@@ -243,36 +252,51 @@
     return node;
   }
 
-  // ---------- 8. Building blocks ----------
+  // ---------- 9. Building blocks ----------
+  function sectionHref(page) { return new URL(page.href, ROOT).href; }
+
   function buildSectionLinks(stacked) {
-    var list = el("ul", { "class": stacked ? "site-nav__list" : "ds-tabs ds-bubble site-nav__tabs" });
-    PAGES.forEach(function (page, i) {
-      var link = el("a", { "class": stacked ? "site-nav__link" : "ds-tab", href: new URL(page.href, ROOT).href });
-      bindText(link, function () { return pick(page.label); });
+    var list = el("ul", { "class": stacked ? "site-nav__list" : "site-nav__tabs ds-bubble" });
+    PAGES.forEach(function (page) {
+      if (page.menuOnly && !stacked) return;
+      var link = el("a", { "class": stacked ? "site-nav__link" : "site-nav__tab", href: sectionHref(page), "data-section": page.id });
+      var label = bindText(el("span"), function () { return pick(page.label); });
+      link.appendChild(label);
+      if (stacked) link.appendChild(el("span", { "class": "site-nav__mark", "aria-hidden": "true" }));
       if (page.title) bindAttr(link, "title", function () { return pick(page.title); });
-      if (i === currentIndex) link.setAttribute("aria-current", "page");
+      sectionLinks.push({ node: link, id: page.id, stacked: stacked });
       list.appendChild(el("li", {}, [link]));
     });
     return list;
   }
 
+  // In the wide bar "The study in figures" counts as "Home" (its card is on the panel).
+  function syncCurrent() {
+    var id = currentId();
+    sectionLinks.forEach(function (s) {
+      var on = s.stacked ? s.id === id : s.id === (id === "figures" ? "home" : id);
+      if (on) s.node.setAttribute("aria-current", "page");
+      else s.node.removeAttribute("aria-current");
+    });
+  }
+
   function buildLangTabs() {
-    var group = el("div", { "class": "ds-tabs site-nav__langs", role: "group" });
+    var group = el("div", { "class": "site-nav__langs", role: "group" });
     bindAttr(group, "aria-label", function () { return ui("language"); });
     pageLangs.forEach(function (code) {
       var btn = el("button", {
-        type: "button", "class": "ds-tab", lang: code, "data-lang": code,
-        title: LANG_NAMES[code] || code, "aria-label": LANG_NAMES[code] || code,
-        text: code.toUpperCase()
-      });
-      btn.addEventListener("click", function () { setLang(code); });
+        type: "button", "class": "site-nav__lang", lang: code, "data-lang": code,
+        title: LANG_NAMES[code] || code
+      }, [el("span", { "class": "site-nav__lang-code", text: code.toUpperCase() }),
+          el("span", { text: LANG_NAMES[code] || code })]);
+      btn.addEventListener("click", function () { setLang(code); setCard(langCard, false, null, true); });
       langButtons.push(btn);
       group.appendChild(btn);
     });
     return group;
   }
 
-  // ---------- 9. Assemble the bar ----------
+  // ---------- 10. Assemble the bar ----------
   var host = document.getElementById("site-nav");
   if (!host) {
     host = el("header", { id: "site-nav", "class": "site-nav" });
@@ -288,7 +312,7 @@
   bindAttr(mainNav, "aria-label", function () { return ui("nav"); });
 
   // Page-specific controls marked with data-nav-slot are moved (not copied) into the
-  // bar, so their own scripts keep working.
+  // bar, so their own scripts keep working (the reports' "Contents" button).
   var slot = el("div", { "class": "site-nav__slot" });
   Array.prototype.forEach.call(document.querySelectorAll("[data-nav-slot]"), function (node) {
     slot.appendChild(node);
@@ -296,38 +320,39 @@
 
   var hasLangs = pageLangs.length > 1;
 
-  // "About me": a long pill with icon and text on wide screens; on phones a small pill
-  // with the text only (an icon of a person reads as "sign in").
+  // "About me": wide screens, a pill with an "AR" circle and the text (no person icon:
+  // it reads as "sign in"); phones, the "AR" circle alone, named by aria-label.
   var aboutPill = el("button", { type: "button", "class": "ds-bubble site-nav__about-pill",
     "aria-expanded": "false", "aria-controls": "site-nav-about" },
-    [svg(ICONS.person), bindText(el("span"), function () { return ui("about"); })]);
-  var aboutBubble = el("button", { type: "button", "class": "ds-bubble site-nav__about-btn",
+    [el("span", { "class": "site-nav__initials", "aria-hidden": "true", text: ABOUT.initials }),
+     bindText(el("span"), function () { return ui("about"); })]);
+  var aboutRound = round("button", { type: "button", "class": "site-nav__about-round",
     "aria-expanded": "false", "aria-controls": "site-nav-about" },
-    [bindText(el("span"), function () { return ui("about"); })]);
+    el("span", { "class": "site-nav__initials-text", "aria-hidden": "true", text: ABOUT.initials }),
+    function () { return ui("about"); });
 
   var githubBtn = round("a", { "class": "site-nav__github", href: REPO_URL, target: "_blank", rel: "noopener" },
     logo(LOGOS.github), function () { return ui("github_title"); });
 
-  // Language: a bubble showing the current code ("ES"); it opens the language card.
-  var langBtn = null, langCode = null;
+  // Language: a round button with the current code ("ES"); it opens the language card.
+  var langBtn = null;
   if (hasLangs) {
-    langCode = el("span", { "class": "site-nav__lang-code" });
-    langBtn = el("button", { type: "button", "class": "ds-bubble ds-round site-nav__lang-btn",
-      "aria-expanded": "false", "aria-controls": "site-nav-langs" }, [langCode]);
-    bindText(langCode, function () { return currentLang.toUpperCase(); });
+    langBtn = round("button", { type: "button", "class": "site-nav__lang-btn",
+      "aria-expanded": "false", "aria-controls": "site-nav-langs" },
+      bindText(el("span", { "class": "site-nav__lang-code" }), function () { return currentLang.toUpperCase(); }));
     bindAttr(langBtn, "aria-label", function () { return ui("language") + ": " + (LANG_NAMES[currentLang] || currentLang); });
     bindAttr(langBtn, "title", function () { return ui("language"); });
   }
 
-  // Small theme button: only on the case pages (the home page has its big switch).
-  var themeBtn = null;
-  if (!isHome) {
-    themeBtn = round("button", { type: "button", "class": "site-nav__theme" }, svg(ICONS.moon), function () { return ui("theme"); });
-    themeBtn.firstChild.classList.add("site-nav__moon");
-    var sunIcon = svg(ICONS.sun);
-    sunIcon.classList.add("site-nav__sun");
-    themeBtn.appendChild(sunIcon);
-  }
+  // Day/night: moon by day (go dark), sun by night (go light).
+  var themeBtn = round("button", { type: "button", "class": "site-nav__theme" }, svg(ICONS.moon), null);
+  themeBtn.firstChild.classList.add("site-nav__moon");
+  var sunIcon = svg(ICONS.sun);
+  sunIcon.classList.add("site-nav__sun");
+  themeBtn.appendChild(sunIcon);
+  function themeLabel() { return html.dataset.theme === "dark" ? ui("theme_light") : ui("theme_dark"); }
+  bindAttr(themeBtn, "aria-label", themeLabel);
+  bindAttr(themeBtn, "title", themeLabel);
 
   var menuBtn = round("button", { type: "button", "class": "site-nav__menu-btn",
     "aria-expanded": "false", "aria-controls": "site-nav-panel" }, svg(ICONS.menu), function () { return ui("menu"); });
@@ -337,21 +362,14 @@
   menuBtn.appendChild(closeIcon);
 
   var end = el("div", { "class": "site-nav__end" },
-    [slot, aboutPill, githubBtn, langBtn, themeBtn, aboutBubble, menuBtn]);
+    [slot, aboutPill, aboutRound, githubBtn, langBtn, themeBtn, menuBtn]);
 
   var langsCard = hasLangs ? el("div", { "class": "site-nav__card site-nav__langs-card", id: "site-nav-langs", hidden: "" }, [buildLangTabs()]) : null;
 
-  // Mobile menu: the sections, GitHub and languages.
-  var panelGithub = el("a", { "class": "site-nav__link", href: REPO_URL, target: "_blank", rel: "noopener" },
-    [logo(LOGOS.github), bindText(el("span"), function () { return ui("github"); })]);
-  bindAttr(panelGithub, "title", function () { return ui("github_title"); });
-
+  // Phone menu: the five sections.
   var panelNav = el("nav", {}, [buildSectionLinks(true)]);
   bindAttr(panelNav, "aria-label", function () { return ui("nav"); });
-  var panelExtras = el("ul", { "class": "site-nav__list" }, [el("li", {}, [panelGithub])]);
-
-  var panel = el("div", { "class": "site-nav__card site-nav__panel", id: "site-nav-panel", hidden: "" },
-    [panelNav, panelExtras, hasLangs ? buildLangTabs() : null]);
+  var panel = el("div", { "class": "site-nav__card site-nav__panel", id: "site-nav-panel", hidden: "" }, [panelNav]);
 
   // "About me" card: a non-modal dialog; the name is its label and takes the focus.
   var aboutName = el("p", { "class": "site-nav__about-name", id: "site-nav-about-name", tabindex: "-1", text: ABOUT.name });
@@ -370,7 +388,7 @@
   var bar = el("div", { "class": "site-nav__bar" }, [brand, mainNav, end, panel, about, langsCard]);
   host.appendChild(bar);
 
-  // ---------- 10. Texts ----------
+  // ---------- 11. Texts ----------
   function renderTexts() {
     textNodes.forEach(function (b) { b.node.textContent = b.fn(); });
     attrNodes.forEach(function (b) { b.node.setAttribute(b.attr, b.fn()); });
@@ -394,9 +412,12 @@
     emit("sitenav:langchange", { lang: lang });
   }
 
-  // ---------- 11. Theme ----------
+  // ---------- 12. Theme ----------
   function syncThemeButton() {
-    if (themeBtn) themeBtn.setAttribute("aria-pressed", html.dataset.theme === "dark" ? "true" : "false");
+    themeBtn.setAttribute("aria-pressed", html.dataset.theme === "dark" ? "true" : "false");
+    var label = themeLabel();
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
   }
 
   function setTheme(theme) {
@@ -406,13 +427,35 @@
     emit("sitenav:themechange", { theme: theme });
   }
 
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      setTheme(html.dataset.theme === "dark" ? "light" : "dark");
-    });
+  themeBtn.addEventListener("click", function () {
+    setTheme(html.dataset.theme === "dark" ? "light" : "dark");
+  });
+
+  // ---------- 13. The panel's sections are states of one page ----------
+  // On the panel, "Home" and the logo go back to the start without reloading: the
+  // address loses its #hash through history.pushState (so Back returns to the section)
+  // and a hashchange is sent so the page updates. The other links only change the
+  // hash, which the browser handles by itself.
+  function goHome() {
+    if (!location.hash) return;
+    history.pushState(null, "", location.pathname + location.search);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
 
-  // ---------- 12. Floating cards: menu, "About me", languages ----------
+  if (isPanel) {
+    bar.addEventListener("click", function (event) {
+      var a = event.target.closest("a");
+      if (!a || a.target === "_blank") return;
+      if (a === brand || a.dataset.section === "home") {
+        event.preventDefault();
+        setCard(menuCard, false);
+        goHome();
+      }
+    });
+    window.addEventListener("hashchange", syncCurrent);
+  }
+
+  // ---------- 14. Floating cards: menu, "About me", languages ----------
   // One open at a time; closing returns the focus to the control that opened it.
   var cards = [];
 
@@ -441,16 +484,16 @@
   }
 
   var menuCard = makeCard(panel, [menuBtn], function () {
-    return panel.querySelector('[aria-current="page"]') || panel.querySelector("a, button");
+    return panel.querySelector('[aria-current="page"]') || panel.querySelector("a");
   });
-  var aboutCard = makeCard(about, [aboutPill, aboutBubble], aboutName);
+  var aboutCard = makeCard(about, [aboutPill, aboutRound], aboutName);
   var langCard = langsCard ? makeCard(langsCard, [langBtn], function () {
     return langsCard.querySelector('[aria-pressed="true"]');
   }) : null;
 
   menuBtn.addEventListener("click", function () { setCard(menuCard, panel.hidden); });
   aboutPill.addEventListener("click", function () { setCard(aboutCard, about.hidden, aboutPill, true); });
-  aboutBubble.addEventListener("click", function () { setCard(aboutCard, about.hidden, aboutBubble, true); });
+  aboutRound.addEventListener("click", function () { setCard(aboutCard, about.hidden, aboutRound, true); });
   if (langBtn) langBtn.addEventListener("click", function () { setCard(langCard, langsCard.hidden, langBtn, true); });
   aboutClose.addEventListener("click", function () { setCard(aboutCard, false, null, true); });
 
@@ -468,10 +511,15 @@
     });
   });
 
+  // Escape closes an open card. Only then does it stop there: with no card open, the
+  // panel uses Escape to go back to the start.
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
-    cards.forEach(function (c) { if (!c.card.hidden) setCard(c, false, null, true); });
-  });
+    var open = cards.filter(function (c) { return !c.card.hidden; });
+    if (!open.length) return;
+    event.stopImmediatePropagation();
+    open.forEach(function (c) { setCard(c, false, null, true); });
+  }, true);
 
   [aboutCard, langCard].forEach(function (c) {
     if (!c) return;
@@ -481,18 +529,18 @@
     });
   });
 
-  var wide = window.matchMedia("(min-width: 960px)");   // same breakpoint as nav.css
+  var wide = window.matchMedia("(min-width: 1024px)");   // same breakpoint as nav.css
   if (wide.addEventListener) {
     wide.addEventListener("change", function (event) { if (event.matches) setCard(menuCard, false); });
   }
 
-  // ---------- 13. Bar background once the page scrolls (wide screens, every page) ----------
-  // At rest the bar has no background, like the mockup. When content scrolls under
-  // it, a glass band appears so the brand and tabs stay readable.
+  // ---------- 15. The reports: a floating pill once the page scrolls ----------
+  // At the top the bar is a row on the page, as on the panel. After 80px it shrinks
+  // into a smaller pill of glass, centred, so it stays readable over the text.
   // Passive listener + requestAnimationFrame: never slows scrolling down.
   var ticking = false;
   function syncScrolled() {
-    html.classList.toggle("is-scrolled", window.scrollY > 4);
+    html.classList.toggle("is-scrolled", !isPanel && window.scrollY > 80);
     ticking = false;
   }
   window.addEventListener("scroll", function () {
@@ -502,24 +550,25 @@
   }, { passive: true });
   syncScrolled();   // a page opened at an #anchor starts scrolled
 
-  // ---------- 14. Ready-made translation for simple pages ----------
-  // English lives in the HTML (data-i18n="key" for inner HTML, data-i18n-attr=
-  // "attribute:key;attribute:key" for attributes); other languages come in dict.
+  // ---------- 16. Ready-made translation for simple pages ----------
+  // The page's own language lives in the HTML (data-i18n="key" for inner HTML,
+  // data-i18n-attr="attribute:key;attribute:key" for attributes); the other languages
+  // come in dict ({ en: {...}, fr: {...} }).
   function translatePage(dict) {
-    var english = {};
+    var original = {};
     document.querySelectorAll("[data-i18n]").forEach(function (node) {
-      english[node.dataset.i18n] = node.innerHTML;
+      original[node.dataset.i18n] = node.innerHTML;
     });
     document.querySelectorAll("[data-i18n-attr]").forEach(function (node) {
       node.dataset.i18nAttr.split(";").forEach(function (pair) {
         var parts = pair.split(":");
-        english[parts[1]] = node.getAttribute(parts[0]);
+        original[parts[1]] = node.getAttribute(parts[0]);
       });
     });
 
     function apply(lang) {
       var d = dict[lang] || {};
-      function text(key) { return d[key] !== undefined ? d[key] : english[key]; }
+      function text(key) { return d[key] !== undefined ? d[key] : original[key]; }
       document.querySelectorAll("[data-i18n]").forEach(function (node) {
         node.innerHTML = text(node.dataset.i18n);
       });
@@ -535,9 +584,10 @@
     document.addEventListener("sitenav:langchange", function (event) { apply(event.detail.lang); });
   }
 
-  // ---------- 15. Start ----------
+  // ---------- 17. Start ----------
   renderTexts();
   syncThemeButton();
+  syncCurrent();
 
   window.SiteNav = {
     get lang() { return currentLang; },
@@ -545,6 +595,7 @@
     pages: PAGES,
     setLang: setLang,
     setTheme: setTheme,
-    translatePage: translatePage
+    translatePage: translatePage,
+    goHome: goHome
   };
 })();

@@ -43,16 +43,27 @@
       --accent: var(--ds-accent);
       --accent-contrast: var(--ds-on-accent);
       --divider: var(--ds-g-edge);
-      /* Highlighted card: the dark glass of theme.css, light text in both themes. */
-      --overall-bg: var(--ds-g-dark);
-      --overall-text: #f4f0f1;
-      --overall-muted: #efeaec;
+      /* Highlighted card. By day, a denser light glass than the other cards with a
+         faint coral wash (the dark glass turned a muddy mauve over the pink
+         background); by night, the dark glass with light text. Both measured AA. */
+      --overall-bg: linear-gradient(135deg, rgba(184, 50, 63, 0.09) 0%, rgba(184, 50, 63, 0) 55%), var(--ds-g-solid);
+      --overall-text: var(--ds-text);
+      --overall-muted: var(--ds-text-muted);
+      --overall-num: var(--ds-accent);
+      --overall-rim: var(--ds-g-rim);
+      --overall-dot: color-mix(in srgb, var(--ds-accent) 16%, transparent);
       /* Fondos suaves para tablas, código y etiquetas */
       --tint: rgba(255, 255, 255, 0.45);
       --row-hover: color-mix(in srgb, var(--ds-accent) 7%, transparent);
     }
 
     :root[data-theme="dark"] {
+      --overall-bg: var(--ds-g-dark);
+      --overall-text: #f4f0f1;
+      --overall-muted: #efeaec;
+      --overall-num: #ffb3b6;
+      --overall-rim: rgba(255, 255, 255, 0.30);
+      --overall-dot: color-mix(in srgb, #ff8a8f 30%, transparent);
       --shadow: rgba(0, 0, 0, 0.45);
       --tint: rgba(255, 255, 255, 0.05);
     }
@@ -375,13 +386,12 @@
         var(--overall-bg);
       border-color: var(--ds-g-hair);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
+        inset 0 1.5px 0 var(--overall-rim),
         var(--ds-g-shadow);
     }
 
-    /* A light coral on the dark glass, in both themes: the night accent (#ff8a8f)
-       measured 2.4:1 there by day; #ffb3b6 passes the 3:1 of large text. */
-    .card-overall .section-num { color: #ffb3b6; }
+    /* Accent by day; a light coral on the dark glass by night (measured: AA). */
+    .card-overall .section-num { color: var(--overall-num); }
 
     .findings {
       list-style: none;
@@ -411,7 +421,7 @@
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: color-mix(in srgb, #ff8a8f 30%, transparent);
+      background: var(--overall-dot);
       font-size: 0.8rem;
       font-weight: 700;
     }

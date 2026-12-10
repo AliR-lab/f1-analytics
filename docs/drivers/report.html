@@ -230,15 +230,38 @@
     .formula p { margin: 0; max-width: none; }
     .formula .muted { color: var(--ds-text-muted); }
 
-    /* ---------- Summary (dark glass, light text in both themes) ---------- */
+    /* ---------- Summary: the highlighted card ----------
+       By day, a denser light glass than the other cards (--ds-g-solid) with a faint
+       coral wash in the corner: it stands out without the dark, muddy mauve the dark
+       glass took over the pink background. Normal text colours (AA).
+       By night, the dark glass with light text, as before (measured: AA). */
     .card-overall.glass {
+      --fig-border: var(--ds-g-edge);
+      --fig-bg: rgba(255, 255, 255, 0.55);
+      --fig-label: var(--ds-text-muted);
+      --finding-dot: color-mix(in srgb, var(--ds-accent) 16%, transparent);
+      color: var(--ds-text);
+      background:
+        linear-gradient(135deg, rgba(184, 50, 63, 0.09) 0%, rgba(184, 50, 63, 0) 55%),
+        linear-gradient(135deg, var(--ds-g-sheen) 0%, rgba(255, 255, 255, 0) 42%),
+        var(--ds-g-solid);
+      box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
+    }
+    .card-overall .section-num { color: var(--ds-accent); }
+    .card-overall a { color: var(--ds-accent); }
+
+    :root[data-theme="dark"] .card-overall.glass {
+      --fig-border: rgba(255, 255, 255, 0.16);
+      --fig-bg: rgba(255, 255, 255, 0.05);
+      --fig-label: #efeaec;
+      --finding-dot: color-mix(in srgb, #ff8a8f 30%, transparent);
       color: #f4f0f1;
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 42%), var(--ds-g-dark);
       box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), var(--ds-g-shadow);
     }
-    /* Light coral on the dark glass, in both themes (the Teams report measured it: AA). */
-    .card-overall .section-num { color: #ffb3b6; }
-    .card-overall a { color: #ffb3b6; }
+    /* Light coral on the dark glass (the Teams report measured it: AA). */
+    :root[data-theme="dark"] .card-overall .section-num,
+    :root[data-theme="dark"] .card-overall a { color: #ffb3b6; }
 
     .findings { list-style: none; margin: 18px 0 0; padding: 0 !important; display: flex; flex-direction: column; gap: 14px; counter-reset: finding; }
     .findings li { position: relative; padding-left: 40px; counter-increment: finding; }
@@ -253,16 +276,16 @@
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: color-mix(in srgb, #ff8a8f 30%, transparent);
+      background: var(--finding-dot, color-mix(in srgb, #ff8a8f 30%, transparent));
       font-size: 0.8rem;
       font-weight: 700;
     }
 
     .figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
     @media (min-width: 700px) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .figures li { margin: 0 !important; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+    .figures li { margin: 0 !important; padding: 12px 14px; border: 1px solid var(--fig-border); border-radius: 14px; background: var(--fig-bg); }
     .figure__value { display: block; font-family: var(--ds-font-mono); font-size: clamp(1.25rem, 4vw, 1.6rem); line-height: 1.2; }
-    .figure__label { display: block; margin-top: 4px; font-size: 0.86rem; line-height: 1.35; color: #efeaec; }
+    .figure__label { display: block; margin-top: 4px; font-size: 0.86rem; line-height: 1.35; color: var(--fig-label); }
 
     /* ---------- Tables ---------- */
     .table-block { margin-top: 22px; }

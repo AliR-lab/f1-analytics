@@ -94,20 +94,35 @@
   --ds-ink2: #1f1e23;
   --ds-ink-shadow: rgba(60, 30, 40, 0.18);
 
-  /* Glass recipe. */
-  --ds-g-clear: rgba(255, 255, 255, 0.16);   /* nav, bubbles, "clear" card */
+  /* Glass recipe (panel mockups, .t-day): neutral shadows, grey edges (not pink) and
+     almost no relief at the bottom by day. */
+  --ds-g-clear: rgba(255, 255, 255, 0.24);   /* nav track, "clear" cards */
   --ds-g-mid: rgba(255, 255, 255, 0.55);     /* middle card */
-  --ds-g-solid: rgba(255, 255, 255, 0.78);   /* raised pills, "Ver más" */
+  --ds-g-panel: rgba(255, 255, 255, 0.44);   /* dashboard panel over the photo */
+  --ds-g-tile: rgba(255, 255, 255, 0.55);    /* tiles inside a panel */
+  --ds-g-solid: rgba(255, 255, 255, 0.80);   /* raised pills, "Ver más", the scrolled bar */
   --ds-g-dark: rgba(22, 20, 26, 0.63);       /* dark card (light text): 52% in the
                                                 mockup, raised to 63% for AA, see below */
-  --ds-g-hair: rgba(255, 255, 255, 0.65);    /* 1px border and side glints */
-  --ds-g-rim: rgba(255, 255, 255, 0.95);     /* polished top edge */
-  --ds-g-sheen: rgba(255, 255, 255, 0.45);   /* diagonal reflection, top-left */
+  --ds-g-hair: rgba(255, 255, 255, 0.75);    /* 1px border and side glints */
+  --ds-g-rim: rgba(255, 255, 255, 1);        /* polished top edge */
+  --ds-g-sheen: rgba(255, 255, 255, 0.55);   /* diagonal reflection, top-left */
   --ds-g-sheen2: rgba(255, 255, 255, 0.18);  /* small glint, bottom-right */
-  --ds-g-edge: rgba(120, 70, 84, 0.18);      /* separators, tower rows, frame border */
-  --ds-g-depth: rgba(110, 60, 75, 0.22);     /* inner shadow at the bottom */
-  --ds-g-shadow: 0 2px 6px rgba(80, 40, 50, 0.08), 0 28px 60px -18px rgba(80, 40, 50, 0.30);
-  --ds-g-opaque: rgba(255, 255, 255, 0.94);  /* cards opened over text (menu, about) */
+  --ds-g-edge: rgba(40, 28, 34, 0.10);       /* separators, rows, frame border (grey) */
+  --ds-g-depth: rgba(40, 28, 34, 0.05);      /* inner shadow at the bottom: almost none */
+  --ds-g-shadow: 0 1px 2px rgba(30, 20, 25, 0.05), 0 16px 36px -18px rgba(30, 20, 25, 0.18);
+  --ds-g-opaque: rgba(255, 252, 253, 0.94);  /* cards opened over text (menu, about) */
+  --ds-tile-shadow: 0 6px 18px -14px rgba(30, 20, 25, 0.20);
+  --ds-chip-shadow: 0 3px 8px -4px rgba(30, 20, 25, 0.20);
+  --ds-scrim: rgba(60, 30, 40, 0.14);        /* behind a floating panel */
+  --ds-band: rgba(40, 28, 34, 0.045);        /* era bands in charts */
+  --ds-label: #b8323f;                       /* eyebrows */
+
+  /* Round buttons: a visible ring by day too (mockup --btnRing / --btnFill). */
+  --ds-btn-ring: rgba(40, 28, 34, 0.16);
+  --ds-btn-fill: rgba(255, 255, 255, 0.62);
+  --ds-bubble-shadow: 0 4px 12px -6px rgba(30, 20, 25, 0.16);
+  /* Text straight on the photo, no box: a soft halo (mockup --glow). */
+  --ds-glow: 0 1px 1px rgba(255, 255, 255, 0.65), 0 0 14px rgba(255, 255, 255, 0.55), 0 0 28px rgba(255, 255, 255, 0.35);
 
   /* Buttons and pills: liquid glass, no relief. A very clear fill, blur and
      saturation, a 1px border lighter at the top than at the bottom, a soft outer
@@ -143,16 +158,28 @@
 
   --ds-g-clear: rgba(255, 255, 255, 0.07);
   --ds-g-mid: rgba(34, 34, 42, 0.58);
-  --ds-g-solid: rgba(34, 34, 42, 0.80);
+  --ds-g-panel: rgba(34, 34, 42, 0.50);
+  --ds-g-tile: rgba(255, 255, 255, 0.06);
+  --ds-g-solid: rgba(34, 34, 42, 0.86);
   --ds-g-dark: rgba(22, 20, 26, 0.52);
   --ds-g-hair: rgba(255, 255, 255, 0.24);
   --ds-g-rim: rgba(255, 255, 255, 0.38);
   --ds-g-sheen: rgba(255, 255, 255, 0.16);
   --ds-g-sheen2: rgba(255, 255, 255, 0.06);
-  --ds-g-edge: rgba(255, 255, 255, 0.14);
+  --ds-g-edge: rgba(255, 255, 255, 0.13);
   --ds-g-depth: rgba(0, 0, 0, 0.45);
   --ds-g-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 30px 64px -18px rgba(0, 0, 0, 0.65);
-  --ds-g-opaque: rgba(36, 36, 43, 0.95);
+  --ds-g-opaque: rgba(40, 40, 49, 0.95);
+  --ds-tile-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.5);
+  --ds-chip-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  --ds-scrim: rgba(0, 0, 0, 0.30);
+  --ds-band: rgba(255, 255, 255, 0.04);
+  --ds-label: #ffb3b6;
+
+  --ds-btn-ring: rgba(255, 255, 255, 0.24);
+  --ds-btn-fill: rgba(255, 255, 255, 0.07);
+  --ds-bubble-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.5);
+  --ds-glow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 14px rgba(0, 0, 0, 0.35), 0 0 28px rgba(0, 0, 0, 0.25);
 
   --ds-g-btn: rgba(255, 255, 255, 0.08);
   /* Night: a white fill lowers the contrast of white text. 20% gave 4.1:1 at 1440
@@ -171,17 +198,66 @@
   color-scheme: dark;
 }
 
+/* ---------- Panel tokens: team colours, split-flap board, head to head ----------
+   From the panel mockups (.t-day / .t-night). Team colours are for MARKS (lines, dots,
+   bars): all of them reach 3:1 on the panel in both themes. By day Mercedes, McLaren,
+   Lotus and Benetton stay under 4.5:1, so text is never written in a team colour: it
+   keeps the text colour, with a dot of the team colour beside it. */
+:root {
+  --c-alfa-romeo: #a6475b; --c-ferrari: #c4453c; --c-cooper: #3e7d5c; --c-lotus: #76862b;
+  --c-tyrrell: #4b5f9e; --c-mclaren: #c9732f; --c-williams: #3a77b3; --c-benetton: #2b8a85;
+  --c-mercedes: #5f8890; --c-red-bull: #5d509c;
+
+  /* "The study in figures": light by day, dark by night. */
+  --ds-board-bg: #fbf9fa;
+  --ds-board-text: #2a2124;
+  --ds-board-sub: #5e4d52;
+  --ds-board-head: #b8323f;
+  --ds-board-line: rgba(40, 28, 34, 0.10);
+  --ds-board-inset: inset 0 1px 0 #fff;
+  --ds-flap-bg: linear-gradient(to bottom, #ffffff 0, #f5f2f3 48.5%, #d6d0d3 48.5%, #d6d0d3 51.5%, #eeeaec 51.5%, #e8e4e6 100%);
+  --ds-flap-text: #2a2124;
+  --ds-flap-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30, 20, 25, 0.16), 0 0 0 1px rgba(40, 28, 34, 0.07);
+  --ds-data-card: rgba(255, 255, 255, 0.30);
+  --ds-data-dots: rgba(40, 28, 34, 0.25);
+
+  /* "Head to head": a teal-tinted glass. */
+  --ds-h2h: linear-gradient(135deg, rgba(124, 196, 200, 0.34), rgba(255, 255, 255, 0.18) 60%);
+  --ds-h2h-panel: linear-gradient(135deg, rgba(124, 196, 200, 0.30), rgba(255, 255, 255, 0.26) 55%, rgba(242, 170, 192, 0.22));
+}
+
+:root[data-theme="dark"] {
+  --c-alfa-romeo: #e58c9d; --c-ferrari: #f08b80; --c-cooper: #7fc39d; --c-lotus: #bcc66c;
+  --c-tyrrell: #93a6e2; --c-mclaren: #f1ad72; --c-williams: #88b6ec; --c-benetton: #6fc8c2;
+  --c-mercedes: #a6c6cc; --c-red-bull: #aba1e6;
+
+  --ds-board-bg: #17161b;
+  --ds-board-text: #f4f0f1;
+  --ds-board-sub: #d8d1d4;
+  --ds-board-head: #ffd27a;
+  --ds-board-line: rgba(255, 255, 255, 0.10);
+  --ds-board-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -30px 40px -30px rgba(0, 0, 0, 0.6);
+  --ds-flap-bg: linear-gradient(to bottom, #37363e 0, #2e2d34 48.5%, #111015 48.5%, #111015 51.5%, #28272e 51.5%, #222127 100%);
+  --ds-flap-text: #f6f1e9;
+  --ds-flap-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 3px rgba(0, 0, 0, 0.35);
+  --ds-data-card: rgba(16, 15, 20, 0.62);
+  --ds-data-dots: rgba(255, 255, 255, 0.35);
+
+  --ds-h2h: linear-gradient(135deg, rgba(90, 170, 176, 0.28), rgba(40, 40, 48, 0.40) 60%);
+  --ds-h2h-panel: linear-gradient(135deg, rgba(90, 170, 176, 0.26), rgba(34, 34, 42, 0.50) 55%, rgba(230, 150, 175, 0.14));
+}
+
 /* ---------- Accessibility overrides on the tokens ---------- */
 /* Browsers without backdrop-filter, or people who ask for less transparency: every
    glass surface becomes solid (the text keeps its contrast on the page colour). */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --ds-g-clear: rgba(255, 255, 255, 0.85); --ds-g-mid: rgba(255, 255, 255, 0.9); --ds-g-btn: rgba(255, 255, 255, 0.85); --ds-g-active: #ffffff; }
-  :root[data-theme="dark"] { --ds-g-clear: rgba(40, 40, 48, 0.92); --ds-g-mid: rgba(40, 40, 48, 0.94); --ds-g-btn: rgba(40, 40, 48, 0.92); --ds-g-active: #4a4a55; }
+  :root { --ds-g-clear: rgba(255, 255, 255, 0.85); --ds-g-mid: rgba(255, 255, 255, 0.9); --ds-g-btn: rgba(255, 255, 255, 0.85); --ds-btn-fill: rgba(255, 255, 255, 0.85); --ds-g-active: #ffffff; }
+  :root[data-theme="dark"] { --ds-g-clear: rgba(40, 40, 48, 0.92); --ds-g-mid: rgba(40, 40, 48, 0.94); --ds-g-btn: rgba(40, 40, 48, 0.92); --ds-btn-fill: rgba(40, 40, 48, 0.92); --ds-g-active: #4a4a55; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root { --ds-g-clear: #fbf6f7; --ds-g-mid: #ffffff; --ds-g-solid: #ffffff; --ds-g-dark: #2a2730; --ds-g-btn: #fbf6f7; --ds-g-active: #ffffff; --ds-g-blur: none; --ds-g-blur-bubble: none; }
-  :root[data-theme="dark"] { --ds-g-clear: #34343e; --ds-g-mid: #2a2a32; --ds-g-solid: #2a2a32; --ds-g-dark: #1c1b21; --ds-g-btn: #34343e; --ds-g-active: #4a4a55; }
+  :root { --ds-g-clear: #fbf6f7; --ds-g-mid: #ffffff; --ds-g-solid: #ffffff; --ds-g-dark: #2a2730; --ds-g-btn: #fbf6f7; --ds-btn-fill: #fbf6f7; --ds-g-panel: #fbf6f7; --ds-g-tile: #ffffff; --ds-g-active: #ffffff; --ds-g-blur: none; --ds-g-blur-bubble: none; }
+  :root[data-theme="dark"] { --ds-g-clear: #34343e; --ds-g-mid: #2a2a32; --ds-g-solid: #2a2a32; --ds-g-dark: #1c1b21; --ds-g-btn: #34343e; --ds-btn-fill: #34343e; --ds-g-panel: #2a2a32; --ds-g-tile: #34343e; --ds-g-active: #4a4a55; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -303,16 +379,15 @@
   --sheen-a: rgba(255, 255, 255, 0.10);
 }
 
-/* ---------- Glass button: bubbles, pills, tabs track, the phone nav ---------- */
-/* Liquid glass, not relief: no inner bottom shadow and no thick top highlight. The
-   light comes only from the border, lighter at the top than at the bottom. */
+/* ---------- Glass button: bubbles, pills, tabs track, the bar ---------- */
+/* Panel mockup .bubble: a 1px ring that shows by day too (--ds-btn-ring), a polished
+   top edge, a faint inner shadow at the bottom and a soft outer shadow. */
 .ds-bubble {
-  border: 1px solid;
-  border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
-  background: var(--ds-g-btn);
+  border: 1px solid var(--ds-btn-ring);
+  background: var(--ds-btn-fill);
   -webkit-backdrop-filter: var(--ds-g-blur-bubble);
   backdrop-filter: var(--ds-g-blur-bubble);
-  box-shadow: var(--ds-g-float);
+  box-shadow: inset 0 1.5px 0 var(--ds-g-rim), inset 0 -8px 12px -8px var(--ds-g-depth), var(--ds-bubble-shadow);
   color: var(--ds-text);
 }
 
@@ -336,7 +411,7 @@
 .ds-dense { background: var(--ds-g-active); }
 
 .ds-bubble:hover,
-.ds-btn:hover { background: color-mix(in srgb, var(--ds-g-btn), var(--ds-g-active) 45%); }
+.ds-btn:hover { background: color-mix(in srgb, var(--ds-btn-fill), var(--ds-g-active) 45%); }
 .ds-dense:hover { background: var(--ds-g-active); }
 
 /* ---------- Tabs (sections) ---------- */
@@ -383,12 +458,11 @@
   min-height: var(--ds-hit);
   padding: 0 var(--ds-space-5);
   border-radius: var(--ds-radius-pill);
-  border: 1px solid;
-  border-color: var(--ds-g-edge-top) var(--ds-g-edge-side) var(--ds-g-edge-bottom);
-  background: var(--ds-g-btn);
+  border: 1px solid var(--ds-btn-ring);
+  background: var(--ds-btn-fill);
   -webkit-backdrop-filter: var(--ds-g-blur-bubble);
   backdrop-filter: var(--ds-g-blur-bubble);
-  box-shadow: var(--ds-g-float);
+  box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-bubble-shadow);
   color: var(--ds-text);
   font: inherit;
   font-size: var(--ds-text-sm);
