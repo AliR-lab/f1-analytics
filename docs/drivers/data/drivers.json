@@ -1931,8 +1931,8 @@
     "won": 5,
     "first_year": 1987,
     "last_year": 1991,
-    "rival": "jean-alesi",
-    "rival_name": "Jean Alesi",
+    "rival": "ayrton-senna",
+    "rival_name": "Ayrton Senna",
     "rival_duels": 16,
     "rival_won": 0
   },
@@ -3101,8 +3101,8 @@
     "won": 26,
     "first_year": 2014,
     "last_year": 2018,
-    "rival": "pascal-wehrlein",
-    "rival_name": "Pascal Wehrlein",
+    "rival": "charles-leclerc",
+    "rival_name": "Charles Leclerc",
     "rival_duels": 13,
     "rival_won": 4
   },

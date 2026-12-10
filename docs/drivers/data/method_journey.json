@@ -91,7 +91,7 @@
   },
   {
     "driver": "rubens-barrichello",
-    "win_rate": 98,
+    "win_rate": 99,
     "final_elo": 46,
     "peak_elo": 27,
     "peak_elo_split_k": 12,
