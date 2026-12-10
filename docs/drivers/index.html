@@ -4,13 +4,15 @@
      Built from the approved design canvas (pilotos-mockup.dc.html). Every number on the page
      is read at load time from ./data/*.json, which notebook 02 writes (section 11); the few
      figures that are not in those files are marked with a comment naming their notebook cell.
-     data-langs: the languages this page is written in (Spanish only for now); nav.js reads it. -->
-<html lang="es" data-langs="es">
+     Languages: the HTML is written in Spanish; the English texts are in the page script
+     (HTML_EN for the HTML, STR for what the script writes). data-langs: nav.js reads it
+     to build the language switch. -->
+<html lang="es" data-langs="en,es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Pilotos · Still Point Lab</title>
-  <meta name="description" content="¿Quién es el mejor piloto de Fórmula 1 si quitamos el efecto del coche? Un ranking basado en los duelos entre compañeros de equipo, 1950–2026.">
+  <title data-i18n="doc_title">Pilotos · Still Point Lab</title>
+  <meta name="description" content="¿Quién es el mejor piloto de Fórmula 1 si quitamos el efecto del coche? Un ranking basado en los duelos entre compañeros de equipo, 1950–2026." data-i18n-attr="content:meta_desc">
 
   <script>
     // Sets the theme before the first paint (inline on purpose: an external file
@@ -230,7 +232,7 @@
     .rank__btn {
       width: 100%;
       display: grid;
-      grid-template-columns: 26px minmax(0, 1fr) 44px 40px 14px;
+      grid-template-columns: 26px minmax(0, 1fr) 40px 44px 14px;
       align-items: center;
       gap: 8px;
       min-height: 44px;
@@ -244,7 +246,7 @@
       cursor: pointer;
     }
 
-    .rank__list--nopos .rank__btn { grid-template-columns: minmax(0, 1fr) 44px 40px 14px; }
+    .rank__list--nopos .rank__btn { grid-template-columns: minmax(0, 1fr) 40px 44px 14px; }
 
     @media (min-width: 600px) {
       .rank__btn { grid-template-columns: 34px minmax(0, 1fr) 160px 56px 18px; gap: 10px; padding: 0 12px; min-height: 40px; }
@@ -357,29 +359,29 @@
   <header id="site-nav" class="site-nav"></header>
 
   <!-- Page index: stays under the nav while scrolling; the script marks the section on screen. -->
-  <nav class="toc" aria-label="En esta página">
+  <nav class="toc" aria-label="En esta página" data-i18n-attr="aria-label:toc_label">
     <div class="toc__list ds-bubble">
-      <a href="#camino">El camino</a>
-      <a href="#reglas">Las reglas</a>
-      <a href="#ranking">El ranking</a>
-      <a href="#sorpresas">Sorpresas</a>
-      <a href="#informe" class="toc__report">Informe completo →</a>
+      <a href="#camino" data-i18n="toc_path">El camino</a>
+      <a href="#reglas" data-i18n="toc_rules">Las reglas</a>
+      <a href="#ranking" data-i18n="toc_ranking">El ranking</a>
+      <a href="#sorpresas" data-i18n="toc_surprises">Sorpresas</a>
+      <a href="#informe" class="toc__report" data-i18n="toc_report">Informe completo →</a>
     </div>
   </nav>
 
   <main class="page">
     <section class="hero" aria-labelledby="title">
       <!-- Years: key_figures.json (first_year, last_year). -->
-      <p class="hero__label mono">PILOTOS<span data-fill="years"></span></p>
-      <h1 id="title">¿Quién es el mejor piloto si quitamos el efecto del coche?</h1>
-      <p class="hero__lead">En la Fórmula 1, el coche pesa más que el piloto en el resultado, como muestra la sección <a href="../teams/">Escuderías</a>. Por eso las victorias y los títulos no sirven para comparar a los pilotos entre sí. Hace falta compararlos con alguien que llevara exactamente el mismo coche.</p>
+      <p class="hero__label mono" data-i18n="hero_label">PILOTOS<span data-fill="years"></span></p>
+      <h1 id="title" data-i18n="h1">¿Quién es el mejor piloto si quitamos el efecto del coche?</h1>
+      <p class="hero__lead" data-i18n="lead">En la Fórmula 1, el coche pesa más que el piloto en el resultado, como muestra la sección <a href="../teams/">Escuderías</a>. Por eso las victorias y los títulos no sirven para comparar a los pilotos entre sí. Hace falta compararlos con alguien que llevara exactamente el mismo coche.</p>
       <noscript><p class="load-error">Esta página necesita JavaScript para mostrar las cifras y el ranking.</p></noscript>
-      <p class="load-error" id="load-error" role="alert" hidden>No se han podido cargar los datos de la página. Si la has abierto como archivo, sírvela con un servidor local (por ejemplo, <code>uv run python -m http.server</code>).</p>
+      <p class="load-error" id="load-error" role="alert" hidden data-i18n="load_error">No se han podido cargar los datos de la página. Si la has abierto como archivo, sírvela con un servidor local (por ejemplo, <code>uv run python -m http.server</code>).</p>
     </section>
 
     <section id="camino" class="card ds-glass-card ds-glass-card--mid" aria-labelledby="camino-title">
-      <h2 id="camino-title">El camino</h2>
-      <ol class="steps">
+      <h2 id="camino-title" data-i18n="path_h2">El camino</h2>
+      <ol class="steps" data-i18n="path_steps">
         <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">01</span><span class="steps__line"></span></div>
           <div class="steps__body"><p class="steps__q">Para medir al piloto hay que quitar el coche de la ecuación.</p><p class="steps__a">La única comparación justa es con quien llevaba el mismo coche: su compañero de equipo.</p></div></li>
         <li><div class="steps__rail" aria-hidden="true"><span class="steps__num mono">02</span><span class="steps__line"></span></div>
@@ -396,8 +398,8 @@
     <!-- Method parameters (30 races, five seasons, Indianapolis 500): analysis decisions
          of notebook 02 (Decisions 4, 7, 8 and 9), not results, so they are written here. -->
     <section id="reglas" class="card ds-glass-card ds-glass-card--mid" aria-labelledby="reglas-title">
-      <h2 id="reglas-title">Las reglas</h2>
-      <div class="grid3">
+      <h2 id="reglas-title" data-i18n="rules_h2">Las reglas</h2>
+      <div class="grid3" data-i18n="rules_grid">
         <div class="rule"><p class="rule__tag mono">DUELOS</p><p class="rule__title">Mismo equipo inscrito</p><p class="rule__text">Mismo equipo, mismo motor y mismos neumáticos en esa carrera.</p></div>
         <div class="rule"><p class="rule__tag mono">PUNTUACIÓN</p><p class="rule__title">Sistema Elo</p><p class="rule__text">Cada duelo suma o resta puntos según la fuerza del rival.</p></div>
         <div class="rule"><p class="rule__tag mono">ETAPA</p><p class="rule__title">Mejor media de cinco temporadas</p><p class="rule__text">Premia la constancia, no un año aislado. Si el piloto no corrió algún año, la etapa abarca más años de calendario.</p></div>
@@ -406,8 +408,8 @@
         <div class="rule"><p class="rule__tag mono">FUERA</p><p class="rule__title">Las 500 Millas de Indianápolis</p><p class="rule__text">Puntuaban para el campeonato, pero se corrían con otros coches y otros equipos.</p></div>
       </div>
       <div class="limits">
-        <h3>Lo que este estudio no puede medir</h3>
-        <ul class="grid3">
+        <h3 data-i18n="limits_h3">Lo que este estudio no puede medir</h3>
+        <ul class="grid3" data-i18n="limits_list">
           <li><p class="limits__title">Órdenes de equipo</p><p class="limits__text">Si el equipo pide a un piloto que deje pasar a su compañero, el duelo no refleja quién era más rápido. Los datos no registran esas órdenes.</p></li>
           <li><p class="limits__title">Coches no del todo iguales</p><p class="limits__text">Dentro de un mismo equipo, un piloto puede estrenar piezas antes o correr con otra estrategia.</p></li>
           <!-- Share: race_retirements.json (race_duels.with_winner / race_duels.all_duels). -->
@@ -418,16 +420,16 @@
 
     <section id="ranking" class="card ds-glass-card ds-glass-card--mid" aria-labelledby="ranking-title">
       <div class="rank__head">
-        <h2 id="ranking-title">El ranking</h2>
+        <h2 id="ranking-title" data-i18n="ranking_h2">El ranking</h2>
         <div class="rank__tabs ds-bubble" role="tablist" aria-label="Ranking">
-          <button type="button" class="ds-tab" role="tab" id="tab-combined" data-tab="combined" aria-controls="rank-panel" aria-selected="true">General</button>
-          <button type="button" class="ds-tab" role="tab" id="tab-qualifying" data-tab="qualifying" aria-controls="rank-panel" aria-selected="false" tabindex="-1">Clasificación</button>
-          <button type="button" class="ds-tab" role="tab" id="tab-race" data-tab="race" aria-controls="rank-panel" aria-selected="false" tabindex="-1">Carrera</button>
+          <button type="button" class="ds-tab" role="tab" id="tab-combined" data-tab="combined" aria-controls="rank-panel" aria-selected="true" data-i18n="tab_combined">General</button>
+          <button type="button" class="ds-tab" role="tab" id="tab-qualifying" data-tab="qualifying" aria-controls="rank-panel" aria-selected="false" tabindex="-1" data-i18n="tab_qualifying">Clasificación</button>
+          <button type="button" class="ds-tab" role="tab" id="tab-race" data-tab="race" aria-controls="rank-panel" aria-selected="false" tabindex="-1" data-i18n="tab_race">Carrera</button>
         </div>
       </div>
       <div id="rank-panel" role="tabpanel" aria-labelledby="tab-combined" class="rank__panel" style="display: flex; flex-direction: column; gap: 14px">
         <p class="rank__note" id="rank-note">Posición media en los rankings de clasificación y de carrera (menos es mejor).</p>
-        <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg>Toca un piloto para ver sus duelos</p>
+        <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span data-i18n="hint_rank">Toca un piloto para ver sus duelos</span></p>
         <ol class="rank__list" id="rank-list"></ol>
         <div class="rank__foot">
           <p class="rank__count" id="rank-count" aria-live="polite"></p>
@@ -437,22 +439,22 @@
     </section>
 
     <section id="sorpresas" class="card ds-glass-card ds-glass-card--mid surprises" aria-labelledby="sorpresas-title">
-      <h2 id="sorpresas-title">Sorpresas</h2>
+      <h2 id="sorpresas-title" data-i18n="surprises_h2">Sorpresas</h2>
       <ol>
         <li class="surprise surprise--chart">
           <div class="surprise__copy">
             <p class="surprise__num mono" style="margin: 0">01</p>
-            <h3>La clasificación no predice la carrera</h3>
+            <h3 data-i18n="s1_h3">La clasificación no predice la carrera</h3>
             <!-- Both sentences are written by the script from rankings.json (qualifying, race). -->
             <p class="surprise__text" id="slope-text"></p>
-            <p class="surprise__small">El gráfico muestra el top 10 de cada ranking. Las líneas unen a quien aparece en los dos; en gris, quien solo aparece en uno.</p>
-            <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg>Toca un nombre del gráfico</p>
+            <p class="surprise__small" data-i18n="s1_small">El gráfico muestra el top 10 de cada ranking. Las líneas unen a quien aparece en los dos; en gris, quien solo aparece en uno.</p>
+            <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span data-i18n="hint_slope">Toca un nombre del gráfico</span></p>
             <p class="slope__info" id="slope-info" aria-live="polite"></p>
           </div>
-          <div class="slope" id="slope" role="group" aria-label="Top 10 de clasificación y top 10 de carrera">
-            <p class="slope__head slope__head--q mono" aria-hidden="true">CLASIFICACIÓN</p>
+          <div class="slope" id="slope" role="group" aria-label="Top 10 de clasificación y top 10 de carrera" data-i18n-attr="aria-label:slope_label">
+            <p class="slope__head slope__head--q mono" aria-hidden="true" data-i18n="slope_q">CLASIFICACIÓN</p>
             <span aria-hidden="true"></span>
-            <p class="slope__head mono" aria-hidden="true">CARRERA</p>
+            <p class="slope__head mono" aria-hidden="true" data-i18n="slope_r">CARRERA</p>
             <div class="slope__col slope__col--q" id="slope-q"></div>
             <svg id="slope-svg" aria-hidden="true" preserveAspectRatio="none"></svg>
             <div class="slope__col" id="slope-r"></div>
@@ -465,13 +467,13 @@
           <!-- 55 of 57, 19 of 24 (in 2024) and 39 years: notebooks/02_best_driver.ipynb,
                section 9, markdown cell "### Final conclusions" (cell id 7fc2a47c), list
                "Surprises", first item. They are not in the exported JSON files. -->
-          <p class="surprise__text">En Williams ganó 55 de sus 57 duelos de clasificación y en 2024 superó a Hamilton en 19 de 24. Ese Hamilton, sin embargo, tenía 39 años y disputaba su última temporada en Mercedes.</p>
+          <p class="surprise__text" data-i18n="s2_text">En Williams ganó 55 de sus 57 duelos de clasificación y en 2024 superó a Hamilton en 19 de 24. Ese Hamilton, sin embargo, tenía 39 años y disputaba su última temporada en Mercedes.</p>
         </li>
         <li class="surprise">
           <p class="surprise__num mono">03</p>
           <!-- Share: key_figures.json (false_duels_pct). Clark: robustness.json
                (old_teammate_rule → main). -->
-          <h3 id="false-title">Una parte de los duelos no era entre compañeros</h3>
+          <h3 id="false-title" data-i18n="s3_h3">Una parte de los duelos no era entre compañeros</h3>
           <p class="surprise__text" id="false-text"></p>
         </li>
       </ol>
@@ -479,13 +481,13 @@
 
     <section id="informe" class="card ds-glass-card ds-glass-card--mid report" aria-labelledby="informe-title">
       <div class="report__copy">
-        <h2 id="informe-title">El informe completo</h2>
-        <p>Las diez decisiones del estudio, cómo funciona la puntuación Elo, las comprobaciones de cada decisión y los rankings completos.</p>
+        <h2 id="informe-title" data-i18n="report_h2">El informe completo</h2>
+        <p data-i18n="report_p">Las diez decisiones del estudio, cómo funciona la puntuación Elo, las comprobaciones de cada decisión y los rankings completos.</p>
       </div>
-      <a class="ds-btn ds-btn--accent" href="report.html">Leer el informe completo →</a>
+      <a class="ds-btn ds-btn--accent" href="report.html" data-i18n="report_btn">Leer el informe completo →</a>
     </section>
 
-    <footer class="page-footer">
+    <footer class="page-footer" data-i18n="footer">
       Datos: <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB (CC BY 4.0)</a> · Proyecto personal, sin relación con la Fórmula 1
     </footer>
   </main>
@@ -497,28 +499,199 @@
   (function () {
     "use strict";
 
-    // ---------- Formatting (Spanish) ----------
-    var NBSP = " ";
-    function ord(n) { return n + ".º"; }
-    function pct(part, whole) { return Math.round(part / whole * 100); }
-    function oneDecimal(v) { return v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
-    var NUMBER_WORDS = { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez" };
+    // ---------- English texts of the HTML (data-i18n keys) ----------
+    // The HTML is in Spanish, the original; nav.js (SiteNav.translatePage) swaps these in
+    // for English and puts the Spanish back from the HTML. Wording reused from the markdown
+    // cells of notebook 02 where the text comes from them.
+    var HTML_EN = {
+      doc_title: "Drivers · Still Point Lab",
+      meta_desc: "Who is the best Formula 1 driver once you remove the effect of the car? A ranking based on duels between teammates, 1950–2026.",
+      toc_label: "On this page",
+      toc_path: "The path",
+      toc_rules: "The rules",
+      toc_ranking: "The ranking",
+      toc_surprises: "Surprises",
+      toc_report: "Full report →",
+      hero_label: "DRIVERS<span data-fill='years'></span>",
+      h1: "Who is the best driver once you remove the effect of the car?",
+      lead: "In Formula 1, the car weighs more than the driver in the result, as the <a href='../teams/'>Teams</a> section shows. That is why wins and titles cannot be used to compare drivers with each other. Each driver has to be compared with someone who drove exactly the same car.",
+      load_error: "The page data could not be loaded. If you opened it as a file, serve it with a local server (for example, <code>uv run python -m http.server</code>).",
 
-    // Surname for "Russell ganó 39 de 68": drops "Jr." and keeps particles ("de la Rosa").
+      path_h2: "The path",
+      path_steps:
+        "<li><div class='steps__rail' aria-hidden='true'><span class='steps__num mono'>01</span><span class='steps__line'></span></div>" +
+          "<div class='steps__body'><p class='steps__q'>To measure the driver, the car has to be taken out of the equation.</p><p class='steps__a'>The only fair comparison is with whoever drove the same car: their teammate.</p></div></li>" +
+        "<li><div class='steps__rail' aria-hidden='true'><span class='steps__num mono'>02</span><span class='steps__line'></span></div>" +
+          "<div class='steps__body'><p class='steps__q'>In the early years, different teams bought the same chassis and the same engine.</p><p class='steps__a'>That is why only a driver of the same entrant counts as a teammate.</p></div></li>" +
+        "<li><div class='steps__rail' aria-hidden='true'><span class='steps__num mono'>03</span><span class='steps__line'></span></div>" +
+          "<div class='steps__body'><p class='steps__q'>Beating an uncompetitive teammate does not prove the same as beating a very fast one.</p><p class='steps__a'>Each duel is scored with the Elo rating, the one used in chess: the stronger the rival, the more points a win earns.</p></div></li>" +
+        "<li><div class='steps__rail' aria-hidden='true'><span class='steps__num mono'>04</span><span class='steps__line'></span></div>" +
+          "<div class='steps__body'><p class='steps__q'>A single season may come down to luck or to a weak teammate.</p><p class='steps__a'>Each driver is rated by their best five-season stretch, counting only the seasons raced.</p></div></li>" +
+        "<li><div class='steps__rail' aria-hidden='true'><span class='steps__num mono'>05</span><span class='steps__line'></span></div>" +
+          "<div class='steps__body'><p class='steps__q'>Qualifying measures one-lap pace. The race adds the start, overtaking, tyre management and reliability.</p><p class='steps__a'>That is why there is a ranking for each, and an overall ranking that combines both.</p></div></li>",
+
+      rules_h2: "The rules",
+      rules_grid:
+        "<div class='rule'><p class='rule__tag mono'>DUELS</p><p class='rule__title'>Same entrant</p><p class='rule__text'>Same team, same engine and same tyres in that race.</p></div>" +
+        "<div class='rule'><p class='rule__tag mono'>SCORING</p><p class='rule__title'>Elo rating</p><p class='rule__text'>Each duel adds or takes away points depending on the rival's strength.</p></div>" +
+        "<div class='rule'><p class='rule__tag mono'>STRETCH</p><p class='rule__title'>Best five-season average</p><p class='rule__text'>It rewards consistency, not an isolated year. If the driver did not race in some year, the stretch covers more calendar years.</p></div>" +
+        "<div class='rule'><p class='rule__tag mono'>MINIMUM</p><p class='rule__title'>30 races</p><p class='rule__text'>With fewer, the rating is not yet stable.</p></div>" +
+        "<div class='rule'><p class='rule__tag mono'>RACE</p><p class='rule__title'>Only duels with a clear winner</p><p class='rule__text'>A retirement caused by a failure does not count; one caused by a driver error does.</p></div>" +
+        "<div class='rule'><p class='rule__tag mono'>EXCLUDED</p><p class='rule__title'>The Indianapolis 500</p><p class='rule__text'>It counted towards the championship, but it was raced with different cars and different teams.</p></div>",
+      limits_h3: "What this study cannot measure",
+      limits_list:
+        "<li><p class='limits__title'>Team orders</p><p class='limits__text'>If the team asks a driver to let their teammate past, the duel does not show who was faster. The data does not record those orders.</p></li>" +
+        "<li><p class='limits__title'>Cars not entirely equal</p><p class='limits__text'>Within the same team, one driver may get new parts first or race with a different strategy.</p></li>" +
+        "<li><p class='limits__title'>Less race data</p><p class='limits__text'>Only <span data-fill='race-share'>part</span> of race duels have a clear winner. That is why the race ranking is less stable than the qualifying one.</p></li>",
+
+      ranking_h2: "The ranking",
+      tab_combined: "Overall",
+      tab_qualifying: "Qualifying",
+      tab_race: "Race",
+      hint_rank: "Tap a driver to see their duels",
+
+      surprises_h2: "Surprises",
+      s1_h3: "Qualifying does not predict the race",
+      s1_small: "The chart shows the top 10 of each ranking. Lines join the drivers who appear in both; in grey, those who appear in only one.",
+      hint_slope: "Tap a name in the chart",
+      slope_label: "Qualifying top 10 and race top 10",
+      slope_q: "QUALIFYING",
+      slope_r: "RACE",
+      // Cell 108, "Surprises", first item (55 of 57; 19 of 24 in 2024; 39).
+      s2_text: "At Williams, Russell won 55 of 57 qualifying duels, and in 2024 beat Hamilton in 19 of 24. That Hamilton, however, was 39 and in a final season with Mercedes.",
+      s3_h3: "Part of the duels were not between teammates",
+
+      report_h2: "The full report",
+      report_p: "The ten decisions of the study, how the Elo rating works, the checks of each decision and the complete rankings.",
+      report_btn: "Read the full report →",
+      footer: "Data: <a href='https://github.com/f1db/f1db' target='_blank' rel='noopener'>F1DB (CC BY 4.0)</a> · A personal project, not affiliated with Formula 1"
+    };
+
+    // ---------- Language ----------
+    // On "sitenav:langchange" nav.js swaps the HTML texts first (its listener was
+    // registered first, in translatePage); then onLang writes the script's texts again.
+    function pickLang(l) { return l === "en" ? "en" : "es"; }
+    var lang = pickLang(window.SiteNav ? window.SiteNav.lang : "es");
+    if (window.SiteNav) window.SiteNav.translatePage({ en: HTML_EN });
+    var onLang = [];
+    document.addEventListener("sitenav:langchange", function (e) {
+      lang = pickLang(e.detail.lang);
+      onLang.forEach(function (fn) {
+        try { fn(); } catch (err) { console.error(err); }
+      });
+    });
+
+    // ---------- Numbers in each language's style: 2,5 / 2.5 · 2.100 / 2,100 · 53 % / 53% · 1.º / 1st ----------
+    var NBSP = " ";
+    var NUM = {
+      es: { dec: ",", group: ".", pct: NBSP + "%" },
+      en: { dec: ".", group: ",", pct: "%" }
+    };
+    function fInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NUM[lang].group); }
+    function oneDecimal(v) { return v.toFixed(1).replace(".", NUM[lang].dec); }
+    function pctText(p) { return p + NUM[lang].pct; }
+    function ord(n) {
+      if (lang === "es") return n + ".º";
+      var t = n % 100, u = n % 10;
+      return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th");
+    }
+    function pct(part, whole) { return Math.round(part / whole * 100); }
+
+    // ---------- Texts written by the script, in both languages ----------
+    // Glossary (es → en): clasificación = qualifying; carrera = race; compañero de equipo =
+    // teammate; equipo inscrito = entrant; duelo = duel; mejor etapa de cinco temporadas =
+    // best five-season stretch; compañero más duro = toughest teammate; duelos falsos =
+    // false duels; ranking general = overall ranking.
+    var STR = {
+      es: {
+        // "algo más de la mitad (53 %)": words for the share, the exact figure in brackets.
+        share: function (p) {
+          var exact = " (" + pctText(p) + ")";
+          if (p >= 48 && p <= 52) return "la mitad" + exact;
+          if (p > 52 && p < 60) return "algo más de la mitad" + exact;
+          if (p >= 40 && p < 48) return "algo menos de la mitad" + exact;
+          return "el " + pctText(p);
+        },
+        oneIn: { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez" },
+        falseTitle: function (w) { return "Uno de cada " + w + " duelos no era entre compañeros"; },
+        falseText: function (p) { return "Al revisar los datos, el " + pctText(p) + " de los duelos enfrentaba a pilotos de equipos distintos que solo compartían modelo de coche."; },
+        clarkText: function (name, a, b) { return " Al descartarlos, " + name + " pasa del " + a + " al " + b + " puesto."; },
+        notes: {
+          combined: "Posición media en los rankings de clasificación y de carrera (menos es mejor).",
+          qualifying: "Puntuación Elo de su mejor etapa de cinco temporadas, solo con duelos de clasificación.",
+          race: "Puntuación Elo de su mejor etapa de cinco temporadas, solo con duelos de carrera con un ganador claro."
+        },
+        detailNotes: {
+          combined: "Duelos ganados a sus compañeros de equipo en toda su trayectoria. En carrera solo cuentan los duelos con un ganador claro.",
+          qualifying: "Duelos de clasificación ganados a sus compañeros de equipo en toda su trayectoria. La mejor etapa son las cinco temporadas disputadas que dan su puntuación; si no corrió algún año, abarca más años de calendario. El compañero más duro es aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos.",
+          race: "Duelos de carrera con un ganador claro, ganados a sus compañeros de equipo en toda su trayectoria. La mejor etapa son las cinco temporadas disputadas que dan su puntuación; si no corrió algún año, abarca más años de calendario. El compañero más duro es aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos."
+        },
+        labels: { quali: "CLASIFICACIÓN", race: "CARRERA", total: "TOTAL", won: "DUELOS GANADOS", stretch: "MEJOR ETAPA", rival: "COMPAÑERO MÁS DURO" },
+        duels: function (won, total, p) { return won + " de " + total + " · " + p; },
+        rival: function (rival, surname, won, total) { return rival + " · " + surname + " ganó " + won + " de " + total; },
+        noRival: "Ningún compañero con 10 duelos o más",
+        rowGeneral: function (name, value) { return name + ", posición media " + value; },
+        rowElo: function (pos, name, value) { return pos + ", " + name + ", " + value + " puntos Elo"; },
+        count: function (n, total) { return "Se muestran " + n + " de " + total + " pilotos."; },
+        moreTop: function (n) { return "Ver solo los " + n + " primeros"; },
+        moreAll: function (n) { return "Ver la lista completa (" + n + ")"; },
+        sameNone: "Ningún piloto del top 10 de clasificación ocupa el mismo puesto en el de carrera.",
+        sameOne: "Solo un piloto del top 10 de clasificación ocupa el mismo puesto en el de carrera.",
+        sameMany: function (n) { return "Solo " + n + " pilotos del top 10 de clasificación ocupan el mismo puesto en el de carrera."; },
+        clearest: function (name, q, r) { return " " + name + " es el caso más claro: " + q + " a una vuelta y " + r + " en carrera."; },
+        inRanking: function (pos, which) { return pos + " en " + which; },
+        outside: function (which) { return "fuera del ranking de " + which; },
+        quali: "clasificación", race: "carrera"
+      },
+      en: {
+        share: function (p) {
+          var exact = " (" + pctText(p) + ")";
+          if (p >= 48 && p <= 52) return "half" + exact;
+          if (p > 52 && p < 60) return "just over half" + exact;
+          if (p >= 40 && p < 48) return "just under half" + exact;
+          return pctText(p);
+        },
+        oneIn: { 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten" },
+        // Cell 108: "1 in 5 duels (21%) was between different teams running the same car".
+        falseTitle: function (w) { return "One in " + w + " duels was not between teammates"; },
+        falseText: function (p) { return "On checking the data, " + pctText(p) + " of duels were between drivers of different teams who only shared the same car model."; },
+        clarkText: function (name, a, b) { return " Once those duels are removed, " + name + " drops from " + a + " to " + b + "."; },
+        notes: {
+          combined: "Average position in the qualifying and race rankings (lower is better).",
+          qualifying: "Elo rating of the best five-season stretch, qualifying duels only.",
+          race: "Elo rating of the best five-season stretch, only race duels with a clear winner."
+        },
+        detailNotes: {
+          combined: "Duels won against teammates over the whole career. In races, only duels with a clear winner count.",
+          qualifying: "Qualifying duels won against teammates over the whole career. The best stretch is the five seasons raced that give the rating; if the driver did not race in some year, it covers more calendar years. The toughest teammate is the one beaten least often, among those with at least 10 duels.",
+          race: "Race duels with a clear winner, won against teammates over the whole career. The best stretch is the five seasons raced that give the rating; if the driver did not race in some year, it covers more calendar years. The toughest teammate is the one beaten least often, among those with at least 10 duels."
+        },
+        labels: { quali: "QUALIFYING", race: "RACE", total: "TOTAL", won: "DUELS WON", stretch: "BEST STRETCH", rival: "TOUGHEST TEAMMATE" },
+        duels: function (won, total, p) { return won + " of " + total + " · " + p; },
+        rival: function (rival, surname, won, total) { return rival + " · " + surname + " won " + won + " of " + total; },
+        noRival: "No teammate with 10 duels or more",
+        rowGeneral: function (name, value) { return name + ", average position " + value; },
+        rowElo: function (pos, name, value) { return pos + ", " + name + ", " + value + " Elo points"; },
+        count: function (n, total) { return "Showing " + n + " of " + total + " drivers."; },
+        moreTop: function (n) { return "Show only the top " + n; },
+        moreAll: function (n) { return "Show the full list (" + n + ")"; },
+        sameNone: "No driver in the qualifying top 10 holds the same place in the race ranking.",
+        sameOne: "Only one driver in the qualifying top 10 holds the same place in the race ranking.",
+        sameMany: function (n) { return "Only " + n + " drivers in the qualifying top 10 hold the same place in the race ranking."; },
+        clearest: function (name, q, r) { return " " + name + " is the clearest case: " + q + " over one lap and " + r + " in races."; },
+        inRanking: function (pos, which) { return pos + " in " + which; },
+        outside: function (which) { return "outside the " + which + " ranking"; },
+        quali: "qualifying", race: "race"
+      }
+    };
+    function T(key) { return STR[lang][key]; }
+
+    // Surname for "Russell won 39 of 68": drops "Jr." and keeps particles ("de la Rosa").
     function surname(full) {
       var words = full.replace(/\s+(Jr|Sr)\.?$/, "").split(" ");
       var i = words.length - 1;
       while (i > 1 && /^(de|da|di|del|la|van|von|der|dos)$/.test(words[i - 1])) i--;
       return words.slice(i).join(" ");
-    }
-
-    // "algo más de la mitad (53 %)": words for the share, the exact figure in brackets.
-    function shareInWords(p) {
-      var exact = " (" + p + NBSP + "%)";
-      if (p >= 48 && p <= 52) return "la mitad" + exact;
-      if (p > 52 && p < 60) return "algo más de la mitad" + exact;
-      if (p >= 40 && p < 48) return "algo menos de la mitad" + exact;
-      return "el " + p + NBSP + "%";
     }
 
     function el(tag, attrs, children) {
@@ -593,50 +766,42 @@
       // Details by driver and session: details.qualifying["george-russell"].
       var details = { qualifying: {}, race: {} };
       drivers.forEach(function (d) { details[d.session][d.driver] = d; });
-
-      // ---------- Hero and limits ----------
-      fill("years", " · " + key.first_year + "–" + key.last_year);
+      var russell = rankings.combined.filter(function (r) { return r.driver === "george-russell"; })[0];
+      var clark = robustness.filter(function (r) { return r.driver === "jim-clark"; })[0];
       var rd = retirements.race_duels;
-      fill("race-share", shareInWords(pct(rd.with_winner, rd.all_duels)));
+
+      // Texts with numbers. Again after a language change: nav.js has just rebuilt the
+      // paragraphs that hold the [data-fill] spans.
+      function texts() {
+        // ---------- Hero and limits ----------
+        fill("years", " · " + key.first_year + "–" + key.last_year);
+        fill("race-share", T("share")(pct(rd.with_winner, rd.all_duels)));
+
+        // ---------- Surprise 02: Russell's place in the general ranking ----------
+        if (russell) {
+          fill("russell-name", russell.name);
+          fill("russell-pos", ord(russell.position));
+        }
+
+        // ---------- Surprise 03: duels between drivers of different entrants ----------
+        var oneIn = Math.round(100 / key.false_duels_pct);
+        if (T("oneIn")[oneIn]) document.getElementById("false-title").textContent = T("falseTitle")(T("oneIn")[oneIn]);
+        var text = T("falseText")(Math.round(key.false_duels_pct));
+        if (clark) text += T("clarkText")(clark.name, ord(clark.old_teammate_rule), ord(clark.main));
+        document.getElementById("false-text").textContent = text;
+      }
+      texts();
+      onLang.push(texts);
 
       renderRanking(rankings, details, key);
       renderSlope(rankings);
-
-      // ---------- Surprise 02: Russell's place in the general ranking ----------
-      var russell = rankings.combined.filter(function (r) { return r.driver === "george-russell"; })[0];
-      if (russell) {
-        fill("russell-name", russell.name);
-        fill("russell-pos", ord(russell.position));
-      }
-
-      // ---------- Surprise 03: duels between drivers of different entrants ----------
-      var falsePct = Math.round(key.false_duels_pct);
-      var oneIn = Math.round(100 / key.false_duels_pct);
-      if (NUMBER_WORDS[oneIn]) {
-        document.getElementById("false-title").textContent = "Uno de cada " + NUMBER_WORDS[oneIn] + " duelos no era entre compañeros";
-      }
-      var clark = robustness.filter(function (r) { return r.driver === "jim-clark"; })[0];
-      var text = "Al revisar los datos, el " + falsePct + NBSP + "% de los duelos enfrentaba a pilotos de equipos distintos que solo compartían modelo de coche.";
-      if (clark) text += " Al descartarlos, " + clark.name + " pasa del " + ord(clark.old_teammate_rule) + " al " + ord(clark.main) + " puesto.";
-      document.getElementById("false-text").textContent = text;
-
       syncToc();
     }
 
     // ---------- The ranking ----------
     function renderRanking(rankings, details, key) {
       var TOP = 20;
-      var NOTES = {
-        combined: "Posición media en los rankings de clasificación y de carrera (menos es mejor).",
-        qualifying: "Puntuación Elo de su mejor etapa de cinco temporadas, solo con duelos de clasificación.",
-        race: "Puntuación Elo de su mejor etapa de cinco temporadas, solo con duelos de carrera con un ganador claro."
-      };
       var TOTALS = { combined: key.drivers_combined, qualifying: key.drivers_qualifying, race: key.drivers_race };
-      var DETAIL_NOTES = {
-        combined: "Duelos ganados a sus compañeros de equipo en toda su trayectoria. En carrera solo cuentan los duelos con un ganador claro.",
-        qualifying: "Duelos de clasificación ganados a sus compañeros de equipo en toda su trayectoria. La mejor etapa son las cinco temporadas disputadas que dan su puntuación; si no corrió algún año, abarca más años de calendario. El compañero más duro es aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos.",
-        race: "Duelos de carrera con un ganador claro, ganados a sus compañeros de equipo en toda su trayectoria. La mejor etapa son las cinco temporadas disputadas que dan su puntuación; si no corrió algún año, abarca más años de calendario. El compañero más duro es aquel al que ganó en menor proporción, entre los que tuvo al menos 10 duelos."
-      };
 
       var state = { tab: "combined", all: false, open: null };
       var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -676,30 +841,28 @@
         ]);
       }
 
-      function duelText(won, duels) { return won + " de " + duels + " · " + pct(won, duels) + NBSP + "%"; }
+      function duelText(won, duels) { return T("duels")(fInt(won), fInt(duels), pctText(pct(won, duels))); }
 
       function detailFor(tab, row) {
-        var parts;
+        var parts, L = T("labels");
         if (tab === "combined") {
           var q = details.qualifying[row.driver], r = details.race[row.driver];
           var won = q.won + r.won, duels = q.duels + r.duels;
           parts = [
-            block("CLASIFICACIÓN", duelText(q.won, q.duels), q.won / q.duels),
-            block("CARRERA", duelText(r.won, r.duels), r.won / r.duels),
-            block("TOTAL", duelText(won, duels), won / duels, true)
+            block(L.quali, duelText(q.won, q.duels), q.won / q.duels),
+            block(L.race, duelText(r.won, r.duels), r.won / r.duels),
+            block(L.total, duelText(won, duels), won / duels, true)
           ];
         } else {
           var d = details[tab][row.driver];
-          var rival = d.rival
-            ? d.rival_name + " · " + surname(d.name) + " ganó " + d.rival_won + " de " + d.rival_duels
-            : "Ningún compañero con 10 duelos o más";
+          var rival = d.rival ? T("rival")(d.rival_name, surname(d.name), d.rival_won, d.rival_duels) : T("noRival");
           parts = [
-            block("DUELOS GANADOS", duelText(d.won, d.duels), d.won / d.duels),
-            block("MEJOR ETAPA", d.first_year + "–" + d.last_year, null),
-            block("COMPAÑERO MÁS DURO", rival, null)
+            block(L.won, duelText(d.won, d.duels), d.won / d.duels),
+            block(L.stretch, d.first_year + "–" + d.last_year, null),
+            block(L.rival, rival, null)
           ];
         }
-        parts.push(el("p", { "class": "detail__note", text: DETAIL_NOTES[tab] }));
+        parts.push(el("p", { "class": "detail__note", text: T("detailNotes")[tab] }));
         return parts;
       }
 
@@ -715,10 +878,8 @@
         shown.forEach(function (row) {
           var open = state.open === row.driver;
           var id = "detail-" + tab + "-" + row.driver;
-          var value = isGeneral ? oneDecimal(row.avg_position) : String(Math.round(row.elo));
-          var label = isGeneral
-            ? row.name + ", posición media " + value
-            : ordText(row.position) + " " + row.name + ", " + value + " puntos Elo";
+          var value = isGeneral ? oneDecimal(row.avg_position) : fInt(row.elo);
+          var label = isGeneral ? T("rowGeneral")(row.name, value) : T("rowElo")(ord(row.position), row.name, value);
 
           var btn = el("button", { type: "button", "class": "rank__btn", "aria-expanded": String(open), "aria-controls": id, "aria-label": label }, [
             isGeneral ? null : el("span", { "class": "rank__pos mono", text: String(row.position) }),
@@ -751,13 +912,11 @@
           list.appendChild(li);
         });
 
-        note.textContent = NOTES[tab];
-        count.textContent = "Se muestran " + shown.length + " de " + TOTALS[tab] + " pilotos.";
+        note.textContent = T("notes")[tab];
+        count.textContent = T("count")(shown.length, TOTALS[tab]);
         more.hidden = rows.length <= TOP;
-        more.textContent = state.all ? "Ver solo los " + TOP + " primeros" : "Ver la lista completa (" + rows.length + ")";
+        more.textContent = state.all ? T("moreTop")(TOP) : T("moreAll")(rows.length);
       }
-
-      function ordText(n) { return n + ".º,"; }
 
       // Drawn, not a "▾" character: Saira has no such glyph.
       function chevron() {
@@ -802,6 +961,7 @@
         if (!state.all) document.getElementById("ranking").scrollIntoView();
       });
 
+      onLang.push(drawList);   // keeps the open row open
       selectTab("combined");
     }
 
@@ -820,19 +980,11 @@
       // The text: how many of the qualifying top 10 hold the same place in the race
       // ranking, and the driver in both top 10s who gains the most places.
       var same = qTop.filter(function (d) { return rPos[d.driver] === d.position; }).length;
-      var first = same === 0 ? "Ningún piloto del top 10 de clasificación ocupa el mismo puesto en el de carrera."
-        : same === 1 ? "Solo un piloto del top 10 de clasificación ocupa el mismo puesto en el de carrera."
-        : "Solo " + same + " pilotos del top 10 de clasificación ocupan el mismo puesto en el de carrera.";
       var clearest = null;
       both.forEach(function (id) {
         var gain = qPos[id] - rPos[id];
         if (gain > 0 && (!clearest || gain > clearest.gain)) clearest = { id: id, gain: gain };
       });
-      var text = first;
-      if (clearest) {
-        text += " " + names[clearest.id] + " es el caso más claro: " + ord(qPos[clearest.id]) + " a una vuelta y " + ord(rPos[clearest.id]) + " en carrera.";
-      }
-      document.getElementById("slope-text").textContent = text;
 
       var colQ = document.getElementById("slope-q");
       var colR = document.getElementById("slope-r");
@@ -842,8 +994,8 @@
       var picked = clearest ? clearest.id : null;
       var buttons = [];
 
-      function where(pos, ranking) {
-        return pos ? ord(pos) + " en " + ranking : "fuera del ranking de " + ranking;
+      function where(pos, which) {
+        return pos ? T("inRanking")(ord(pos), which) : T("outside")(which);
       }
 
       function label(d, side) {
@@ -851,11 +1003,10 @@
         var num = el("span", { "class": "mono", text: String(d.position) });
         var name = el("span", { text: d.name });
         var btn = el("button", {
-          type: "button", "class": "slope__name" + (solo ? " is-solo" : ""), "data-driver": d.driver,
-          "aria-label": d.name + ", " + ord(d.position) + " en " + (side === "q" ? "clasificación" : "carrera")
+          type: "button", "class": "slope__name" + (solo ? " is-solo" : ""), "data-driver": d.driver
         }, side === "q" ? [name, num] : [num, name]);
         btn.addEventListener("click", function () { pick(picked === d.driver ? null : d.driver); });
-        buttons.push(btn);
+        buttons.push({ node: btn, d: d, side: side });
         return btn;
       }
 
@@ -877,9 +1028,20 @@
         return { id: id, node: line, up: rPos[id] < qPos[id] };
       });
 
+      // Everything with words: the sentence, the names' labels and the picked driver.
+      function texts() {
+        var text = same === 0 ? T("sameNone") : same === 1 ? T("sameOne") : T("sameMany")(same);
+        if (clearest) text += T("clearest")(names[clearest.id], ord(qPos[clearest.id]), ord(rPos[clearest.id]));
+        document.getElementById("slope-text").textContent = text;
+        buttons.forEach(function (b) {
+          b.node.setAttribute("aria-label", b.d.name + ", " + T("inRanking")(ord(b.d.position), b.side === "q" ? T("quali") : T("race")));
+        });
+        info.textContent = picked ? names[picked] + ": " + where(qPos[picked], T("quali")) + " · " + where(rPos[picked], T("race")) : "";
+      }
+
       function pick(id) {
         picked = id;
-        buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.driver === id)); });
+        buttons.forEach(function (b) { b.node.setAttribute("aria-pressed", String(b.d.driver === id)); });
         lines.forEach(function (l) {
           var sel = l.id === id;
           // As in the mockup: coral for the picked driver and for those who rise in the race
@@ -889,9 +1051,10 @@
           l.node.style.opacity = id && !sel ? "0.3" : "1";
           if (sel) svg.appendChild(l.node);   // drawn last, on top
         });
-        info.textContent = id ? names[id] + ": " + where(qPos[id], "clasificación") + " · " + where(rPos[id], "carrera") : "";
+        texts();
       }
 
+      onLang.push(texts);
       pick(picked);
     }
   })();

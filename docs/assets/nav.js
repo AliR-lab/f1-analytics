@@ -143,7 +143,8 @@
 
   // Rule for the whole site: a saved choice is used if this page has it; otherwise
   // English, without overwriting the choice; with no choice, the browser language.
-  // A page not written in English (Drivers is Spanish only) falls back to its first language.
+  // A page not written in English (none today: every page lists "en" in data-langs)
+  // falls back to the first language in its data-langs.
   var fallbackLang = pageLangs.indexOf("en") !== -1 ? "en" : pageLangs[0];
 
   function resolveLang() {
