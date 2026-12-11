@@ -631,6 +631,54 @@
   narrowMQ.addEventListener("change", watchDock);
   onLang(function () { if (dockPill) { var p = dockPill; setDock(p, false, false); setDock(p, true, false); } });
 
+  // -- The day/night switch at the start: a second control for the bar's theme
+  //    button. Same setting, through nav.js (SiteNav.setTheme: localStorage and the
+  //    "sitenav:themechange" event, which either control fires), so both stay in step.
+  var themeSwitch = document.querySelector(".theme-switch");
+  function syncSwitch() {
+    if (themeSwitch) themeSwitch.setAttribute("aria-checked", html.dataset.theme === "dark" ? "true" : "false");
+  }
+  if (themeSwitch) {
+    themeSwitch.addEventListener("click", function () {
+      if (window.SiteNav) window.SiteNav.setTheme(html.dataset.theme === "dark" ? "light" : "dark");
+    });
+    document.addEventListener("sitenav:themechange", syncSwitch);
+    syncSwitch();
+  }
+
+  // -- Phones, at the start: the background photo scaled so the circuit (x 419–1828,
+  //    y 1751–2408 in the 2160 × 3840 photo) is the frame's width + 4%, centred on
+  //    the frame and, in height, on the stage above the title. Measured on the real
+  //    boxes (any width from 320 to 1023px, and on turning the phone). The photo
+  //    layer is fixed: placed for the top of the page.
+  var photoBox = document.querySelector(".photo");
+  var frameBox = document.querySelector(".frame");
+  var stageBox = document.querySelector(".frame__stage");
+  function placePhoto() {
+    if (!photoBox || !frameBox || !stageBox) return;
+    var f = frameBox.getBoundingClientRect(), st = stageBox.getBoundingClientRect();
+    if (!narrowMQ.matches || view !== "home" || !f.width || !st.height) { photoBox.classList.remove("is-placed"); return; }
+    var s = f.width * 1.04 / 1408;          // CSS px per photo px
+    var y = window.scrollY;
+    // The stage's room under the switch's row (its padding-top).
+    var pad = parseFloat(getComputedStyle(stageBox).paddingTop) || 0;
+    st = { top: st.top + pad, height: st.height - pad };
+    photoBox.style.setProperty("--m-w", (2160 * s).toFixed(1) + "px");
+    photoBox.style.setProperty("--m-left", (f.left + f.width / 2 - (419 + 1408 / 2) * s).toFixed(1) + "px");
+    photoBox.style.setProperty("--m-top", (st.top + y + st.height / 2 - (1751 + 656 / 2) * s).toFixed(1) + "px");
+    photoBox.classList.add("is-placed");
+  }
+  onView(function () { requestAnimationFrame(placePhoto); });
+  if ("ResizeObserver" in window && frameBox && stageBox) {
+    var photoRO = new ResizeObserver(function () { placePhoto(); });
+    photoRO.observe(frameBox);
+    photoRO.observe(stageBox);
+    // The row of cards above it: when its texts arrive it grows, and moves the frame.
+    var minisRow = document.querySelector(".minis");
+    if (minisRow) photoRO.observe(minisRow);
+  }
+  window.addEventListener("resize", placePhoto);
+
   // ---------- 8. Photo: the other theme's version, once the page has loaded ----------
   window.addEventListener("load", function () {
     var ready = function () { html.classList.add("bg-ready"); };

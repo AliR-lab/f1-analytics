@@ -23,7 +23,13 @@
   /* The frame's glass over the photo. */
   --frame-tint: rgba(255, 255, 255, 0.14);
   --frame-blur: blur(3px) saturate(150%);
+  /* Day ⇄ night cross-fade of the photo. */
+  --photo-fade: 0.6s;
+  /* Room the day/night switch takes at the top left of the frame (wide screens). */
+  --switch-room: 160px;
 }
+
+@media (prefers-reduced-motion: reduce) { :root { --photo-fade: 0s; } }
 
 :root[data-theme="dark"] { --caption-bg: rgba(34, 34, 42, 0.40); --frame-tint: rgba(34, 34, 42, 0.18); }
 
@@ -90,7 +96,7 @@
   background-repeat: no-repeat;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--ds-dur-slow) var(--ds-ease), visibility 0s linear var(--ds-dur-slow);
+  transition: opacity var(--photo-fade) ease, visibility 0s linear var(--photo-fade);
 }
 
 /* Where an edge of the photo is on screen, it fades into the page colour (= the
@@ -101,8 +107,15 @@
 :root[data-theme="dark"] .photo__layer--dark {
   opacity: 1;
   visibility: visible;
-  transition: opacity var(--ds-dur-slow) var(--ds-ease), visibility 0s;
+  transition: opacity var(--photo-fade) ease, visibility 0s;
 }
+
+/* A true cross-fade (both layers fading at once let the plain page show through
+   halfway): only the night layer, on top, fades in or out; the day layer under it
+   stays whole meanwhile: it appears at once, and leaves only once the night layer
+   covers it. */
+.photo__layer--light { transition: opacity 0s linear var(--photo-fade), visibility 0s linear var(--photo-fade); }
+:root:not([data-theme="dark"]) .photo__layer--light { transition: none; }
 
 /* Never larger than its real pixels: 1x screens get the 1920px copy. The other
    theme's photo is downloaded after the page has loaded (.bg-ready), so the first
@@ -198,6 +211,65 @@
 
 .ds-page .caption a { color: inherit; text-decoration-color: var(--ds-accent); }
 :root:not([data-view="home"]) .caption { display: none; }
+
+/* Day/night switch (start only): a small glass track with a sun and a moon, a knob
+   that slides between them, and a short label. The whole button is the 44px target. */
+.theme-switch {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ds-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:root:not([data-view="home"]) .theme-switch { display: none; }
+.theme-switch:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+.theme-switch__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 58px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--ds-btn-ring);
+  border-radius: 999px;
+  background: var(--ds-btn-fill);
+  -webkit-backdrop-filter: var(--ds-g-blur-bubble);
+  backdrop-filter: var(--ds-g-blur-bubble);
+  box-shadow: var(--ds-elev-0);
+}
+
+.theme-switch__track svg { position: relative; width: 14px; height: 14px; }
+
+.theme-switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ds-g-solid);
+  box-shadow: var(--ds-elev-0);
+  transition: transform 0.3s var(--ds-ease);
+}
+
+/* 58 − 2 (border) − 22 (knob) − 2 × 3 (inset) = 28. */
+.theme-switch[aria-checked="true"] .theme-switch__knob { transform: translateX(28px); }
+.theme-switch__label { white-space: nowrap; text-shadow: var(--ds-glow); }
+
+@media (prefers-reduced-motion: reduce) { .theme-switch__knob { transition: none; } }
 
 /* A section opened in the frame: a glass panel. */
 .dash {
@@ -496,7 +568,8 @@
   .home__title { font-size: clamp(32px, 2.8vw, 40px); }
   .home__lead { font-size: 15.5px; }
 
-  .caption { position: absolute; top: 16px; right: 18px; max-width: calc(100% - 36px); }
+  .caption { position: absolute; top: 16px; right: 18px; max-width: calc(100% - 36px - var(--switch-room)); }
+  .theme-switch { top: 7px; left: 14px; }
 
   .dash {
     position: absolute;
@@ -564,15 +637,29 @@
     min-height: max(440px, calc(100svh - var(--bar-h) - 140px));
   }
 
-  /* The stage: the space above the text, as tall as before (the circuit at 92% of
-     the frame's width: 1408 × 656 photo px; --s = CSS px per photo px). The photo
-     itself is now the page's background, seen through the frame's glass. */
+  /* The stage: the space above the text, at least as tall as the circuit (1408 × 656
+     photo px) drawn at the frame's width + 4% (--s = CSS px per photo px), plus some
+     air, so the circuit never runs under the title. panel/core.js places the
+     page's background photo so the circuit is centred on it (.photo.is-placed). */
   .frame__stage {
-    --s: calc(100cqw * 0.92 / 1408);
+    --s: calc(100cqw * 1.04 / 1408);
     position: relative;
     flex: 1 0 auto;
-    min-height: calc(var(--s) * 656 + 40px);
+    /* The day/night switch's row on top (52px, inside the min-height: border-box),
+       so the circuit is never under it. */
+    min-height: calc(var(--s) * 656 + 32px + 52px);
+    padding-top: 52px;
   }
+
+  .photo.is-placed .photo__layer {
+    left: var(--m-left);
+    top: var(--m-top);
+    width: var(--m-w);
+    height: auto;
+    transform: none;
+  }
+
+  .theme-switch { top: 8px; left: 10px; }
 
   .frame__photo { display: none; }
 
