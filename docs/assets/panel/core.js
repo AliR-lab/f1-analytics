@@ -502,38 +502,106 @@
   onLang(fitReportButtons);
   if (document.fonts) document.fonts.ready.then(fitReportButtons);
 
-  // -- Phones: a round "Full report" button appears when the section's report pill
-  //    has scrolled off the top of the screen (the same link, always within reach).
-  var fab = document.querySelector(".fab");
-  function syncFab() {
-    if (!fab) return;
-    var dash = document.querySelector('.dash[data-view="' + view + '"]');
-    var pill = dash && dash.querySelector(".report-btn");
-    var narrow = !window.matchMedia("(min-width: 1024px)").matches;
-    // Gone = its bottom edge is above the bottom of the bar (measured, not guessed:
-    // the same answer however the page got there: scrolling, a jump, a redraw).
-    var bar = document.querySelector(".site-nav__bar");
-    var top = bar ? bar.getBoundingClientRect().bottom : 0;
-    var r = pill ? pill.getBoundingClientRect() : null;
-    var show = !!(narrow && r && r.height > 0 && r.bottom <= top);
-    if (pill) {
-      fab.href = pill.getAttribute("href");
-      var label = pill.querySelector(".report-btn__long").textContent;
-      fab.setAttribute("aria-label", label);
-      fab.title = label;
+  // -- Phones: when the section's "Full report" pill is about to scroll under the bar
+  //    (IntersectionObserver), .report-dock takes over: it starts on the pill and
+  //    folds to the right into a glass ball fixed under the bar; scrolling back up,
+  //    it unfolds onto the pill and hands back. The move is measured (FLIP): the
+  //    dock is put where it ends, sent back to where it starts with a transform,
+  //    and let go. Reduced motion: only a fade (panel.css).
+  var dock = document.querySelector(".report-dock");
+  var dockLabel = dock && dock.querySelector(".report-btn__label");
+  var narrowMQ = window.matchMedia("(max-width: 1023.98px)");
+  var dockIO = null, dockPill = null, docked = false;
+
+  function setDock(pill, on, animate) {
+    if (!dock || (docked === on && dockPill === pill)) return;
+    docked = on;
+    var flip = animate && !reduceMotion;
+    var p = pill.getBoundingClientRect();
+    dock.style.transition = "none";
+    dock.style.transform = "";
+    if (on) {
+      dockPill = pill;
+      dock.href = pill.getAttribute("href");
+      // The words the pill shows ("Informe completo", es/en/fr): the ball's name.
+      var shown = pill.classList.contains("is-short") ? ".report-btn__short" : ".report-btn__long";
+      dockLabel.textContent = pill.querySelector(shown).textContent;
+      dock.setAttribute("aria-label", pill.querySelector(".report-btn__long").textContent);
+      dock.classList.add("is-on");
+      dock.tabIndex = 0;
+      dock.setAttribute("aria-hidden", "false");
+      pill.style.visibility = "hidden";
+      if (flip) {
+        // From the pill (its size and place) to the ball.
+        dock.classList.remove("is-folded");
+        dock.style.width = p.width + "px";
+        dock.style.height = p.height + "px";
+        var a = dock.getBoundingClientRect();
+        dock.style.transform = "translate(" + (p.left - a.left) + "px," + (p.top - a.top) + "px)";
+        void dock.offsetWidth;
+        dock.style.transition = "";
+        dock.style.transform = dock.style.width = dock.style.height = "";
+      } else {
+        dock.style.transition = "";
+      }
+      dock.classList.add("is-folded");
+      return;
     }
-    fab.classList.toggle("is-shown", show);
-    fab.tabIndex = show ? 0 : -1;
-    fab.setAttribute("aria-hidden", show ? "false" : "true");
+    // Back onto the pill: the ball unfolds to the pill's size and place, then hands back.
+    var done = function () {
+      dock.removeEventListener("transitionend", end);
+      if (docked) return;   // folded again on the way back
+      dock.style.transition = "none";
+      dock.classList.remove("is-on", "is-folded");
+      dock.style.transform = dock.style.width = dock.style.height = "";
+      dock.tabIndex = -1;
+      dock.setAttribute("aria-hidden", "true");
+      pill.style.visibility = "";
+      void dock.offsetWidth;
+      dock.style.transition = "";
+      if (dockPill === pill) dockPill = null;
+    };
+    var end = function (e) { if (e.target === dock && e.propertyName === "transform") done(); };
+    if (!flip) { pill.style.visibility = ""; dock.style.transition = ""; dock.classList.remove("is-on", "is-folded"); dock.tabIndex = -1; dock.setAttribute("aria-hidden", "true"); dockPill = null; return; }
+    var b = dock.getBoundingClientRect();
+    dock.style.transition = "";
+    dock.classList.remove("is-folded");
+    dock.style.width = p.width + "px";
+    dock.style.height = p.height + "px";
+    // The dock keeps its right edge at 12px: the pill's place, relative to it.
+    var right = window.innerWidth - 12;
+    dock.style.transform = "translate(" + (p.right - right) + "px," + (p.top - b.top) + "px)";
+    dock.addEventListener("transitionend", end);
+    setTimeout(function () { if (!docked && dock.classList.contains("is-on")) done(); }, 500);
   }
 
-  // On every scroll, directly: two measurements and a class, cheap enough, and it
-  // does not depend on animation frames (passive: scrolling never waits for it).
-  function queueFab() { syncFab(); }
-  window.addEventListener("scroll", queueFab, { passive: true });
-  onView(queueFab);
-  onLang(queueFab);
-  window.addEventListener("resize", queueFab);
+  function watchDock() {
+    if (!dock) return;
+    if (dockIO) dockIO.disconnect();
+    dockIO = null;
+    // Start again folded away: a new section, or a wide screen.
+    if (dockPill) setDock(dockPill, false, false);
+    if (!narrowMQ.matches || !("IntersectionObserver" in window)) return;
+    var bar = document.querySelector(".site-nav__bar");
+    var top = Math.round(bar ? bar.getBoundingClientRect().bottom : 0);
+    html.style.setProperty("--dock-top", (top + 8) + "px");
+    dockIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var pill = e.target.querySelector(".report-btn");
+        if (!pill || e.target.closest(".dash").hidden || !e.rootBounds) return;
+        // About to leave = no longer whole, and its top already under the bar.
+        var gone = e.intersectionRatio < 1 && e.boundingClientRect.top < e.rootBounds.top;
+        setDock(pill, gone, true);
+      });
+    }, { rootMargin: -top + "px 0px 0px 0px", threshold: [0, 1] });
+    var dash = document.querySelector('.dash[data-view="' + view + '"]');
+    var side = dash && dash.querySelector(".report-btn") && dash.querySelector(".dash__side");
+    if (side) dockIO.observe(side);
+  }
+
+  onView(function () { requestAnimationFrame(watchDock); });
+  narrowMQ.addEventListener("change", watchDock);
+  onLang(function () { if (dockPill) { var p = dockPill; setDock(p, false, false); setDock(p, true, false); } });
 
   // ---------- 8. Photo: the other theme's version, once the page has loaded ----------
   window.addEventListener("load", function () {

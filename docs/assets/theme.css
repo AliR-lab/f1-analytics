@@ -323,6 +323,40 @@
   text-wrap: balance;
 }
 
+/* ---------- Elevation: one light, top left ---------- */
+/* The rim is brightest along the top, fainter down the left side, absent on the
+   right and the bottom (they face away from the light). The shadow falls down and a
+   little to the right, and grows with the piece: 0 buttons and pills (almost none,
+   a small glint of their own), 1 tiles inside a panel, 2 the cards, 3 the frame
+   (wide and soft). */
+:root {
+  --ds-elev-0: inset 0 1px 0 var(--ds-g-rim), inset 1px 0 0 var(--ds-g-sheen2), 0.5px 1px 1.5px rgba(30, 20, 25, 0.08);
+  --ds-elev-1: inset 0 1px 0 var(--ds-g-rim), inset 1px 0 0 var(--ds-g-sheen2), 1px 2px 4px -2px rgba(30, 20, 25, 0.10), 2px 6px 14px -10px rgba(30, 20, 25, 0.16);
+  --ds-elev-2: inset 0 1.5px 0 var(--ds-g-rim), inset 1px 0 0 var(--ds-g-hair), inset 0 -18px 26px -24px var(--ds-g-depth),
+    1px 2px 4px rgba(30, 20, 25, 0.05), 5px 16px 32px -16px rgba(30, 20, 25, 0.22);
+  --ds-elev-3: inset 0 1.5px 0 var(--ds-g-rim), inset 1.5px 0 0 var(--ds-g-sheen), inset 0 -30px 40px -36px var(--ds-g-depth),
+    2px 4px 10px rgba(30, 20, 25, 0.05), 14px 40px 90px -34px rgba(30, 20, 25, 0.30);
+  /* The chosen card is lit (a brighter glass, a soft inner glow); the others are
+     dimmed, as with the light turned down. */
+  --ds-g-lit: rgba(255, 255, 255, 0.72);
+  --ds-lit-glow: inset 0 0 0 1px rgba(255, 255, 255, 0.60), inset 0 0 26px rgba(255, 255, 255, 0.55);
+  --ds-dim: brightness(0.9) contrast(0.86);
+}
+
+:root[data-theme="dark"] {
+  --ds-elev-0: inset 0 1px 0 var(--ds-g-rim), inset 1px 0 0 var(--ds-g-sheen2), 0.5px 1px 2px rgba(0, 0, 0, 0.30);
+  --ds-elev-1: inset 0 1px 0 var(--ds-g-rim), inset 1px 0 0 var(--ds-g-sheen2), 1px 2px 4px -2px rgba(0, 0, 0, 0.35), 2px 8px 18px -12px rgba(0, 0, 0, 0.50);
+  --ds-elev-2: inset 0 1.5px 0 var(--ds-g-rim), inset 1px 0 0 var(--ds-g-hair), inset 0 -18px 26px -24px var(--ds-g-depth),
+    1px 2px 6px rgba(0, 0, 0, 0.22), 6px 22px 44px -18px rgba(0, 0, 0, 0.60);
+  --ds-elev-3: inset 0 1.5px 0 var(--ds-g-rim), inset 1.5px 0 0 var(--ds-g-sheen), inset 0 -30px 40px -36px var(--ds-g-depth),
+    2px 4px 12px rgba(0, 0, 0, 0.25), 16px 48px 100px -30px rgba(0, 0, 0, 0.70);
+  /* White text on the lit glass over the brightest blurred spot: 74% of this grey
+     keeps it above 4.5:1. */
+  --ds-g-lit: rgba(52, 52, 62, 0.74);
+  --ds-lit-glow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 0 26px rgba(255, 255, 255, 0.10);
+  --ds-dim: brightness(0.68);
+}
+
 /* ---------- Glass card (mockup .glass) ---------- */
 /* 1px white border, polished top edge, thin glints on the sides and the bottom, a
    soft inner shadow along the bottom, a diagonal reflection (::before: white from
@@ -340,12 +374,7 @@
   background: var(--tint);
   -webkit-backdrop-filter: var(--ds-g-blur);
   backdrop-filter: var(--ds-g-blur);
-  box-shadow:
-    inset 0 1.5px 0 var(--ds-g-rim),
-    inset 1px 0 0 var(--ds-g-hair),
-    inset 0 -1px 0 var(--ds-g-hair),
-    inset 0 -22px 30px -24px var(--ds-g-depth),
-    var(--ds-g-shadow);
+  box-shadow: var(--ds-elev-2);
   color: var(--ds-text);
 }
 
@@ -391,7 +420,7 @@
   background: var(--ds-btn-fill);
   -webkit-backdrop-filter: var(--ds-g-blur-bubble);
   backdrop-filter: var(--ds-g-blur-bubble);
-  box-shadow: inset 0 1.5px 0 var(--ds-g-rim), inset 0 -8px 12px -8px var(--ds-g-depth), var(--ds-bubble-shadow);
+  box-shadow: var(--ds-elev-0);
   color: var(--ds-text);
 }
 
@@ -466,7 +495,7 @@
   background: var(--ds-btn-fill);
   -webkit-backdrop-filter: var(--ds-g-blur-bubble);
   backdrop-filter: var(--ds-g-blur-bubble);
-  box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-bubble-shadow);
+  box-shadow: var(--ds-elev-0);
   color: var(--ds-text);
   font: inherit;
   font-size: var(--ds-text-sm);

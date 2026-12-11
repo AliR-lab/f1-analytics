@@ -172,7 +172,7 @@
           </div>
           <div class="dash__side">
             <p class="dash__count" data-count="teams"></p>
-            <a class="report-btn" href="teams/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
+            <a class="report-btn" href="teams/report.html"><svg class="report-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M8.5 17.5l2.8-3 2.2 1.8 3-4"/></svg><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
           </div>
         </div>
         <!-- Filled by panel/teams.js from docs/teams/data/ (notebook 01); each block
@@ -188,7 +188,7 @@
           </div>
           <div class="dash__side">
             <p class="dash__count" data-count="drivers"></p>
-            <a class="report-btn" href="drivers/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
+            <a class="report-btn" href="drivers/report.html"><svg class="report-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M8.5 17.5l2.8-3 2.2 1.8 3-4"/></svg><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
           </div>
         </div>
         <!-- Filled by panel/drivers.js from docs/drivers/data/. -->
@@ -220,11 +220,9 @@
     </div>
   </main>
 
-  <!-- Phones: "Full report" within reach once the section's pill has scrolled away
-       (panel/core.js shows it and gives it the open section's link and label). -->
-  <a class="fab" href="drivers/report.html" aria-hidden="true" tabindex="-1">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 11.5h6M9.5 14.5h6M9.5 17.5h4"/></svg>
-  </a>
+  <!-- Phones: "Full report" folded into a glass ball under the bar once the section's
+       pill is about to scroll away (panel/core.js gives it the pill's link and label). -->
+  <a class="report-dock" href="drivers/report.html" aria-hidden="true" tabindex="-1"><svg class="report-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M8.5 17.5l2.8-3 2.2 1.8 3-4"/></svg><span class="report-btn__label"></span> <span class="report-btn__go" aria-hidden="true">→</span></a>
 
   <script src="assets/nav.js"></script>
 
