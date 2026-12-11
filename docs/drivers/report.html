@@ -145,7 +145,7 @@
     }
     :is(.toc, .toc-panel) a::before { content: counter(toc); flex-shrink: 0; width: 1.3em; font-weight: 600; font-variant-numeric: tabular-nums; }
     :is(.toc, .toc-panel) a:hover { color: var(--ds-text); background: var(--tint); }
-    :is(.toc, .toc-panel) a[aria-current="true"] { color: var(--ds-accent); background: var(--tint); font-weight: 600; }
+    :is(.toc, .toc-panel) a[aria-current="true"] { color: var(--ds-accent-text); background: var(--tint); font-weight: 600; }
     :is(.toc, .toc-panel) a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
 
     .label { margin: 0 0 8px; color: var(--ds-text-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -248,7 +248,7 @@
       box-shadow: inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
     }
     .card-overall .section-num { color: var(--ds-accent); }
-    .card-overall a { color: var(--ds-accent); }
+    .card-overall a { color: var(--ds-accent-text); }
 
     :root[data-theme="dark"] .card-overall.glass {
       --fig-border: rgba(255, 255, 255, 0.16);
@@ -569,7 +569,7 @@
 
   <div class="container">
     <div class="page-hero">
-      <a class="back-link" href="index.html" data-i18n="back">← Volver a Pilotos</a>
+      <a class="back-link" href="../#pilotos" data-i18n="back">← Volver a Pilotos</a>
       <!-- Years: key_figures.json (first_year, last_year). -->
       <p class="page-hero__label" data-i18n="hero_label">PILOTOS · INFORME COMPLETO<span data-v="years_label"></span></p>
       <h1 data-i18n="h1">¿Quién es el mejor piloto si quitamos el efecto del coche?</h1>
@@ -639,7 +639,7 @@
              teammates) and the limits of cell 108. -->
         <section id="pregunta" class="card glass prose" aria-labelledby="pregunta-title">
           <h2 id="pregunta-title" data-i18n="s2_h2"><span class="section-num">2</span>La pregunta y por qué es difícil</h2>
-          <p data-i18n="s2_p1">La pregunta es sencilla de formular: <strong>¿quién es el mejor piloto de la historia de la Fórmula 1 si quitamos el efecto del coche?</strong> Responderla no lo es, porque en este deporte el coche pesa más que el piloto en el resultado. La sección <a href="../teams/">Escuderías</a> lo muestra: los periodos de dominio pertenecen a equipos y a motores. Las victorias, los podios y los títulos dicen tanto del coche como de quien lo conduce, así que no sirven para comparar a los pilotos entre sí.</p>
+          <p data-i18n="s2_p1">La pregunta es sencilla de formular: <strong>¿quién es el mejor piloto de la historia de la Fórmula 1 si quitamos el efecto del coche?</strong> Responderla no lo es, porque en este deporte el coche pesa más que el piloto en el resultado. La sección <a href="../#escuderias">Escuderías</a> lo muestra: los periodos de dominio pertenecen a equipos y a motores. Las victorias, los podios y los títulos dicen tanto del coche como de quien lo conduce, así que no sirven para comparar a los pilotos entre sí.</p>
           <p data-i18n="s2_p2">Para medir al piloto hay que compararlo con alguien que llevara <strong>exactamente el mismo coche</strong>. La única persona que cumple esa condición es su <dfn>compañero de equipo</dfn>: mismo chasis, mismo motor, mismos neumáticos, mismo equipo y la misma carrera. Si dos compañeros comparten todo eso, la diferencia relevante entre ellos es el piloto. Cada comparación entre dos compañeros en una carrera es un <dfn>duelo</dfn>: lo gana quien termina por delante.</p>
           <p data-i18n="s2_p3">El análisis principal usa la <strong>clasificación</strong>, la sesión que decide el orden de salida: mide la velocidad a una vuelta y apenas se ve afectada por averías o incidentes. La <strong>carrera</strong> se analiza después con el mismo método (sección 6), porque mide otras capacidades.</p>
           <h3 data-i18n="s2_h3">Dos dificultades</h3>
@@ -1185,7 +1185,7 @@ uv run python -m http.server</code></pre>
 
       // 2. The question
       s2_h2: "<span class='section-num'>2</span>The question and why it is hard",
-      s2_p1: "The question is simple to ask: <strong>who is the best driver in the history of Formula 1 once you remove the effect of the car?</strong> Answering it is not, because in this sport the car weighs more than the driver in the result. The <a href='../teams/'>Teams</a> section shows it: periods of dominance belong to teams and engines. Wins, podiums and titles say as much about the car as about the person driving it, so they cannot be used to compare drivers with each other.",
+      s2_p1: "The question is simple to ask: <strong>who is the best driver in the history of Formula 1 once you remove the effect of the car?</strong> Answering it is not, because in this sport the car weighs more than the driver in the result. The <a href='../#escuderias'>Teams</a> section shows it: periods of dominance belong to teams and engines. Wins, podiums and titles say as much about the car as about the person driving it, so they cannot be used to compare drivers with each other.",
       s2_p2: "To measure the driver, you have to compare them with someone who drove <strong>exactly the same car</strong>. The only person who meets that condition is their <dfn>teammate</dfn>: same chassis, same engine, same tyres, same team and the same race. If two teammates share all of that, the relevant difference between them is the driver. Each comparison between two teammates in a race is a <dfn>duel</dfn>: whoever finishes ahead wins it.",
       s2_p3: "The main analysis uses <strong>qualifying</strong>, the session that sets the starting order: it measures one-lap pace and is barely affected by failures or incidents. The <strong>race</strong> is analysed afterwards with the same method (section 6), because it measures other skills.",
       s2_h3: "Two difficulties",

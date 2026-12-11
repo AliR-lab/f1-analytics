@@ -85,6 +85,9 @@
   --ds-text: #2a2124;
   --ds-text-muted: #5e4d52;
   --ds-accent: #b8323f;
+  /* Accent for small text (links, eyebrows over photos or tints): a little deeper, so
+     it keeps AA (4.5:1) on every glass it sits on (part 6 contrast check). */
+  --ds-accent-text: #a12b37;
   --ds-accent-soft: rgba(184, 50, 63, 0.10);
   --ds-on-accent: #f2e3e7;
   --ds-focus: #b8323f;
@@ -146,8 +149,9 @@
 :root[data-theme="dark"] {
   --ds-bg: #2e2e37;
   --ds-text: #f4f0f1;
-  --ds-text-muted: #c4bcc0;
+  --ds-text-muted: #d6cfd2;   /* was #c4bcc0: under 4.5:1 where the photo shows through */
   --ds-accent: #ff8a8f;
+  --ds-accent-text: #ffb3b6;
   --ds-accent-soft: rgba(255, 138, 143, 0.13);
   --ds-on-accent: #2e2e37;
   --ds-focus: #ff8a8f;
@@ -281,7 +285,7 @@
 }
 
 .ds-page *, .ds-page *::before, .ds-page *::after { box-sizing: border-box; }
-.ds-page a { color: var(--ds-accent); text-underline-offset: 0.2em; }
+.ds-page a { color: var(--ds-accent-text); text-underline-offset: 0.2em; }
 .ds-page :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
 
 /* Text for screen readers only (the visual version is drawn). */

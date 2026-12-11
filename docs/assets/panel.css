@@ -288,8 +288,9 @@
 
 .pcard.is-current .pcard__go { background: var(--ds-accent); color: var(--ds-on-accent); }
 
-/* The others fade while a section is open. */
-:root:not([data-view="home"]) .pcard:not(.is-current) { opacity: 0.5; filter: saturate(0.55); }
+/* The others step back while a section is open: colour drained, text kept at full
+   contrast (they are still links; with opacity their text fell under AA). */
+:root:not([data-view="home"]) .pcard:not(.is-current) { filter: saturate(0.4); }
 
 /* -- Teams: era strip and list (filled from the Teams data) -- */
 .era-strip { display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden; }
@@ -330,6 +331,11 @@
 .pcard--h2h > svg { flex-shrink: 0; width: 58px; height: 36px; }
 .pcard--h2h .pcard__text { flex: 1; min-width: 0; }
 .pcard--h2h .eyebrow { font-size: 10px; letter-spacing: 0.1em; white-space: nowrap; }
+/* Eyebrows over the photo or the teal tint: the deeper accent for small text (AA). */
+.home .eyebrow, .pcard--h2h .eyebrow, .dash--h2h .eyebrow, .dash__title.h2h__soon { color: var(--ds-accent-text); }
+/* By day the "Coming soon" panel is a touch more opaque, so its text is not read
+   against the bright photo behind the tint. */
+:root:not([data-theme="dark"]) .dash--h2h { background: var(--ds-h2h-panel), linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)); }
 .pcard--h2h p:not(.eyebrow) { margin: 3px 0 0; font-size: 13px; line-height: 1.35; }
 
 .pcard--h2h .pcard__go {
@@ -435,7 +441,7 @@
   box-shadow: 0 0 0 1.5px var(--ds-accent), inset 0 1.5px 0 var(--ds-g-rim), var(--ds-g-shadow);
 }
 
-:root:not([data-view="home"]) .mini:not(.is-current) { opacity: 0.62; }
+:root:not([data-view="home"]) .mini:not(.is-current) { filter: saturate(0.4); }
 
 /* =====================================================================
    Wide screens: no page scroll
@@ -723,6 +729,8 @@
 }
 
 .drv-row__pos { font-family: var(--ds-font-mono); font-size: 11.5px; color: var(--ds-text-muted); }
+/* At night the rows let the warm photo through: the position keeps the text colour. */
+:root[data-theme="dark"] .drv-row__pos { color: var(--ds-text); }
 .drv-row__name { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .drv-row__val { font-family: var(--ds-font-mono); font-size: 12px; text-align: right; }
 
@@ -813,7 +821,10 @@
 .drv .drv-slope__name.is-solo { color: var(--ds-text-muted); }
 .drv-slope__pos { font-family: var(--ds-font-mono); font-size: 10.5px; }
 .drv .drv-slope__name:hover { background: var(--ds-g-edge); }
-.drv .drv-slope__name[aria-pressed="true"] { background: var(--ds-accent-soft); color: var(--ds-accent); font-weight: 600; }
+.drv .drv-slope__name[aria-pressed="true"] { background: var(--ds-accent-soft); color: var(--ds-accent-text); font-weight: 600; }
+/* At night the pink on its pink tint stayed under 4.5:1: the name keeps the text colour
+   (the tint, the weight and the red line still mark it). */
+:root[data-theme="dark"] .drv .drv-slope__name[aria-pressed="true"] { color: var(--ds-text); }
 
 .drv-slope__lines { display: block; width: 100%; height: calc(var(--row) * 10); overflow: visible; }
 .drv-slope__line { fill: none; stroke: var(--ds-text); stroke-width: 1.3; opacity: 0.55; transition: opacity 0.2s ease; }
@@ -838,6 +849,16 @@
 .drv-limits li { display: flex; flex-direction: column; gap: 1px; }
 .drv-limits b { font-size: 12.5px; font-weight: 600; }
 .drv-limits span { font-size: 12px; line-height: 1.35; color: var(--ds-text-muted); }
+/* Wide screens: a narrower label column (the longest label, "PUNTUACIÓN", still fits)
+   and tighter gaps, so the box fits without scrolling in all three languages (French
+   at 1440×900 ran 25px over). */
+@media (min-width: 1024px) {
+  .drv-rulebox { gap: 7px; padding: 10px 14px; }
+  .drv-limits span { line-height: 1.3; }
+  .drv-rules > div { grid-template-columns: 74px 1fr; gap: 6px; padding-bottom: 4px; }
+  .drv-rules { gap: 4px; }
+  .drv-limits { gap: 5px; }
+}
 
 /* ---------- Floating "Full report" (phones) ---------- */
 .fab {
@@ -1112,6 +1133,8 @@
 /* Labels drawn over the lines keep a halo of the panel's colour, so they stay legible. */
 .tms-t--note, .tms-t--peak, .tms-t--hover { paint-order: stroke; stroke: var(--ds-g-opaque); stroke-width: 4px; stroke-linejoin: round; }
 .tms-t--hover { fill: var(--ds-text); font-family: var(--ds-font-mono); font-size: 10.5px; }
+/* At night the era names sit where the warm photo shows through: the text colour. */
+:root[data-theme="dark"] .tms-t--era { fill: var(--ds-text); }
 .tms-hover__line { stroke: var(--ds-text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
 .tms-info { display: flex; align-items: baseline; gap: 10px; margin: 0; padding-top: 6px; border-top: 1px solid var(--ds-g-edge); font-size: 13px; line-height: 1.4; }
 .tms-info b { font-weight: 600; }

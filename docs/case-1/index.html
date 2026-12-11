@@ -1,36 +1,52 @@
 <!doctype html>
-<!-- Old address: /case-1/. The page moved to /teams/ when the sections got names
-     instead of case numbers. This page only redirects, so links shared before the
-     move keep working. GitHub Pages has no server-side redirects, so it is done here:
-     a script (keeps the #anchor), a meta refresh (without JavaScript) and a visible
-     link (if both fail). Written by hand: the notebooks no longer write here. -->
-<html lang="en">
+<!-- Old address: /case-1/. Its section now lives in the panel (the home page), at
+     #escuderias. This page only redirects, so links shared before the move keep working.
+     GitHub Pages has no server-side redirects, so it is done here: a script
+     (location.replace: the old address is not kept in the history, so "Back" does not
+     return to this redirect), a meta refresh (without JavaScript) and a visible link
+     (if both fail), in the saved language. Written by hand. -->
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redirecting… · Still Point Lab</title>
-  <!-- Tells search engines which address is the real one. -->
-  <link rel="canonical" href="../teams/">
-  <!-- Fallback without JavaScript. It drops the #anchor, which is why the script below runs first. -->
-  <meta http-equiv="refresh" content="0; url=../teams/">
+  <title>Redirigiendo… · Still Point Lab</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="../#escuderias">
+  <meta http-equiv="refresh" content="0; url=../#escuderias">
   <script>
-    // Redirect keeping the query and the #anchor (e.g. case-1/#engines).
-    // replace() instead of a normal navigation: the old URL is not left in the history,
-    // so the back button does not bounce the visitor into this redirect again.
-    location.replace("../teams/" + location.search + location.hash);
+    location.replace("../#escuderias");
+    // Colours of the saved theme (or the system's), for the split second it shows.
+    try { var th = localStorage.getItem("theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
   </script>
   <style>
-    /* Only visible for a split second, or if redirects are blocked. Same colours as
-       theme.css, written out because this page loads nothing else. */
+    /* Same colours as theme.css, written out because this page loads nothing else. */
     body { margin: 0; padding: 40px 16px; font-family: system-ui, sans-serif; text-align: center; background: #f2e3e7; color: #2a2124; }
     a { color: #b8323f; }
     @media (prefers-color-scheme: dark) {
-      body { background: #2e2e37; color: #f4f0f1; }
-      a { color: #ff8a8f; }
+      :root:not([data-theme="light"]) body { background: #2e2e37; color: #f4f0f1; }
+      :root:not([data-theme="light"]) a { color: #ff8a8f; }
     }
+    :root[data-theme="dark"] body { background: #2e2e37; color: #f4f0f1; }
+    :root[data-theme="dark"] a { color: #ff8a8f; }
   </style>
 </head>
 <body>
-  <p>This page has moved: <a href="../teams/">teams/</a></p>
+  <p id="moved">Esta sección está ahora en el panel: <a href="../#escuderias">Escuderías</a></p>
+  <script>
+    // The link in the saved language (es by default; the panel has es, en and fr).
+    (function () {
+      var T = {
+        en: ["This section is now in the panel: ", "Teams"],
+        fr: ["Cette section se trouve désormais dans le panneau : ", "Écuries"]
+      };
+      var lang = null;
+      try { lang = localStorage.getItem("lang"); } catch (e) {}
+      if (!T[lang]) return;
+      var p = document.getElementById("moved"), a = p.querySelector("a");
+      document.documentElement.lang = lang;
+      a.textContent = T[lang][1];
+      p.firstChild.textContent = T[lang][0];
+    })();
+  </script>
 </body>
 </html>
