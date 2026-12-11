@@ -516,6 +516,9 @@
   .photo { display: none; }
 
   .panel { padding-bottom: 12px; }
+  /* In a section, room at the end so the last lines can scroll clear of the round
+     "Full report" button (54px + 20px from the bottom). */
+  :root:not([data-view="home"]) .panel { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 
   .frame {
     margin: 4px 12px 0;
@@ -602,4 +605,309 @@
 @media (prefers-reduced-motion: reduce) {
   .pcard, .mini { transition: none; }
   .pcard:hover { transform: none; }
+}
+
+/* =====================================================================
+   Drivers (#pilotos): the path, the ranking, surprises, rules and limits
+   (panel/drivers.js builds it). Wide screens: no page scroll; each column
+   scrolls inside itself if it has to. Phones: one column.
+   ===================================================================== */
+.drv { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+
+.drv-tile {
+  border: 1px solid var(--ds-g-hair);
+  border-radius: 18px;
+  background: var(--ds-g-tile);
+  box-shadow: inset 0 1px 0 var(--ds-g-rim), var(--ds-tile-shadow);
+}
+
+.drv .eyebrow { font-size: 10.5px; }
+.drv-h { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+/* Buttons take the page font; :where() keeps this rule weaker than each button's own size. */
+:where(.drv) button { font: inherit; color: inherit; cursor: pointer; }
+.drv button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+/* Scrolling boxes: a thin, quiet scrollbar. */
+.drv-list, .drv-sur, .drv-rulebox { scrollbar-width: thin; scrollbar-color: var(--ds-g-edge) transparent; }
+
+/* ---------- The path ---------- */
+.drv-path { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; padding: 10px 16px 11px; }
+.drv-path__head { display: flex; align-items: baseline; gap: 12px; }
+.drv-path__head .eyebrow { flex-shrink: 0; }
+.drv-path__lead { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--ds-text-muted); }
+
+.drv-steps-wrap { position: relative; }
+/* The thread that joins the steps. */
+.drv-steps-wrap::before { content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 1.5px; background: var(--ds-g-edge); }
+.drv-steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+
+.drv-step {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--ds-g-hair);
+  border-radius: 999px;
+  background: var(--ds-g-panel);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.drv-step__n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ds-g-solid);
+  font-family: var(--ds-font-mono);
+  font-size: 10.5px;
+}
+
+.drv-step__label { font-size: 12.5px; white-space: nowrap; }
+.drv-step[aria-pressed="true"] { border-color: var(--ds-accent); background: var(--ds-g-solid); }
+.drv-step[aria-pressed="true"] .drv-step__n { background: var(--ds-accent); color: var(--ds-on-accent); }
+.drv-step[aria-pressed="true"] .drv-step__label { font-weight: 600; }
+
+/* Problem · decision: the five steps share one grid cell (stacked), so the block is
+   as tall as the longest step and never jumps; only the current one is visible.
+   In each step, two columns: the label alone on its line, the paragraph under it. */
+.drv-qa { display: grid; }
+.drv-qa__step { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; visibility: hidden; }
+.drv-qa__step.is-current { visibility: visible; }
+.drv-qa__col { display: flex; flex-direction: column; gap: 3px; }
+.drv-qa p { margin: 0; font-size: 13px; line-height: 1.4; }
+.drv-a { font-weight: 600; }
+.drv-tag { font-family: var(--ds-font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; color: var(--ds-text-muted); }
+.drv-qa .drv-tag { font-size: 10.5px; line-height: 1.3; }
+.drv-tag--accent { color: var(--ds-label); }
+
+/* ---------- Three columns ---------- */
+.drv-grid { display: grid; grid-template-columns: 1.15fr 1fr 0.85fr; gap: 12px; flex: 1; min-height: 0; }
+
+/* ---------- The ranking ---------- */
+.drv-rank { display: flex; flex-direction: column; gap: 7px; min-height: 0; padding: 12px 14px; }
+.drv-rank__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+.drv-tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--ds-g-hair); border-radius: 999px; background: var(--ds-g-clear); }
+.drv-tab { padding: 4px 10px; border: 1px solid transparent; border-radius: 999px; background: transparent; font-size: 12.5px; }
+.drv-tab[aria-selected="true"] { border-color: var(--ds-g-hair); background: var(--ds-g-solid); font-weight: 600; }
+
+.drv-note { margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--ds-text-muted); }
+
+.drv-list { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; margin: 0; padding: 0 4px 0 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.drv-li { flex-shrink: 0; border-radius: 10px; background: var(--ds-g-edge); }
+.drv-li.is-open { background: var(--ds-g-solid); }
+
+.drv-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 74px 42px 12px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+}
+
+.drv-row__pos { font-family: var(--ds-font-mono); font-size: 11.5px; color: var(--ds-text-muted); }
+.drv-row__name { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.drv-row__val { font-family: var(--ds-font-mono); font-size: 12px; text-align: right; }
+
+.drv-bar { display: block; height: 7px; border-radius: 4px; background: var(--ds-g-edge); overflow: hidden; }
+.drv-bar > span { display: block; height: 100%; background: var(--ds-accent); }
+.drv-bar--detail { width: 70px; height: 5px; flex-shrink: 0; }
+.drv-bar--detail > span { background: var(--ds-text); }
+
+/* Turned around its own centre; never clipped while it turns. */
+.drv-chev { width: 12px; height: 12px; overflow: visible; color: var(--ds-text-muted); transform-origin: 50% 50%; transition: transform 0.2s ease; }
+[aria-expanded="true"] .drv-chev { transform: rotate(180deg); }
+
+.drv-detail { display: flex; flex-direction: column; gap: 6px; padding: 2px 12px 10px 40px; }
+.drv-detail[hidden] { display: none; }
+.drv-detail__block { display: flex; flex-direction: column; gap: 2px; }
+.drv-detail__label { font-family: var(--ds-font-mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--ds-text-muted); }
+.drv-detail__line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.35; }
+.drv-detail__value { flex: 1; }
+.drv-detail__pct { width: 38px; font-family: var(--ds-font-mono); font-size: 11px; text-align: right; }
+.drv-detail__note { margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--ds-text-muted); }
+
+.drv-more { flex-shrink: 0; height: 30px; border: 1px solid var(--ds-g-edge); border-radius: 999px; background: var(--ds-g-solid); font-size: 12.5px; font-weight: 600; }
+.drv-more[hidden] { display: none; }
+
+/* ---------- Surprises ---------- */
+.drv-sur { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.drv-sur__title { padding-left: 4px; }
+.drv-s { flex-shrink: 0; background: var(--ds-g-clear); }
+.drv-s.is-open { background: var(--ds-g-tile); }
+
+.drv-s__head {
+  display: grid;
+  grid-template-columns: auto 1fr 22px;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 4px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  text-align: left;
+}
+
+.drv-s__n { font-family: var(--ds-font-mono); font-size: 12px; color: var(--ds-label); }
+.drv-s__title { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.drv-s__chev { align-self: center; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--ds-g-edge); border-radius: 50%; }
+.drv-s__chev .drv-chev { width: 11px; height: 11px; color: var(--ds-text); }
+.drv-s__hint { grid-column: 2 / 4; font-family: var(--ds-font-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--ds-text-muted); }
+.drv-s.is-open .drv-s__hint { display: none; }
+
+.drv-s__body { display: flex; flex-direction: column; gap: 6px; padding: 0 14px 12px; }
+.drv-s__body[hidden] { display: none; }
+.drv-s__big { margin: 0; font-family: var(--ds-font-mono); font-size: 30px; line-height: 1.1; }
+.drv-s__text { margin: 0; font-size: 12.5px; line-height: 1.45; }
+
+/* Slope chart: names (buttons) in two columns, the lines in between. --row: the
+   height of each place; 24px on phones, so every name is a comfortable target. */
+.drv-slope {
+  --row: 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(44px, 0.7fr) minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: start;
+}
+
+.drv-slope__head { margin: 0 0 4px; line-height: 1.2; font-family: var(--ds-font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--ds-text-muted); }
+.drv-slope__head--q { text-align: right; }
+.drv-slope__col { display: flex; flex-direction: column; }
+.drv-slope__col--q { align-items: flex-end; }
+
+.drv .drv-slope__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: var(--row);
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ds-text);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.drv .drv-slope__name.is-solo { color: var(--ds-text-muted); }
+.drv-slope__pos { font-family: var(--ds-font-mono); font-size: 10.5px; }
+.drv .drv-slope__name:hover { background: var(--ds-g-edge); }
+.drv .drv-slope__name[aria-pressed="true"] { background: var(--ds-accent-soft); color: var(--ds-accent); font-weight: 600; }
+
+.drv-slope__lines { display: block; width: 100%; height: calc(var(--row) * 10); overflow: visible; }
+.drv-slope__line { fill: none; stroke: var(--ds-text); stroke-width: 1.3; opacity: 0.55; transition: opacity 0.2s ease; }
+.drv-slope__line.is-faded { opacity: 0.2; }
+.drv-slope__line.is-picked { stroke: var(--ds-accent); stroke-width: 2.6; opacity: 1; }
+.drv-slope__hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+
+.drv-slope__hint { margin: 0; font-size: 11px; color: var(--ds-text-muted); }
+/* Wide screens: the pointer and the hover already say the names can be clicked. */
+@media (min-width: 1024px) { .drv-slope__hint { display: none; } }
+.drv-slope__info { margin: 0; min-height: 2.8em; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+
+/* ---------- Rules and limits ---------- */
+.drv-rulebox { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px 14px; overflow-y: auto; }
+.drv-rulebox .drv-h { font-size: 13.5px; }
+.drv-rulebox .drv-h + .drv-limits { margin-top: -1px; }
+.drv-rules { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.drv-rules > div { display: grid; grid-template-columns: 82px 1fr; gap: 8px; align-items: baseline; padding-bottom: 5px; border-bottom: 1px solid var(--ds-g-edge); }
+.drv-rules dt { font-family: var(--ds-font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--ds-text-muted); }
+.drv-rules dd { margin: 0; font-size: 12.5px; line-height: 1.3; }
+.drv-limits { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.drv-limits li { display: flex; flex-direction: column; gap: 1px; }
+.drv-limits b { font-size: 12.5px; font-weight: 600; }
+.drv-limits span { font-size: 12px; line-height: 1.35; color: var(--ds-text-muted); }
+
+/* ---------- Floating "Full report" (phones) ---------- */
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 70;
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -8px rgba(30, 20, 25, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.ds-page a.fab { color: var(--ds-on-accent); }
+.fab.is-shown { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s; }
+.fab:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
+@media (min-width: 1024px) { .fab { display: none; } }
+
+/* ---------- Wide screens: the dashboard fills the frame ---------- */
+@media (min-width: 1024px) {
+  .dash--drivers .drv { flex: 1; }
+}
+
+/* ---------- Phones: one column ---------- */
+@media (max-width: 1023.98px) {
+  .drv-path { padding: 11px 0 12px; border-radius: 18px; }
+  .drv-path__head { flex-direction: column; gap: 3px; padding: 0 12px; }
+  .drv-path__lead { font-size: 12px; }
+
+  /* The steps scroll sideways. */
+  .drv-steps-wrap { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .drv-steps-wrap::-webkit-scrollbar { display: none; }
+  .drv-steps-wrap::before { display: none; }
+  .drv-steps { display: flex; gap: 8px; width: max-content; padding: 0 12px; }
+  .drv-step { flex: 0 0 auto; height: 36px; padding: 0 12px 0 5px; scroll-snap-align: start; }
+  .drv-step__n { width: 26px; height: 26px; }
+
+  .drv-qa { padding: 0 12px; }
+  .drv-qa__step { grid-template-columns: 1fr; gap: 8px; }
+  .drv-qa p { font-size: 12.5px; }
+
+  .drv-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .drv-rank { padding: 12px; }
+  .drv-rank__head { flex-direction: column; align-items: stretch; }
+  .drv-tabs { align-self: flex-start; }
+  .drv-tab { height: 32px; padding: 0 10px; font-size: 12px; }
+  /* The list scrolls inside the card. */
+  .drv-list { flex: none; max-height: 392px; padding-right: 0; }
+  .drv-row { grid-template-columns: 20px minmax(0, 1fr) 54px 40px 10px; gap: 7px; height: 36px; padding: 0 9px; }
+  .drv-detail { padding: 2px 10px 10px 36px; }
+  .drv-bar--detail { display: none; }
+  .drv-more { height: 36px; }
+
+  .drv-sur { overflow: visible; }
+  .drv-s__head { padding: 11px 13px; }
+  .drv-s__body { padding: 0 13px 12px; }
+  .drv-s__big { font-size: 28px; }
+  .drv-slope { --row: 24px; }
+  .drv .drv-slope__name { font-size: 12px; }
+
+  .drv-rulebox { overflow: visible; padding: 12px 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab, .drv-chev { transition: none; }
+}
+
+/* Very narrow phones: a shorter bar, so long names fit ("Michael Schumacher"). */
+@media (max-width: 379.98px) {
+  .drv-row { grid-template-columns: 18px minmax(0, 1fr) 36px 38px 10px; gap: 6px; }
 }

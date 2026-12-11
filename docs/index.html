@@ -186,7 +186,8 @@
             <a class="report-btn" href="drivers/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
           </div>
         </div>
-        <p class="pending" data-i18n="building">Esta sección se completa en la siguiente fase.</p>
+        <!-- Filled by panel/drivers.js from docs/drivers/data/. -->
+        <div class="drv" id="drivers-body"></div>
       </section>
 
       <section class="dash dash--h2h" data-view="h2h" aria-labelledby="h2h-title" hidden>
@@ -210,6 +211,12 @@
       </section>
     </div>
   </main>
+
+  <!-- Phones: "Full report" within reach once the section's pill has scrolled away
+       (panel/core.js shows it and gives it the open section's link and label). -->
+  <a class="fab" href="drivers/report.html" aria-hidden="true" tabindex="-1">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 11.5h6M9.5 14.5h6M9.5 17.5h4"/></svg>
+  </a>
 
   <script src="assets/nav.js"></script>
 
@@ -269,5 +276,6 @@
     if (window.SiteNav) window.SiteNav.translatePage({ en: HTML_EN, fr: HTML_FR });
   </script>
   <script src="assets/panel/core.js"></script>
+  <script src="assets/panel/drivers.js"></script>
 </body>
 </html>

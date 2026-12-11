@@ -78,7 +78,16 @@
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep.thou);
       return parts.join(sep.dec);
     },
-    pct: function (n, digits) { return fmt.num(n, digits) + (SEP[lang] || SEP.es).pct; }
+    pct: function (n, digits) { return fmt.num(n, digits) + (SEP[lang] || SEP.es).pct; },
+    // 1.º / 1st, 2nd, 3rd, 11th / 1er, 2e
+    ord: function (n) {
+      if (lang === "en") {
+        var t = n % 100, u = n % 10;
+        return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th");
+      }
+      if (lang === "fr") return n + (n === 1 ? "er" : "e");
+      return n + ".º";
+    }
   };
 
   // ---------- 4. Data ----------
@@ -423,6 +432,39 @@
   onView(function () { requestAnimationFrame(fitReportButtons); });
   onLang(fitReportButtons);
   if (document.fonts) document.fonts.ready.then(fitReportButtons);
+
+  // -- Phones: a round "Full report" button appears when the section's report pill
+  //    has scrolled off the top of the screen (the same link, always within reach).
+  var fab = document.querySelector(".fab");
+  function syncFab() {
+    if (!fab) return;
+    var dash = document.querySelector('.dash[data-view="' + view + '"]');
+    var pill = dash && dash.querySelector(".report-btn");
+    var narrow = !window.matchMedia("(min-width: 1024px)").matches;
+    // Gone = its bottom edge is above the bottom of the bar (measured, not guessed:
+    // the same answer however the page got there: scrolling, a jump, a redraw).
+    var bar = document.querySelector(".site-nav__bar");
+    var top = bar ? bar.getBoundingClientRect().bottom : 0;
+    var r = pill ? pill.getBoundingClientRect() : null;
+    var show = !!(narrow && r && r.height > 0 && r.bottom <= top);
+    if (pill) {
+      fab.href = pill.getAttribute("href");
+      var label = pill.querySelector(".report-btn__long").textContent;
+      fab.setAttribute("aria-label", label);
+      fab.title = label;
+    }
+    fab.classList.toggle("is-shown", show);
+    fab.tabIndex = show ? 0 : -1;
+    fab.setAttribute("aria-hidden", show ? "false" : "true");
+  }
+
+  // On every scroll, directly: two measurements and a class, cheap enough, and it
+  // does not depend on animation frames (passive: scrolling never waits for it).
+  function queueFab() { syncFab(); }
+  window.addEventListener("scroll", queueFab, { passive: true });
+  onView(queueFab);
+  onLang(queueFab);
+  window.addEventListener("resize", queueFab);
 
   // ---------- 8. Photo: the other theme's version, once the page has loaded ----------
   window.addEventListener("load", function () {
