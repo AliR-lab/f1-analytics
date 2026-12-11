@@ -90,8 +90,8 @@
          section (the link stretches over the card).
          ================================================================ -->
     <ul class="cards only-wide">
-      <!-- Teams: era strip, eras and record. Its JSON files (docs/teams/data) are not
-           exported yet: until they are, the card says so (data-slot="teams"). -->
+      <!-- Teams: era strip, eras and record (docs/teams/data: eras.json, kpis.json,
+           key_figures.json; panel/core.js). Until they are exported, the card says so. -->
       <li class="pcard pcard--grow ds-glass-card" data-view="teams">
         <div>
           <div class="pcard__top">
@@ -167,12 +167,17 @@
       <section class="dash dash--teams" data-view="teams" aria-labelledby="teams-title" hidden>
         <div class="dash__head">
           <div>
-            <p class="eyebrow"><span data-i18n="teams_eyebrow">ESCUDERÍAS</span></p>
+            <p class="eyebrow"><span data-i18n="teams_eyebrow">ESCUDERÍAS</span><span data-teams-years></span></p>
             <h2 class="dash__title" id="teams-title" tabindex="-1" data-i18n="teams_title">Quién mandó en cada era</h2>
           </div>
-          <a class="report-btn" href="teams/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
+          <div class="dash__side">
+            <p class="dash__count" data-count="teams"></p>
+            <a class="report-btn" href="teams/report.html"><span class="report-btn__long" data-i18n="report">Informe completo</span><span class="report-btn__short" data-i18n="report_short">Informe completo</span> <span class="report-btn__go" aria-hidden="true">→</span></a>
+          </div>
         </div>
-        <p class="pending" data-i18n="building">Esta sección se completa en la siguiente fase.</p>
+        <!-- Filled by panel/teams.js from docs/teams/data/ (notebook 01); each block
+             says "Datos pendientes de exportar" until its file exists. -->
+        <div class="tms" id="teams-body"></div>
       </section>
 
       <section class="dash dash--drivers" data-view="drivers" aria-labelledby="drivers-title" hidden>
@@ -246,8 +251,7 @@
       credit_data: "Data:",
       credit_disclaimer: "A personal project, not affiliated with Formula 1",
       credit_art: "Illustrations: Alicia Reig Santamaría, created with AI",
-      report: "Full report", report_short: "Full report",
-      building: "This section is completed in the next phase."
+      report: "Full report", report_short: "Full report"
     };
 
     var HTML_FR = {
@@ -272,14 +276,87 @@
       credit_disclaimer: "Projet personnel, sans lien avec la Formule 1",
       credit_art: "Illustrations : Alicia Reig Santamaría, créées avec l'IA",
       // The reports exist in Spanish and English only: the button says it opens in English.
-      report: "Rapport complet (en anglais)", report_short: "Rapport (en anglais)",
-      building: "Cette section sera complétée lors de la prochaine phase."
+      report: "Rapport complet (en anglais)", report_short: "Rapport (en anglais)"
     };
 
     if (window.SiteNav) window.SiteNav.translatePage({ en: HTML_EN, fr: HTML_FR });
   </script>
+  <script>
+    // Teams: the era names [short, long] and a sentence about each team. Words only:
+    // every figure about them comes from docs/teams/data/ (panel/teams.js, core.js).
+    // Era ids are those of eras.json; team ids are F1DB constructorIds.
+    var TEAMS_TEXT = {
+      es: {
+        eras: {
+          "pioneers": ["Pioneros", "Los pioneros"],
+          "garagistes": ["Garajistas", "Garajistas británicos"],
+          "no-leader": ["Sin líder", "Sin líder claro"],
+          "mclaren-williams": ["McLaren · Williams", "McLaren contra Williams"],
+          "schumacher-ferrari": ["Ferrari", "La Ferrari de Schumacher"],
+          "red-bull-mercedes": ["Red Bull · Mercedes", "Red Bull y Mercedes"]
+        },
+        teams: {
+          "alfa-romeo": "Dominó los primeros años del campeonato y después se retiró.",
+          "ferrari": "Presente desde el primer año del campeonato; ha vuelto a dominar en épocas muy distintas.",
+          "cooper": "Su coche con motor trasero cambió la forma de construir monoplazas.",
+          "lotus": "La época de Jim Clark y de las grandes innovaciones técnicas británicas.",
+          "tyrrell": "Campeona con Jackie Stewart. Tras varios cambios de nombre, su equipo es hoy Mercedes.",
+          "mclaren": "Su mejor momento llega a finales de los ochenta, con Ayrton Senna y Alain Prost.",
+          "williams": "Domina a comienzos de los noventa, con la suspensión activa.",
+          "benetton": "Su mejor momento, a mediados de los noventa, con Michael Schumacher.",
+          "mercedes": "Dos equipos distintos con el mismo nombre: el de Juan Manuel Fangio en los años cincuenta y el actual, heredero de Tyrrell, en la era híbrida.",
+          "red-bull": "Dos épocas: con Sebastian Vettel y, años después, con Max Verstappen."
+        }
+      },
+      en: {
+        eras: {
+          "pioneers": ["Pioneers", "The pioneers"],
+          "garagistes": ["Garagistes", "The British garagistes"],
+          "no-leader": ["No leader", "No clear leader"],
+          "mclaren-williams": ["McLaren · Williams", "McLaren against Williams"],
+          "schumacher-ferrari": ["Ferrari", "Schumacher's Ferrari"],
+          "red-bull-mercedes": ["Red Bull · Mercedes", "Red Bull and Mercedes"]
+        },
+        teams: {
+          "alfa-romeo": "Dominated the first years of the championship, then withdrew.",
+          "ferrari": "Present since the championship's first year; it has dominated again in very different eras.",
+          "cooper": "Its rear-engined car changed the way single-seaters are built.",
+          "lotus": "The time of Jim Clark and of great British technical innovations.",
+          "tyrrell": "Champion with Jackie Stewart. After several changes of name, its team is today's Mercedes.",
+          "mclaren": "Its best spell came in the late eighties, with Ayrton Senna and Alain Prost.",
+          "williams": "Dominant in the early nineties, with active suspension.",
+          "benetton": "Its best spell, in the mid-nineties, with Michael Schumacher.",
+          "mercedes": "Two different teams with the same name: Juan Manuel Fangio's in the fifties and today's, heir to Tyrrell, in the hybrid era.",
+          "red-bull": "Two eras: with Sebastian Vettel and, years later, with Max Verstappen."
+        }
+      },
+      fr: {
+        eras: {
+          "pioneers": ["Pionniers", "Les pionniers"],
+          "garagistes": ["Garagistes", "Les garagistes britanniques"],
+          "no-leader": ["Sans leader", "Sans leader net"],
+          "mclaren-williams": ["McLaren · Williams", "McLaren contre Williams"],
+          "schumacher-ferrari": ["Ferrari", "La Ferrari de Schumacher"],
+          "red-bull-mercedes": ["Red Bull · Mercedes", "Red Bull et Mercedes"]
+        },
+        teams: {
+          "alfa-romeo": "A dominé les premières années du championnat, puis s'est retirée.",
+          "ferrari": "Présente dès la première année du championnat ; elle a de nouveau dominé à des époques très différentes.",
+          "cooper": "Sa voiture à moteur arrière a changé la façon de construire les monoplaces.",
+          "lotus": "L'époque de Jim Clark et des grandes innovations techniques britanniques.",
+          "tyrrell": "Championne avec Jackie Stewart. Après plusieurs changements de nom, son écurie est aujourd'hui Mercedes.",
+          "mclaren": "Sa meilleure période arrive à la fin des années quatre-vingt, avec Ayrton Senna et Alain Prost.",
+          "williams": "Dominante au début des années quatre-vingt-dix, avec la suspension active.",
+          "benetton": "Sa meilleure période, au milieu des années quatre-vingt-dix, avec Michael Schumacher.",
+          "mercedes": "Deux écuries différentes portant le même nom : celle de Juan Manuel Fangio dans les années cinquante et l'actuelle, héritière de Tyrrell, à l'ère hybride.",
+          "red-bull": "Deux époques : avec Sebastian Vettel et, des années plus tard, avec Max Verstappen."
+        }
+      }
+    };
+  </script>
   <script src="assets/panel/core.js"></script>
   <script src="assets/panel/drivers.js"></script>
   <script src="assets/panel/figures.js"></script>
+  <script src="assets/panel/teams.js"></script>
 </body>
 </html>

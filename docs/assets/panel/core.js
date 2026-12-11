@@ -33,7 +33,10 @@
       avg: "posición media", tied: "{names}, empatados en cabeza", leader: "{name}, en cabeza", and: " y ",
       races: "CARRERAS", duels: "DUELOS", seasons: "TEMPORADAS",
       duels_hook: "{n} duelos analizados",
-      drivers_count: "{n} pilotos", duels_count: "{n} duelos"
+      drivers_count: "{n} pilotos", duels_count: "{n} duelos",
+      record: "Récord: {name} ganó el {pct} de las carreras (media de {w} años, {year}).",
+      teams_hook: "{name} llegó a ganar el {pct} de las carreras",
+      eras_label: "Eras"
     },
     en: {
       more: "See more →", close: "Close ✕",
@@ -42,7 +45,10 @@
       avg: "average position", tied: "{names}, tied at the top", leader: "{name}, at the top", and: " and ",
       races: "RACES", duels: "DUELS", seasons: "SEASONS",
       duels_hook: "{n} duels analysed",
-      drivers_count: "{n} drivers", duels_count: "{n} duels"
+      drivers_count: "{n} drivers", duels_count: "{n} duels",
+      record: "Record: {name} won {pct} of the races ({w}-year average, {year}).",
+      teams_hook: "{name} won up to {pct} of the races",
+      eras_label: "Eras"
     },
     fr: {
       more: "Voir plus →", close: "Fermer ✕",
@@ -51,7 +57,10 @@
       avg: "position moyenne", tied: "{names}, à égalité en tête", leader: "{name}, en tête", and: " et ",
       races: "COURSES", duels: "DUELS", seasons: "SAISONS",
       duels_hook: "{n} duels analysés",
-      drivers_count: "{n} pilotes", duels_count: "{n} duels"
+      drivers_count: "{n} pilotes", duels_count: "{n} duels",
+      record: "Record : {name} a gagné {pct} des courses (moyenne sur {w} ans, {year}).",
+      teams_hook: "{name} a gagné jusqu'à {pct} des courses",
+      eras_label: "Époques"
     }
   };
 
@@ -209,6 +218,7 @@
   // of its floating cards (menu, languages, "About me") is open.
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || view === "home") return;
+    if (document.querySelector("dialog[open]")) return;   // a dialog closes first (teams.js)
     if (event.target.closest && event.target.closest("input, select, textarea")) return;
     var current = document.querySelector('.pcard.is-current .pcard__go');
     goHome();
@@ -238,7 +248,7 @@
     return names.slice(0, -1).join(", ") + s("and") + names[names.length - 1];
   }
 
-  var DATA = { rankings: null, key: null };
+  var DATA = { rankings: null, key: null, eras: null, kpis: null, teamsKey: null };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // -- Drivers: timing tower, top 5 of the combined ranking (rankings.json). The bar:
@@ -367,7 +377,10 @@
     var fig = document.querySelector('[data-hook="figures"]');
     drv.textContent = DATA.rankings ? (leaders().length > 1 ? s("tied", { names: joinNames(leaders()) }) : s("leader", { name: leaders()[0] })) : s("pending");
     fig.textContent = DATA.key ? s("duels_hook", { n: fmt.num(DATA.key.qualifying_duels + DATA.key.race_duels) }) : s("pending");
-    document.querySelectorAll('[data-hook="teams"]').forEach(function (n) { n.textContent = s("pending"); });
+    var rec = DATA.kpis && DATA.kpis.team_record;
+    document.querySelectorAll('[data-hook="teams"]').forEach(function (n) {
+      n.textContent = rec ? s("teams_hook", { name: rec.name, pct: fmt.pct(rec.pct, 1) }) : s("pending");
+    });
 
     // The years of the study (eyebrows "PILOTOS · 1950–2026").
     document.querySelectorAll("[data-years]").forEach(function (n) {
@@ -387,8 +400,58 @@
 
   // -- Teams: its JSON files are not exported yet (docs/teams/data). Until they are,
   //    the card says so; the strip, the eras and the record come in part 5.
+  // -- Teams: the era strip, the eras and the record (docs/teams/data: eras.json,
+  //    kpis.json; key_figures.json for the stretch after the last era). The era names
+  //    are words: they come from the page's dictionary (window.TEAMS_TEXT).
+  function shortYears(a, b) {
+    return a + "–" + (Math.floor(a / 100) === Math.floor(b / 100) ? String(b % 100).padStart(2, "0") : b);
+  }
+
   function renderTeamsCard() {
-    pending(document.querySelector("[data-slot=teams]"));
+    var slot = document.querySelector("[data-slot=teams]");
+    if (!DATA.eras) { pending(slot); return; }
+    slot.textContent = "";
+    var words = (window.TEAMS_TEXT || {})[lang] || (window.TEAMS_TEXT || {}).es || { eras: {} };
+
+    // The strip: one segment per era (as wide as its seasons), split into its leaders'
+    // colours; no leader = hatched; a gap between eras, or after the last one, dashed.
+    var strip = el("div", "era-strip");
+    strip.setAttribute("aria-hidden", "true");
+    function gap(years) {
+      if (years <= 0) return;
+      var g = el("span", "era-strip__gap");
+      g.style.flex = String(years);
+      strip.appendChild(g);
+    }
+    DATA.eras.forEach(function (e, i) {
+      if (i > 0) gap(e.from - DATA.eras[i - 1].to - 1);
+      var seg = el("span", "era-strip__seg" + (e.teams.length ? "" : " is-open"));
+      seg.style.flex = String(e.to - e.from + 1);
+      e.teams.forEach(function (id) {
+        var c = el("span");
+        c.style.background = "var(--c-" + id + ", var(--ds-text-muted))";
+        seg.appendChild(c);
+      });
+      strip.appendChild(seg);
+    });
+    if (DATA.teamsKey) gap(DATA.teamsKey.last_year - DATA.eras[DATA.eras.length - 1].to);
+    slot.appendChild(strip);
+
+    var list = el("ol", "era-list");
+    list.setAttribute("aria-label", s("eras_label"));
+    DATA.eras.forEach(function (e) {
+      var li = el("li");
+      li.appendChild(el("span", "era-list__years", shortYears(e.from, e.to)));
+      var name = (words.eras || {})[e.id];
+      li.appendChild(el("b", null, name ? name[1] : ""));
+      list.appendChild(li);
+    });
+    slot.appendChild(list);
+
+    if (DATA.kpis) {
+      var r = DATA.kpis.team_record;
+      slot.appendChild(el("p", "era-record", s("record", { name: r.name, pct: fmt.pct(r.pct, 1), w: r.window, year: r.year })));
+    }
   }
 
   function renderCards(animate) {
@@ -401,10 +464,12 @@
 
   // The flaps wait a moment for the data, so they spin only once and stop on the
   // real figure; with no data, the boxes say so.
-  Promise.allSettled([getJSON("drivers/data/rankings.json"), getJSON("drivers/data/key_figures.json")])
+  // The teams files (notebook 01) may not be exported yet: then their boxes say so.
+  Promise.allSettled([getJSON("drivers/data/rankings.json"), getJSON("drivers/data/key_figures.json"),
+    getJSON("teams/data/eras.json"), getJSON("teams/data/kpis.json"), getJSON("teams/data/key_figures.json")])
     .then(function (res) {
-      DATA.rankings = res[0].status === "fulfilled" ? res[0].value : null;
-      DATA.key = res[1].status === "fulfilled" ? res[1].value : null;
+      function v(i) { return res[i].status === "fulfilled" ? res[i].value : null; }
+      DATA.rankings = v(0); DATA.key = v(1); DATA.eras = v(2); DATA.kpis = v(3); DATA.teamsKey = v(4);
       res.forEach(function (r) { if (r.status === "rejected") console.warn("Panel:", r.reason); });
       renderCards(!reduceMotion);
     });
@@ -415,8 +480,7 @@
   document.addEventListener("sitenav:langchange", function (event) {
     lang = event.detail.lang;
     syncLinks();
-    if (DATA.rankings || DATA.key) renderCards(false);
-    else renderTeamsCard();
+    renderCards(false);
     document.querySelectorAll("[data-pending]").forEach(function (n) { n.textContent = s("pending"); });
     langHooks.forEach(function (fn) { fn(lang); });
   });
