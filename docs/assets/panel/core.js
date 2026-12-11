@@ -11,7 +11,8 @@
      is not in a JSON file is never written here.
 
    Public API (for the section scripts of the later parts): window.Panel =
-     { lang, view, fmt, getJSON, pending, onLang(fn), onView(fn), t(dict) }.
+     { lang, view, fmt, getJSON, pending, onLang(fn), onView(fn), flapRow(text, animate,
+       delay), reduceMotion, t(dict) }.
    ===================================================================== */
 (function () {
   "use strict";
@@ -311,6 +312,37 @@
     ];
   }
 
+  // One figure as split-flap tiles: digits on a flap, separators bare and narrow (a
+  // monospace space is as wide as a digit, so the French space is drawn as an empty
+  // gap). aria-hidden: the caller writes the figure for screen readers. With animate,
+  // each digit spins and stops on its real value after `delay` ms (plus 100 ms a digit).
+  function flapRow(text, animate, delay) {
+    var tiles = el("span", "flap-row");
+    tiles.setAttribute("aria-hidden", "true");
+    var i = 0;
+    text.split("").forEach(function (ch) {
+      var digit = /\d/.test(ch);
+      var kind = digit ? " flap--d" : /\s/.test(ch) ? " flap--space" : " flap--sep";
+      var face = digit && animate ? String(Math.floor(Math.random() * 10)) : kind === " flap--space" ? "" : ch;
+      var tile = el("span", "flap" + kind, face);
+      tiles.appendChild(tile);
+      if (digit && animate) spin(tile, ch, (delay || 0) + i++ * 100);
+    });
+    return tiles;
+  }
+
+  function spin(tile, ch, stopAt) {
+    var start = performance.now();
+    var timer = setInterval(function () {
+      var done = performance.now() - start >= stopAt;
+      tile.textContent = done ? ch : String(Math.floor(Math.random() * 10));
+      tile.classList.remove("is-flipping");
+      void tile.offsetWidth;   // restart the flip animation
+      tile.classList.add("is-flipping");
+      if (done) clearInterval(timer);
+    }, 70);
+  }
+
   function renderFlaps(animate) {
     var list = document.getElementById("flaps");
     if (!DATA.key) { list.hidden = true; pending(document.querySelector("[data-slot=flaps]")); return; }
@@ -323,36 +355,9 @@
       li.appendChild(el("span", "ds-sr-only", text + " " + s(row[0]).toLowerCase()));
       var label = el("span", "flaps__label", s(row[0]));
       label.setAttribute("aria-hidden", "true");
-      var tiles = el("span", "flap-row");
-      tiles.setAttribute("aria-hidden", "true");
-      var spinning = [];
-      text.split("").forEach(function (ch) {
-        var digit = /\d/.test(ch);
-        var kind = digit ? " flap--d" : /\s/.test(ch) ? " flap--space" : " flap--sep";
-        // The space is drawn as an empty, narrow gap (a monospace space is as wide
-        // as a digit); the figure itself is read out by the .ds-sr-only text above.
-        var face = digit && animate ? String(Math.floor(Math.random() * 10)) : kind === " flap--space" ? "" : ch;
-        var tile = el("span", "flap" + kind, face);
-        if (digit) spinning.push([tile, ch]);
-        tiles.appendChild(tile);
-      });
       li.appendChild(label);
-      li.appendChild(tiles);
+      li.appendChild(flapRow(text, animate, 600 + r * 220));
       list.appendChild(li);
-
-      if (animate) {
-        spinning.forEach(function (pair, i) {
-          var stopAt = 600 + r * 220 + i * 100, start = performance.now();
-          var timer = setInterval(function () {
-            var done = performance.now() - start >= stopAt;
-            pair[0].textContent = done ? pair[1] : String(Math.floor(Math.random() * 10));
-            pair[0].classList.remove("is-flipping");
-            void pair[0].offsetWidth;   // restart the flip animation
-            pair[0].classList.add("is-flipping");
-            if (done) clearInterval(timer);
-          }, 70);
-        });
-      }
     });
   }
 
@@ -484,6 +489,8 @@
     pending: pending,
     onLang: onLang,
     onView: onView,
+    flapRow: flapRow,
+    reduceMotion: reduceMotion,
     t: t
   };
 })();

@@ -199,7 +199,11 @@
 .dash__count { margin: 0; white-space: nowrap; font-family: var(--ds-font-mono); font-size: 12px; line-height: 1.5; text-align: right; color: var(--ds-text-muted); }
 
 .dash--h2h { background: var(--ds-h2h-panel); }
-.dash--h2h > svg { color: var(--ds-text); }
+.dash--h2h { gap: 18px; }
+.h2h__art { width: 260px; height: auto; color: var(--ds-text); }
+.h2h__line { stroke: var(--ds-accent); }
+.dash__title.h2h__soon { margin: 0; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: var(--ds-accent); }
+.dash--h2h .dash__lead { max-width: 460px; font-size: 16px; }
 .dash__lead { max-width: 32em; margin: 0; font-size: 15px; line-height: 1.5; }
 
 /* "Full report →": always visible, always one line. */
@@ -599,7 +603,10 @@
   .report-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
   .dash__side .report-btn { align-self: auto; }
 
-  .dash--h2h { align-items: center; padding: 48px 20px; text-align: center; }
+  .dash--h2h { align-items: center; gap: 14px; padding: 48px 20px; text-align: center; }
+  .h2h__art { width: 180px; }
+  .dash__title.h2h__soon { font-size: 34px; }
+  .dash--h2h .dash__lead { font-size: 14.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -910,4 +917,119 @@
 /* Very narrow phones: a shorter bar, so long names fit ("Michael Schumacher"). */
 @media (max-width: 379.98px) {
   .drv-row { grid-template-columns: 18px minmax(0, 1fr) 36px 38px 10px; gap: 6px; }
+}
+
+/* =====================================================================
+   The study in figures (#cifras): a large split-flap board, like an airport
+   departures board (light by day, dark by night), and where the data come from.
+   ===================================================================== */
+.fig { display: flex; flex-direction: column; gap: 14px; }
+
+.board {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ds-board-line);
+  border-radius: 24px;
+  background: var(--ds-board-bg);
+  box-shadow: var(--ds-board-inset), var(--ds-g-shadow);
+  color: var(--ds-board-text);
+}
+
+.board__head,
+.board__row {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) 280px minmax(0, 420px);
+  gap: 20px;
+  align-items: center;
+}
+
+.board__head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ds-board-line);
+  font-family: var(--ds-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--ds-board-head);
+}
+
+.board__rows { display: flex; flex-direction: column; flex: 1; margin: 0; padding: 0; list-style: none; }
+.board__row { flex: 1; border-bottom: 1px solid var(--ds-board-line); }
+.board__row:last-child { border-bottom: 0; }
+.board__label { font-family: var(--ds-font-mono); font-size: 13px; letter-spacing: 0.12em; }
+.board__sub { font-size: 14px; line-height: 1.35; color: var(--ds-board-sub); }
+
+/* The big flaps: the small card's tiles, scaled up; separators stay narrow. */
+.board .flap-row { gap: 3px; }
+.board .flap { height: 48px; font-size: 30px; border-radius: 5px; }
+.board .flap--d { width: 34px; }
+.board .flap--sep { width: 10px; }
+.board .flap--space { width: 8px; }
+
+.fig-src {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 20px;
+  border: 1px solid var(--ds-g-hair);
+  border-radius: 20px;
+  background: var(--ds-g-tile);
+}
+.fig-src__text { flex: 1; min-width: 0; }
+.fig-src__title { margin: 0; font-size: 14.5px; font-weight: 600; }
+.fig-src p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; }
+.fig-src b { font-weight: 600; }
+.fig-src__links { display: flex; gap: 8px; flex-shrink: 0; }
+.fig-src__links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--ds-text);
+  font-size: 13.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fig-src__code { background: var(--ds-g-solid); box-shadow: var(--ds-bubble-shadow); font-weight: 600; }
+.fig-src__db { border: 1px solid var(--ds-g-edge); }
+.fig-src__links a:hover { text-decoration: underline; text-decoration-color: var(--ds-accent); }
+.fig-src__links a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .dash--figures .fig { flex: 1; min-height: 0; }
+  .board { flex: 1; min-height: 0; padding: 18px 26px; }
+}
+
+/* Short windows: smaller flaps, so the four rows keep their air. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .board { padding: 14px 22px; }
+  .board .flap { height: 40px; font-size: 25px; }
+  .board .flap--d { width: 28px; }
+  .board__sub { font-size: 13px; }
+}
+
+/* Phones: each row is the label and the figure on one line, the detail below. */
+@media (max-width: 1023.98px) {
+  .fig { gap: 12px; }
+  .board { padding: 8px 14px; border-radius: 20px; }
+  .board__head { display: none; }
+  .board__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 11px 0;
+  }
+  .board__label { font-size: 11px; color: var(--ds-board-head); }
+  .board__sub { grid-column: 1 / -1; font-size: 12px; }
+  .board .flap-row { gap: 2px; }
+  .board .flap { height: 34px; font-size: 21px; border-radius: 4px; }
+  .board .flap--d { width: 24px; }
+  .board .flap--sep { width: 8px; }
+  .board .flap--space { width: 6px; }
+
+  .fig-src { flex-direction: column; align-items: stretch; gap: 8px; padding: 13px; border-radius: 18px; }
+  .fig-src__title { font-size: 14px; }
+  .fig-src p { font-size: 13px; }
+  .fig-src__links a { height: 44px; }
+  .fig-src__code { flex: 1; }
 }

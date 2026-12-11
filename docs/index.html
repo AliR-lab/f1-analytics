@@ -190,13 +190,15 @@
         <div class="drv" id="drivers-body"></div>
       </section>
 
+      <!-- Head to head: only "Coming soon" for now (no data, no figures). -->
       <section class="dash dash--h2h" data-view="h2h" aria-labelledby="h2h-title" hidden>
-        <svg viewBox="0 0 58 36" width="116" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g transform="translate(1 6)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
-          <g transform="translate(57 6) scale(-1 1)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
+        <svg class="h2h__art" viewBox="0 0 52 30" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g transform="translate(2 4)"><path d="M3.5 17v-4A8 8 0 0 1 11.5 5h1a6.5 6.5 0 0 1 6.5 6.5V12h-7v3.2h6.5V17z"/><path d="M5.5 14h4"/></g>
+          <g transform="translate(50 4) scale(-1 1)"><path d="M3.5 17v-4A8 8 0 0 1 11.5 5h1a6.5 6.5 0 0 1 6.5 6.5V12h-7v3.2h6.5V17z"/><path d="M5.5 14h4"/></g>
+          <path class="h2h__line" d="M26 9v14" stroke-dasharray="1.5 2"/>
         </svg>
         <p class="eyebrow" data-i18n="h2h_eyebrow">CARA A CARA</p>
-        <h2 class="dash__title" id="h2h-title" tabindex="-1" data-i18n="soon">Próximamente</h2>
+        <h2 class="dash__title h2h__soon" id="h2h-title" tabindex="-1" data-i18n="soon">Próximamente</h2>
         <p class="dash__lead" data-i18n="h2h_long">Un espacio para comparar los datos de dos pilotos, uno frente al otro.</p>
       </section>
 
@@ -207,7 +209,8 @@
             <h2 class="dash__title" id="figures-title" tabindex="-1" data-i18n="m_data_title">Lo que hay detrás</h2>
           </div>
         </div>
-        <p class="pending" data-i18n="building">Esta sección se completa en la siguiente fase.</p>
+        <!-- Filled by panel/figures.js from docs/drivers/data/key_figures.json. -->
+        <div class="fig" id="figures-body"></div>
       </section>
     </div>
   </main>
@@ -277,5 +280,6 @@
   </script>
   <script src="assets/panel/core.js"></script>
   <script src="assets/panel/drivers.js"></script>
+  <script src="assets/panel/figures.js"></script>
 </body>
 </html>
