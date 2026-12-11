@@ -505,21 +505,66 @@
   // -- Phones: when the section's "Full report" pill is about to scroll under the bar
   //    (IntersectionObserver), .report-dock takes over: it starts on the pill and
   //    folds to the right into a glass ball fixed under the bar; scrolling back up,
-  //    it unfolds onto the pill and hands back. The move is measured (FLIP): the
-  //    dock is put where it ends, sent back to where it starts with a transform,
-  //    and let go. Reduced motion: only a fade (panel.css).
+  //    it unfolds onto the pill and hands back. The move is drawn frame by frame
+  //    (size and place), both ways with the same curve and duration (--ds-ease, 0.3s).
+  //    Unfolding, it aims every frame at where the pill is now (the page may still be
+  //    scrolling), and the pill shows only once the ball has reached it. A new move
+  //    starts from wherever the dock is. Reduced motion: only a fade (panel.css).
   var dock = document.querySelector(".report-dock");
   var dockLabel = dock && dock.querySelector(".report-btn__label");
   var narrowMQ = window.matchMedia("(max-width: 1023.98px)");
-  var dockIO = null, dockPill = null, docked = false;
+  var dockIO = null, dockPill = null, docked = false, dockAnim = 0;
+  var DOCK_MS = 300;
+
+  // cubic-bezier(0.2, 0.7, 0.2, 1) = --ds-ease (theme.css).
+  function ease(x) {
+    var x1 = 0.2, y1 = 0.7, x2 = 0.2, y2 = 1;
+    function b(t, p1, p2) { var u = 1 - t; return 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t; }
+    var lo = 0, hi = 1, t = x;
+    for (var i = 0; i < 20; i++) { t = (lo + hi) / 2; if (b(t, x1, x2) < x) lo = t; else hi = t; }
+    return b(t, y1, y2);
+  }
+
+  // The ball at rest (CSS size and place), and the dock drawn at any box.
+  function dockRest() {
+    dock.style.transform = dock.style.width = dock.style.height = "";
+    return dock.getBoundingClientRect();
+  }
+
+  function placeDock(r, rest) {
+    dock.style.width = r.width + "px";
+    dock.style.height = r.height + "px";
+    // Its right edge and top are anchored (panel.css): move them onto the box.
+    dock.style.transform = "translate(" + (r.right - rest.right) + "px," + (r.top - rest.top) + "px)";
+  }
+
+  function tweenDock(from, target, rest, done) {
+    cancelAnimationFrame(dockAnim);
+    var t0 = null;
+    function step(now) {
+      if (t0 === null) t0 = now;
+      var k = Math.min(1, (now - t0) / DOCK_MS), e = ease(k), to = target();
+      placeDock({
+        right: from.right + (to.right - from.right) * e,
+        top: from.top + (to.top - from.top) * e,
+        width: from.width + (to.width - from.width) * e,
+        height: from.height + (to.height - from.height) * e
+      }, rest);
+      if (k < 1) dockAnim = requestAnimationFrame(step);
+      else done();
+    }
+    dockAnim = requestAnimationFrame(step);
+  }
 
   function setDock(pill, on, animate) {
     if (!dock || (docked === on && dockPill === pill)) return;
     docked = on;
     var flip = animate && !reduceMotion;
-    var p = pill.getBoundingClientRect();
-    dock.style.transition = "none";
-    dock.style.transform = "";
+    cancelAnimationFrame(dockAnim);
+    // Where the dock is drawn right now (mid-move, or the ball), before resetting it.
+    var now = dock.classList.contains("is-on") ? dock.getBoundingClientRect() : null;
+    var rest = dockRest();
+
     if (on) {
       dockPill = pill;
       dock.href = pill.getAttribute("href");
@@ -527,52 +572,35 @@
       var shown = pill.classList.contains("is-short") ? ".report-btn__short" : ".report-btn__long";
       dockLabel.textContent = pill.querySelector(shown).textContent;
       dock.setAttribute("aria-label", pill.querySelector(".report-btn__long").textContent);
-      dock.classList.add("is-on");
+      if (flip) {
+        // From the pill (or from where the dock is) to the ball; the words fade as it folds.
+        var from = now || pill.getBoundingClientRect();
+        if (!now) dock.classList.remove("is-folded");
+        placeDock(from, rest);
+        void dock.offsetWidth;
+        tweenDock(from, function () { return rest; }, rest, dockRest);
+      }
+      dock.classList.add("is-on", "is-folded");
       dock.tabIndex = 0;
       dock.setAttribute("aria-hidden", "false");
       pill.style.visibility = "hidden";
-      if (flip) {
-        // From the pill (its size and place) to the ball.
-        dock.classList.remove("is-folded");
-        dock.style.width = p.width + "px";
-        dock.style.height = p.height + "px";
-        var a = dock.getBoundingClientRect();
-        dock.style.transform = "translate(" + (p.left - a.left) + "px," + (p.top - a.top) + "px)";
-        void dock.offsetWidth;
-        dock.style.transition = "";
-        dock.style.transform = dock.style.width = dock.style.height = "";
-      } else {
-        dock.style.transition = "";
-      }
-      dock.classList.add("is-folded");
       return;
     }
-    // Back onto the pill: the ball unfolds to the pill's size and place, then hands back.
-    var done = function () {
-      dock.removeEventListener("transitionend", end);
-      if (docked) return;   // folded again on the way back
-      dock.style.transition = "none";
+
+    // Back onto the pill: the ball unfolds to where the pill is, then hands back.
+    var finish = function () {
       dock.classList.remove("is-on", "is-folded");
-      dock.style.transform = dock.style.width = dock.style.height = "";
+      dockRest();
       dock.tabIndex = -1;
       dock.setAttribute("aria-hidden", "true");
       pill.style.visibility = "";
-      void dock.offsetWidth;
-      dock.style.transition = "";
       if (dockPill === pill) dockPill = null;
     };
-    var end = function (e) { if (e.target === dock && e.propertyName === "transform") done(); };
-    if (!flip) { pill.style.visibility = ""; dock.style.transition = ""; dock.classList.remove("is-on", "is-folded"); dock.tabIndex = -1; dock.setAttribute("aria-hidden", "true"); dockPill = null; return; }
-    var b = dock.getBoundingClientRect();
-    dock.style.transition = "";
+    if (!flip) { finish(); return; }
+    var start = now || rest;
+    placeDock(start, rest);
     dock.classList.remove("is-folded");
-    dock.style.width = p.width + "px";
-    dock.style.height = p.height + "px";
-    // The dock keeps its right edge at 12px: the pill's place, relative to it.
-    var right = window.innerWidth - 12;
-    dock.style.transform = "translate(" + (p.right - right) + "px," + (p.top - b.top) + "px)";
-    dock.addEventListener("transitionend", end);
-    setTimeout(function () { if (!docked && dock.classList.contains("is-on")) done(); }, 500);
+    tweenDock(start, function () { return pill.getBoundingClientRect(); }, rest, finish);
   }
 
   function watchDock() {
@@ -584,7 +612,7 @@
     if (!narrowMQ.matches || !("IntersectionObserver" in window)) return;
     var bar = document.querySelector(".site-nav__bar");
     var top = Math.round(bar ? bar.getBoundingClientRect().bottom : 0);
-    html.style.setProperty("--dock-top", (top + 8) + "px");
+    html.style.setProperty("--dock-top", (top + 12) + "px");
     dockIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var pill = e.target.querySelector(".report-btn");

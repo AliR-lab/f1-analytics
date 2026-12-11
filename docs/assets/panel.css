@@ -139,9 +139,11 @@
 }
 
 /* Its glass, on a layer of its own: a backdrop-filter on .frame itself would cut
-   the open section's glass (.dash) off from the photo. A light blur, so the circuit
-   still reads through it. */
-.frame::before {
+   the open section's glass (.dash) off from the photo. At the start the frame is
+   100% clear glass (only its edge and rim, from .frame), so the circuit stays sharp;
+   with a section open it gets the tint and the blur, so the dashboards read well.
+   (blur() takes a standard deviation: the visible spread is about three times it.) */
+:root:not([data-view="home"]) .frame::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -879,7 +881,8 @@
   .report-dock {
     position: fixed;
     top: var(--dock-top, 80px);
-    right: 12px;
+    /* The content's right edge: frame margin 12 + border 1 + section padding 14. */
+    right: 27px;
     z-index: 70;
     display: inline-flex;
     align-items: center;
@@ -894,13 +897,14 @@
     text-decoration: none;
     opacity: 0;
     visibility: hidden;
-    transition: width 0.32s var(--ds-ease), height 0.32s var(--ds-ease), transform 0.32s var(--ds-ease),
-      opacity 0.2s ease, visibility 0s linear 0.32s;
+    /* The move (size and place) is driven by panel/core.js, frame by frame, both
+       ways with the same curve and duration (0.3s, --ds-ease); the swap with the
+       pill is instant (they are on the same spot at that moment). */
   }
 
   .ds-page a.report-dock { color: var(--ds-text); text-decoration: none; }
-  .report-dock.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
-  .report-dock .report-btn__label, .report-dock .report-btn__go { transition: opacity 0.2s ease; }
+  .report-dock.is-on { opacity: 1; visibility: visible; }
+  .report-dock .report-btn__label, .report-dock .report-btn__go { transition: opacity 0.3s var(--ds-ease); }
   .report-dock.is-folded .report-btn__label, .report-dock.is-folded .report-btn__go { opacity: 0; }
   .report-dock:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
 }
@@ -908,6 +912,7 @@
 @media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
   /* Only a fade. */
   .report-dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .report-dock.is-on { transition: opacity 0.2s ease, visibility 0s; }
   .report-dock .report-btn__label, .report-dock .report-btn__go { transition: none; }
 }
 
@@ -925,6 +930,8 @@
   /* The steps scroll sideways. */
   .drv-steps-wrap { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
   .drv-steps-wrap::-webkit-scrollbar { display: none; }
+  /* The snap keeps the steps' 12px inset (= the block's title), at both ends. */
+  .drv-steps-wrap { scroll-padding-inline: 12px; }
   .drv-steps-wrap::before { display: none; }
   .drv-steps { display: flex; gap: 8px; width: max-content; padding: 0 12px; }
   .drv-step { flex: 0 0 auto; height: 36px; padding: 0 12px 0 5px; scroll-snap-align: start; }
