@@ -654,18 +654,48 @@
   var photoBox = document.querySelector(".photo");
   var frameBox = document.querySelector(".frame");
   var stageBox = document.querySelector(".frame__stage");
+  // The stage as it is at the start, relative to the frame's top: measured on the
+  // page at the start; in a section (the stage is hidden there), on an invisible copy
+  // of the start's frame (stage, text, credits) at the frame's width, off screen, so
+  // the circuit keeps the start's scale and place without touching the section.
+  function homeStage(f) {
+    if (view === "home") {
+      var st = stageBox.getBoundingClientRect();
+      return st.height ? { top: st.top - f.top, height: st.height } : null;
+    }
+    var probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;" +
+      "display:flex;flex-direction:column;box-sizing:border-box;border:1px solid transparent;" +
+      "container-type:inline-size;width:" + f.width + "px;" +
+      "min-height:max(440px, calc(100svh - var(--bar-h) - 140px))";   // = the start's frame (panel.css)
+    var stage = stageBox.cloneNode(false), home = document.querySelector(".home").cloneNode(true);
+    var caption = document.querySelector(".caption").cloneNode(true);
+    stage.style.display = "block";
+    home.hidden = false;
+    home.removeAttribute("id");
+    home.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    caption.style.display = "block";
+    probe.append(stage, home, caption);
+    document.body.appendChild(probe);
+    var p = probe.getBoundingClientRect(), r = stage.getBoundingClientRect();
+    probe.remove();
+    return r.height ? { top: r.top - p.top, height: r.height } : null;
+  }
+
   function placePhoto() {
     if (!photoBox || !frameBox || !stageBox) return;
-    var f = frameBox.getBoundingClientRect(), st = stageBox.getBoundingClientRect();
-    if (!narrowMQ.matches || view !== "home" || !f.width || !st.height) { photoBox.classList.remove("is-placed"); return; }
+    var f = frameBox.getBoundingClientRect();
+    var st = narrowMQ.matches && f.width ? homeStage(f) : null;
+    if (!st) { photoBox.classList.remove("is-placed"); return; }
     var s = f.width * 1.04 / 1408;          // CSS px per photo px
-    var y = window.scrollY;
     // The stage's room under the switch's row (its padding-top).
     var pad = parseFloat(getComputedStyle(stageBox).paddingTop) || 0;
-    st = { top: st.top + pad, height: st.height - pad };
+    // Placed for the top of the page (the layer is fixed): the frame's top there.
+    var top = f.top + window.scrollY + st.top + pad, height = st.height - pad;
     photoBox.style.setProperty("--m-w", (2160 * s).toFixed(1) + "px");
     photoBox.style.setProperty("--m-left", (f.left + f.width / 2 - (419 + 1408 / 2) * s).toFixed(1) + "px");
-    photoBox.style.setProperty("--m-top", (st.top + y + st.height / 2 - (1751 + 656 / 2) * s).toFixed(1) + "px");
+    photoBox.style.setProperty("--m-top", (top + height / 2 - (1751 + 656 / 2) * s).toFixed(1) + "px");
     photoBox.classList.add("is-placed");
   }
   onView(function () { requestAnimationFrame(placePhoto); });
@@ -678,6 +708,7 @@
     if (minisRow) photoRO.observe(minisRow);
   }
   window.addEventListener("resize", placePhoto);
+  if (document.fonts) document.fonts.ready.then(placePhoto);   // the title's height
 
   // ---------- 8. Photo: the other theme's version, once the page has loaded ----------
   window.addEventListener("load", function () {

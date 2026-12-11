@@ -34,6 +34,10 @@
 
 :root[data-theme="dark"] { --caption-bg: rgba(34, 34, 42, 0.40); --frame-tint: rgba(34, 34, 42, 0.18); }
 
+/* Phones, a section open: the frame's glass over the circuit. */
+:root { --frame-tint-section: rgba(255, 255, 255, 0.40); --frame-blur-section: blur(14px) saturate(140%); }
+:root[data-theme="dark"] { --frame-tint-section: rgba(34, 34, 42, 0.52); }
+
 .ds-page { overflow-x: hidden; }
 
 /* Things only one layout uses. */
@@ -680,6 +684,16 @@
   .caption { position: relative; align-self: center; margin: 0 14px 14px; text-align: center; border-radius: 14px; }
 
   .dash { padding: 16px 14px; }
+
+  /* A section is projected on the start's glass: the same frame (edge, rim, corners),
+     the circuit where it was, and only a stronger blur and a light tint inside the
+     frame (its ::before), so the small print reads well. No panel of its own. */
+  :root:not([data-view="home"]) .dash { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root:not([data-view="home"]) .frame::before {
+    background: linear-gradient(135deg, var(--ds-g-sheen2) 0%, transparent 45%), var(--frame-tint-section);
+    -webkit-backdrop-filter: var(--frame-blur-section);
+    backdrop-filter: var(--frame-blur-section);
+  }
   .dash__head { flex-direction: column; align-items: stretch; gap: 10px; }
   .dash__head .eyebrow { font-size: 10.5px; }
   .dash__title { margin-top: 3px; font-size: 23px; }
