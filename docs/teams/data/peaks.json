@@ -1,0 +1,480 @@
+{
+  "teams": [
+    {
+      "id": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "window": 1,
+      "peak_year": 1950,
+      "peak_pct": 100.0,
+      "seasons_above": 2
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "window": 1,
+      "peak_year": 1952,
+      "peak_pct": 100.0,
+      "seasons_above": 15
+    },
+    {
+      "id": "cooper",
+      "name": "Cooper",
+      "window": 1,
+      "peak_year": 1960,
+      "peak_pct": 66.7,
+      "seasons_above": 2
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "window": 1,
+      "peak_year": 1963,
+      "peak_pct": 70.0,
+      "seasons_above": 7
+    },
+    {
+      "id": "tyrrell",
+      "name": "Tyrrell",
+      "window": 1,
+      "peak_year": 1971,
+      "peak_pct": 63.6,
+      "seasons_above": 1
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren",
+      "window": 1,
+      "peak_year": 1988,
+      "peak_pct": 93.8,
+      "seasons_above": 10
+    },
+    {
+      "id": "benetton",
+      "name": "Benetton",
+      "window": 1,
+      "peak_year": 1995,
+      "peak_pct": 64.7,
+      "seasons_above": 2
+    },
+    {
+      "id": "williams",
+      "name": "Williams",
+      "window": 1,
+      "peak_year": 1996,
+      "peak_pct": 75.0,
+      "seasons_above": 9
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes",
+      "window": 1,
+      "peak_year": 2016,
+      "peak_pct": 90.5,
+      "seasons_above": 11
+    },
+    {
+      "id": "red-bull",
+      "name": "Red Bull",
+      "window": 1,
+      "peak_year": 2023,
+      "peak_pct": 95.5,
+      "seasons_above": 6
+    },
+    {
+      "id": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "window": 3,
+      "peak_year": 1950,
+      "peak_pct": 78.6,
+      "seasons_above": 2
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "window": 3,
+      "peak_year": 1952,
+      "peak_pct": 76.8,
+      "seasons_above": 12
+    },
+    {
+      "id": "cooper",
+      "name": "Cooper",
+      "window": 3,
+      "peak_year": 1959,
+      "peak_pct": 49.7,
+      "seasons_above": 2
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "window": 3,
+      "peak_year": 1964,
+      "peak_pct": 53.3,
+      "seasons_above": 3
+    },
+    {
+      "id": "tyrrell",
+      "name": "Tyrrell",
+      "window": 3,
+      "peak_year": 1972,
+      "peak_pct": 43.4,
+      "seasons_above": 1
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren",
+      "window": 3,
+      "peak_year": 1989,
+      "peak_pct": 64.6,
+      "seasons_above": 6
+    },
+    {
+      "id": "williams",
+      "name": "Williams",
+      "window": 3,
+      "peak_year": 1992,
+      "peak_pct": 56.2,
+      "seasons_above": 7
+    },
+    {
+      "id": "benetton",
+      "name": "Benetton",
+      "window": 3,
+      "peak_year": 1994,
+      "peak_pct": 40.3,
+      "seasons_above": 1
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes",
+      "window": 3,
+      "peak_year": 2015,
+      "peak_pct": 86.3,
+      "seasons_above": 10
+    },
+    {
+      "id": "red-bull",
+      "name": "Red Bull",
+      "window": 3,
+      "peak_year": 2022,
+      "peak_pct": 74.2,
+      "seasons_above": 7
+    },
+    {
+      "id": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "window": 5,
+      "peak_year": 1950,
+      "peak_pct": 52.4,
+      "seasons_above": 1
+    },
+    {
+      "id": "cooper",
+      "name": "Cooper",
+      "window": 5,
+      "peak_year": 1960,
+      "peak_pct": 32.1,
+      "seasons_above": 0
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "window": 5,
+      "peak_year": 1963,
+      "peak_pct": 46.2,
+      "seasons_above": 3
+    },
+    {
+      "id": "tyrrell",
+      "name": "Tyrrell",
+      "window": 5,
+      "peak_year": 1973,
+      "peak_pct": 30.2,
+      "seasons_above": 0
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren",
+      "window": 5,
+      "peak_year": 1990,
+      "peak_pct": 55.0,
+      "seasons_above": 6
+    },
+    {
+      "id": "benetton",
+      "name": "Benetton",
+      "window": 5,
+      "peak_year": 1993,
+      "peak_pct": 26.7,
+      "seasons_above": 0
+    },
+    {
+      "id": "williams",
+      "name": "Williams",
+      "window": 5,
+      "peak_year": 1994,
+      "peak_pct": 54.6,
+      "seasons_above": 4
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "window": 5,
+      "peak_year": 2002,
+      "peak_pct": 66.7,
+      "seasons_above": 14
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes",
+      "window": 5,
+      "peak_year": 2016,
+      "peak_pct": 74.3,
+      "seasons_above": 7
+    },
+    {
+      "id": "red-bull",
+      "name": "Red Bull",
+      "window": 5,
+      "peak_year": 2023,
+      "peak_pct": 58.7,
+      "seasons_above": 7
+    },
+    {
+      "id": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "window": 10,
+      "peak_year": 1950,
+      "peak_pct": 31.4,
+      "seasons_above": 0
+    },
+    {
+      "id": "cooper",
+      "name": "Cooper",
+      "window": 10,
+      "peak_year": 1963,
+      "peak_pct": 18.0,
+      "seasons_above": 0
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "window": 10,
+      "peak_year": 1966,
+      "peak_pct": 38.4,
+      "seasons_above": 0
+    },
+    {
+      "id": "tyrrell",
+      "name": "Tyrrell",
+      "window": 10,
+      "peak_year": 1974,
+      "peak_pct": 16.3,
+      "seasons_above": 0
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren",
+      "window": 10,
+      "peak_year": 1989,
+      "peak_pct": 46.2,
+      "seasons_above": 3
+    },
+    {
+      "id": "benetton",
+      "name": "Benetton",
+      "window": 10,
+      "peak_year": 1991,
+      "peak_pct": 15.8,
+      "seasons_above": 0
+    },
+    {
+      "id": "williams",
+      "name": "Williams",
+      "window": 10,
+      "peak_year": 1992,
+      "peak_pct": 39.8,
+      "seasons_above": 0
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "window": 10,
+      "peak_year": 2004,
+      "peak_pct": 52.3,
+      "seasons_above": 14
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes",
+      "window": 10,
+      "peak_year": 2017,
+      "peak_pct": 58.1,
+      "seasons_above": 7
+    },
+    {
+      "id": "red-bull",
+      "name": "Red Bull",
+      "window": 10,
+      "peak_year": 2026,
+      "peak_pct": 52.5,
+      "seasons_above": 4
+    }
+  ],
+  "engines": [
+    {
+      "id": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "window": 3,
+      "peak_year": 1950,
+      "peak_pct": 78.6,
+      "seasons_above": 2
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "window": 3,
+      "peak_year": 1952,
+      "peak_pct": 76.8,
+      "seasons_above": 12
+    },
+    {
+      "id": "climax",
+      "name": "Climax",
+      "window": 3,
+      "peak_year": 1960,
+      "peak_pct": 63.0,
+      "seasons_above": 6
+    },
+    {
+      "id": "ford",
+      "name": "Ford",
+      "window": 3,
+      "peak_year": 1973,
+      "peak_pct": 87.8,
+      "seasons_above": 16
+    },
+    {
+      "id": "tag",
+      "name": "TAG",
+      "window": 3,
+      "peak_year": 1985,
+      "peak_pct": 45.8,
+      "seasons_above": 1
+    },
+    {
+      "id": "honda",
+      "name": "Honda",
+      "window": 3,
+      "peak_year": 1988,
+      "peak_pct": 75.0,
+      "seasons_above": 5
+    },
+    {
+      "id": "renault",
+      "name": "Renault",
+      "window": 3,
+      "peak_year": 1996,
+      "peak_pct": 74.0,
+      "seasons_above": 10
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes",
+      "window": 3,
+      "peak_year": 2015,
+      "peak_pct": 86.3,
+      "seasons_above": 15
+    },
+    {
+      "id": "honda-rbpt",
+      "name": "Honda RBPT",
+      "window": 3,
+      "peak_year": 2024,
+      "peak_pct": 55.4,
+      "seasons_above": 2
+    }
+  ],
+  "factories": [
+    {
+      "id": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "window": 3,
+      "peak_year": 1950,
+      "peak_pct": 78.6,
+      "seasons_above": 2
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "window": 3,
+      "peak_year": 1952,
+      "peak_pct": 76.8,
+      "seasons_above": 12
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes",
+      "window": 3,
+      "peak_year": 1954,
+      "peak_pct": 44.4,
+      "seasons_above": 2
+    },
+    {
+      "id": "cooper",
+      "name": "Cooper",
+      "window": 3,
+      "peak_year": 1959,
+      "peak_pct": 49.7,
+      "seasons_above": 2
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "window": 3,
+      "peak_year": 1964,
+      "peak_pct": 53.3,
+      "seasons_above": 3
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren",
+      "window": 3,
+      "peak_year": 1989,
+      "peak_pct": 64.6,
+      "seasons_above": 6
+    },
+    {
+      "id": "williams",
+      "name": "Williams",
+      "window": 3,
+      "peak_year": 1992,
+      "peak_pct": 56.2,
+      "seasons_above": 7
+    },
+    {
+      "id": "toleman",
+      "name": "Toleman → Alpine",
+      "window": 3,
+      "peak_year": 1994,
+      "peak_pct": 40.3,
+      "seasons_above": 1
+    },
+    {
+      "id": "tyrrell",
+      "name": "Tyrrell → Mercedes",
+      "window": 3,
+      "peak_year": 2015,
+      "peak_pct": 86.3,
+      "seasons_above": 9
+    },
+    {
+      "id": "stewart",
+      "name": "Stewart → Red Bull",
+      "window": 3,
+      "peak_year": 2022,
+      "peak_pct": 74.2,
+      "seasons_above": 7
+    }
+  ]
+}

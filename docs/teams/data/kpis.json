@@ -1,0 +1,27 @@
+{
+  "threshold_pct": 40,
+  "team_record": {
+    "id": "mercedes",
+    "name": "Mercedes",
+    "pct": 86.3,
+    "year": 2015,
+    "window": 3
+  },
+  "engine_record": {
+    "id": "ford",
+    "name": "Ford",
+    "pct": 87.8,
+    "year": 1973,
+    "window": 3
+  },
+  "dominant_teams": {
+    "count": 10,
+    "window": 3
+  },
+  "most_constant": {
+    "id": "ferrari",
+    "name": "Ferrari",
+    "seasons": 12,
+    "window": 3
+  }
+}
