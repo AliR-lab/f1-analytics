@@ -25,8 +25,9 @@
   --frame-blur: blur(3px) saturate(150%);
   /* Day ⇄ night cross-fade of the photo. */
   --photo-fade: 0.6s;
-  /* Room the day/night switch takes at the top left of the frame (wide screens). */
-  --switch-room: 160px;
+  /* Room the day/night switch takes at the top left of the frame (wide screens):
+     14px inset + 66px switch, and a gap. */
+  --switch-room: 80px;
 }
 
 @media (prefers-reduced-motion: reduce) { :root { --photo-fade: 0s; } }
@@ -212,8 +213,8 @@
 .ds-page .caption a { color: inherit; text-decoration-color: var(--ds-accent); }
 :root:not([data-view="home"]) .caption { display: none; }
 
-/* Day/night switch (start only): a small glass track with a sun and a moon, a knob
-   that slides between them, and a short label. The whole button is the 44px target. */
+/* Day/night switch (start only): a small glass track with a sun and a moon and a
+   knob that slides between them. The whole button is the 44px target. */
 .theme-switch {
   position: absolute;
   z-index: 2;
@@ -267,7 +268,6 @@
 
 /* 58 − 2 (border) − 22 (knob) − 2 × 3 (inset) = 28. */
 .theme-switch[aria-checked="true"] .theme-switch__knob { transform: translateX(28px); }
-.theme-switch__label { white-space: nowrap; text-shadow: var(--ds-glow); }
 
 @media (prefers-reduced-motion: reduce) { .theme-switch__knob { transition: none; } }
 
