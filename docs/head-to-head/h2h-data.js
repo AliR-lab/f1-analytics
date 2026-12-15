@@ -44,10 +44,10 @@
   }
   H2H.num = function (v) { return v == null ? "—" : dec(v); };
   H2H.pct = function (v) { return v == null ? "—" : dec(v) + (H2H.lang() === "en" ? "%" : " %"); };
-  // Signed number with a real minus sign: +1,0 / −0,4 / 0
+  // Signed number with a real minus sign and always one decimal: +1,0 / −0,4 / 0,0
   H2H.signed = function (v) {
     if (v == null) return "—";
-    return (v > 0 ? "+" : v < 0 ? "−" : "") + dec(Math.abs(v));
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + dec(Math.abs(v).toFixed(1));
   };
   // Ages: always whole years (years completed), never decimals.
   H2H.age = function (v) { return v == null ? null : Math.floor(v); };
@@ -104,6 +104,15 @@
     "ronnie-peterson": "Lotus", "rubens-barrichello": "Ferrari", "sebastian-vettel": "Red Bull"
   };
   // Colours of the 2-4 slots in the head to head (from the mockup).
+  // A colour that reads on the glass: darkened by day / lightened at night in small
+  // steps until its luminance passes a fixed limit (same idea as --cl in h2h.css).
+  H2H.readable = function (hex, night) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+    var lum = function (v) { return v.reduce(function (s, x, i) { x /= 255; x = x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); return s + x * [0.2126, 0.7152, 0.0722][i]; }, 0); };
+    for (var k = 0; k < 12 && (night ? lum(c) < 0.32 : lum(c) > 0.13); k++)
+      c = c.map(function (x) { return Math.round(night ? x + (255 - x) * 0.12 : x * 0.9); });
+    return "rgb(" + c.join(",") + ")";
+  };
   H2H.SLOT = ["#d63f4c", "#2f6fd0", "#d98a1c", "#13958a"];
 
   // ---------- 5. Loading ----------

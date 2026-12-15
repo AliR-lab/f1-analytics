@@ -85,11 +85,14 @@
   // ---------- Sections ----------
   function ritmo(d, desk) {
     return '<div class="box box--light sec-ritmo">' +
-      head(t("s_ritmo"), t("ritmo_title"), t("ritmo_lead")) +
-      '<div class="ritmo-chart">' +
+      // The switch sits to the right of the title; the row wraps it below when it does not fit.
+      '<div class="sec-head"><span class="eyebrow">' + t("s_ritmo") + '</span>' +
+      '<div class="ritmo-top"><strong class="sec-title">' + t("ritmo_title") + '</strong>' +
       '<button type="button" class="switch" data-act="session" aria-label="' + esc(t("session_switch")) + '">' +
-      '<span class="switch__q">' + t("quali") + '</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__r">' + t("race") + '</span></button>' +
-      '<svg class="elo" viewBox="0 0 318 120" role="img" preserveAspectRatio="' + (desk ? "xMaxYMax meet" : "none") + '" aria-label="' + esc(t("chart_aria", { name: d.name })) + '"></svg>' +
+      '<span class="switch__q">' + t("quali") + '</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__r">' + t("race") + '</span></button></div>' +
+      '<p class="sec-lead">' + t("ritmo_lead") + '</p></div>' +
+      '<div class="ritmo-chart">' +
+      '<svg class="elo" viewBox="0 0 318 120" role="img" aria-label="' + esc(t("chart_aria", { name: d.name })) + '"></svg>' +
       '</div><p class="how">' + t("ritmo_how") + '</p></div>';
   }
 
@@ -128,7 +131,7 @@
     }
     return '<div class="box ' + (desk ? "box--dark" : "box--tint") + ' sec-hitos">' +
       head(t("s_hitos"), t("hitos_title")) +
-      age(t("age_win"), d.ageFirstWin, true) + age(t("age_pole"), d.ageFirstPole) + age(t("age_title"), d.ageFirstTitle, false, t("no_titles")) +
+      age(t("age_win"), d.ageFirstWin, true) + age(t("age_pole"), d.ageFirstPole) + age(t(d.ageFirstTitle == null ? "age_title_none" : "age_title"), d.ageFirstTitle, false, t("no_titles")) +
       '</div>';
   }
 
@@ -201,18 +204,23 @@
 
   // Elo curve: area + line, peak dot, "Pico XX (año)" and the "Mejor etapa" band.
   function drawElo(svg, d, sess, desk) {
+    // Drawn in real pixels (viewBox = the box's size), so it fills all the free
+    // width and height and the text keeps its size.
+    var W = Math.max(200, Math.round(svg.clientWidth || 318)), H = Math.max(110, Math.round(svg.clientHeight || 120));
+    var fs = desk ? 10 : 10.5;
     svg.innerHTML = "";
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var pts = d.elo[sess], gid = "area-" + d.id;
     if (!pts.length) {
-      add(svg, "text", { x: 159, y: 60, "font-size": 10, "text-anchor": "middle", class: "svg-soft" }, t("no_curve"));
+      add(svg, "text", { x: W / 2, y: H / 2, "font-size": fs, "text-anchor": "middle", class: "svg-soft" }, t("no_curve"));
       return;
     }
     var xsA = pts.map(function (p) { return p[0]; }), ysA = pts.map(function (p) { return p[1]; });
     var x0 = Math.min.apply(null, xsA), x1 = Math.max.apply(null, xsA);
-    var y0 = Math.min.apply(null, ysA) - 30, y1 = Math.max.apply(null, ysA) + 40;
-    var xl = desk ? 78 : 10;
-    var X = function (v) { return xl + (x1 === x0 ? 0 : (v - x0) / (x1 - x0)) * (308 - xl); };
-    var Y = function (v) { return 100 - (v - y0) / (y1 - y0) * 86; };
+    var y0 = Math.min.apply(null, ysA), y1 = Math.max.apply(null, ysA);
+    var top = fs + 12, base = H - fs - 8, xl = 8, xr = W - 8;          // room for "Pico" above, years below
+    var X = function (v) { return xl + (x1 === x0 ? 0.5 : (v - x0) / (x1 - x0)) * (xr - xl); };
+    var Y = function (v) { return base - 6 - (y1 === y0 ? 0.5 : (v - y0) / (y1 - y0)) * (base - 6 - top); };
     var defs = add(svg, "defs", {});
     var lg = document.createElementNS(NS, "linearGradient");
     lg.setAttribute("id", gid); lg.setAttribute("x1", 0); lg.setAttribute("y1", 0); lg.setAttribute("x2", 0); lg.setAttribute("y2", 1);
@@ -222,19 +230,21 @@
 
     var w = d.window[sess];
     if (w) {
-      var a = Math.max(xl - 4, X(w.from - 0.5)), b = Math.min(312, X(w.to + 0.5));
-      add(svg, "rect", { x: r1(a), y: 4, width: r1(b - a), height: 96, rx: 6, opacity: 0.12, style: "fill:var(--c)" });
-      add(svg, "text", { x: r1((a + b) / 2), y: 96, "font-size": desk ? 8 : 9, "text-anchor": "middle", "font-weight": 700, style: "fill:var(--cl)" }, t("best_stage"));
+      var a = Math.max(xl - 4, X(w.from - 0.5)), b = Math.min(xr + 4, X(w.to + 0.5));
+      add(svg, "rect", { x: r1(a), y: top - 6, width: r1(b - a), height: r1(base - top + 6), rx: 6, opacity: 0.12, style: "fill:var(--c)" });
+      add(svg, "text", { x: r1((a + b) / 2), y: base - 4, "font-size": fs - 1, "text-anchor": "middle", "font-weight": 700, style: "fill:var(--cl)" }, t("best_stage"));
     }
     var P = pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); });
-    add(svg, "path", { d: "M" + P[0] + " L" + P.join(" L") + " L" + X(x1).toFixed(1) + ",100 L" + X(x0).toFixed(1) + ",100 Z", fill: "url(#" + gid + ")" });
-    add(svg, "polyline", { points: P.join(" "), fill: "none", "stroke-width": desk ? 2.4 : 2.6, "stroke-linejoin": "round", "stroke-linecap": "round", style: "stroke:var(--cl)" });
+    add(svg, "path", { d: "M" + P[0] + " L" + P.join(" L") + " L" + X(x1).toFixed(1) + "," + base + " L" + X(x0).toFixed(1) + "," + base + " Z", fill: "url(#" + gid + ")" });
+    add(svg, "polyline", { points: P.join(" "), fill: "none", "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round", style: "stroke:var(--cl)" });
     var pk = pts[0];
     pts.forEach(function (p) { if (p[1] > pk[1]) pk = p; });
-    add(svg, "circle", { cx: X(pk[0]).toFixed(1), cy: Y(pk[1]).toFixed(1), r: desk ? 3.5 : 4, stroke: "#fff", "stroke-width": desk ? 1.6 : 2, style: "fill:var(--cl)" });
-    add(svg, "text", { x: Math.min(290, Math.max(xl + 18, X(pk[0]))).toFixed(1), y: (Y(pk[1]) - 8).toFixed(1), "font-size": desk ? 8.5 : 9.5, "text-anchor": "middle", class: "svg-ink mono" }, t("peak", { v: Math.round(pk[1]), y: pk[0] }));
-    add(svg, "text", { x: (desk ? xl - 2 : 8), y: 116, "font-size": desk ? 8 : 9, class: "svg-soft mono" }, x0);
-    add(svg, "text", { x: 310, y: 116, "font-size": desk ? 8 : 9, "text-anchor": "end", class: "svg-soft mono" }, x1);
+    add(svg, "circle", { cx: X(pk[0]).toFixed(1), cy: Y(pk[1]).toFixed(1), r: 4, stroke: "#fff", "stroke-width": 2, style: "fill:var(--cl)" });
+    // "Pico XX (año)": kept whole inside the box (half its width from each side).
+    var lbl = t("peak", { v: Math.round(pk[1]), y: pk[0] }), half = lbl.length * fs * 0.32 + 4;
+    add(svg, "text", { x: Math.min(W - half, Math.max(half, X(pk[0]))).toFixed(1), y: Math.max(fs, Y(pk[1]) - 9).toFixed(1), "font-size": fs, "text-anchor": "middle", class: "svg-ink mono" }, lbl);
+    add(svg, "text", { x: xl, y: H - 3, "font-size": fs - 1, class: "svg-soft mono" }, x0);
+    add(svg, "text", { x: xr, y: H - 3, "font-size": fs - 1, "text-anchor": "end", class: "svg-soft mono" }, x1);
   }
 
   // ---------- Render ----------

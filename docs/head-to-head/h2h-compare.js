@@ -10,9 +10,9 @@
    Wide screens: row 1 slots + Ritmo; row 2 Remontadas + Hitos; row 3 Percances,
    Palmarés, Trazados with the "Próximamente" window cut out below it.
 
-   Winners (🏁): H2H.winners() in h2h-data.js. The flag is a stamp: a layer over the
-   top-right corner, rotated, that never moves or stretches anything; the winner's
-   box also gets a soft tint of its colour (.is-win).
+   Winners (🏁): H2H.winners() in h2h-data.js. The flag goes in the line, right after
+   the winning value, so it never covers text; the winner's box also gets a soft
+   tint of its colour (.is-win).
    Each driver's colour is its slot colour (--c, inline); --cl is lighter at night.
    ===================================================================== */
 (function () {
@@ -27,15 +27,11 @@
 
   // ---------- Helpers ----------
   function night() { return document.documentElement.dataset.theme === "dark"; }
-  // Slot colour as drawn in SVG: a little lighter at night (same as --cl).
-  function lc(k) {
-    var hex = H2H.SLOT[k];
-    if (!night()) return hex;
-    var n = parseInt(hex.slice(1), 16), m = function (c) { return Math.round(c + (255 - c) * 0.35); };
-    return "rgb(" + m(n >> 16) + "," + m((n >> 8) & 255) + "," + m(n & 255) + ")";
-  }
+  // Slot colour as drawn in SVG: readable on the glass (same idea as --cl).
+  function lc(k) { return H2H.readable(H2H.SLOT[k], night()); }
   function cvar(k) { return ' style="--c:' + H2H.SLOT[k] + '"'; }
-  function stamp(on) { return on ? '<span class="stamp" role="img" aria-label="' + esc(t("winner")) + '">🏁</span>' : ""; }
+  // The 🏁: always in the flow of the line, right after the winning value, so it never covers text.
+  function flag(on) { return on ? '<span class="stamp" role="img" aria-label="' + esc(t("winner")) + '">🏁</span>' : ""; }
   function r1(v) { return Math.round(v * 10) / 10; }
   // Winner flags for one metric: an array of booleans in slot order.
   function wins(ids, key) {
@@ -104,8 +100,8 @@
     });
     function cell(gi, i) {
       var g = groups[gi], v = g.vals[i], w = g.max ? Math.max(2, v / g.max * 100) : 0;
-      return '<div class="perc-cell' + (g.win[i] ? " is-win-txt" : "") + '"><span class="perc-val">' + H2H.pct(v) + '</span>' +
-        '<div class="bar bar--xs"><div style="width:' + w.toFixed(1) + '%"></div></div>' + stamp(g.win[i]) + '</div>';
+      return '<div class="perc-cell' + (g.win[i] ? " is-win-txt" : "") + '"><span class="perc-val">' + H2H.pct(v) + flag(g.win[i]) + '</span>' +
+        '<div class="bar bar--xs"><div style="width:' + w.toFixed(1) + '%"></div></div></div>';
     }
     return '<div class="perc-table">' +
       '<span></span><span class="perc-head"><strong>' + t("accidents") + '</strong><span>' + t("acc_lead") + '</span></span>' +
@@ -130,17 +126,17 @@
         '<div class="arrow__track"><span class="arrow__line"></span>' +
         '<span class="arrow__seg" style="left:' + r1(a) + '%;width:' + r1(Math.max(0, e - a)) + '%"></span>' +
         '<span class="arrow__dot" style="left:' + r1(a) + '%"></span><span class="arrow__head" style="left:' + r1(e) + '%"></span></div>' +
-        '<span class="arrow__gain">+' + d.bestGained + '</span>' +
-        '<span class="arrow__sub">P' + d.bestFrom + ' → P' + d.bestTo + ' · ' + esc(shortGp(d.bestGP)) + ' ' + d.bestYear + '</span>' +
-        stamp(win[i]) + '</div>';
+        '<span class="arrow__gain">+' + d.bestGained + flag(win[i]) + '</span>' +
+        '<span class="arrow__sub">P' + d.bestFrom + ' → P' + d.bestTo + ' · ' + esc(shortGp(d.bestGP)) + ' ' + d.bestYear + '</span></div>';
     }).join("") + '</div>';
   }
   // Pole conversion rings: the real %, the 🏁 decided by poleConvAdj.
   function drawRings(svg, ids, desk) {
     var W = Math.max(150, svg.parentNode.clientWidth), n = ids.length;
-    var cols = (W < 240 && n > 2) ? 2 : n, rowsN = Math.ceil(n / cols), cw = W / cols;
-    var rr = Math.max(16, Math.min(rowsN > 1 && desk ? 20 : n <= 2 ? 44 : 34, cw / 2 - (n <= 2 ? 5 : 10)));
-    var C = 2 * Math.PI * rr, cellH = rr * 2 + 42, sw = rr > 24 ? 8 : 6;
+    var cols = (n > 2 && (W < 240 || W / n / 2 - 18 < 22)) ? 2 : n,   // 2×2 when one row leaves rings too small for their %
+        rowsN = Math.ceil(n / cols), cw = W / cols;
+    var rr = Math.max(16, Math.min(rowsN > 1 && desk ? 20 : n <= 2 ? 44 : 34, cw / 2 - 18));  // halo 6 + its stroke + half track 4, and 7 each side: ≥14px between rings
+    var C = 2 * Math.PI * rr, cellH = rr * 2 + 42, sw = rr > 24 ? 8 : rr > 18 ? 6 : 5;
     var win = wins(ids, "poleConv");
     svg.innerHTML = "";
     svg.setAttribute("viewBox", "0 0 " + W + " " + rowsN * cellH);
@@ -152,7 +148,9 @@
       add(svg, "circle", { cx: r1(cx), cy: r1(cy), r: rr, fill: "none", "stroke-width": sw, class: "ring-track" });
       add(svg, "circle", { cx: r1(cx), cy: r1(cy), r: rr, fill: "none", stroke: col, "stroke-width": sw, "stroke-linecap": "round",
         "stroke-dasharray": r1(pc * C) + " " + r1(C), transform: "rotate(-90 " + r1(cx) + " " + r1(cy) + ")" });
-      add(svg, "text", { x: r1(cx), y: r1(cy + (rr > 24 ? 6 : 4)), "font-size": rr > 38 ? 19 : rr > 24 ? 15 : rr > 18 ? 12 : 10, "text-anchor": "middle", "font-weight": 700, class: "svg-ink" }, H2H.pct(d.poleConvPct));
+      var lbl = H2H.pct(d.poleConvPct), inner = 2 * (rr - sw / 2) - 8;   // 4px margin each side
+      var fs = Math.max(9, Math.min(rr > 38 ? 19 : rr > 24 ? 15 : rr > 18 ? 12 : 10, inner / (lbl.length * 0.56)));
+      add(svg, "text", { x: r1(cx), y: r1(cy + fs * 0.36), "font-size": r1(fs), "text-anchor": "middle", "font-weight": 700, class: "svg-ink" }, lbl);
       add(svg, "text", { x: r1(cx), y: r1(cy + rr + 17), "font-size": 10.5, "text-anchor": "middle", "font-weight": 700, fill: col, class: "sans" }, d.short);
       add(svg, "text", { x: r1(cx), y: r1(cy + rr + 29), "font-size": 9, "text-anchor": "middle", class: "svg-soft" }, t("poles_short", { a: d.polesWon, b: d.poles }));
       if (win[i]) add(svg, "text", { x: r1(cx + rr * 0.85), y: r1(cy - rr * 0.7), "font-size": rr > 30 ? 17 : 14, "text-anchor": "middle", transform: "rotate(14 " + r1(cx + rr * 0.85) + " " + r1(cy - rr * 0.7) + ")" }, "🏁");
@@ -163,10 +161,10 @@
     var win = wins(ids, "avgGained");
     return '<div class="counter counter--' + ids.length + '">' + ids.map(function (id, i) {
       var s = H2H.signed(H2H.byId[id].avgGained);
-      return '<div class="count' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '><span class="count__name">' + esc(H2H.byId[id].short) + '</span>' +
+      return '<div class="count' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '><span class="count__name">' + esc(H2H.byId[id].short) + flag(win[i]) + '</span>' +
         '<span class="count__digits">' + s.split("").map(function (ch) {
           return /[0-9+−-]/.test(ch) ? '<span class="digit">' + ch + '</span>' : '<span class="digit-sep">' + ch + '</span>';
-        }).join("") + '</span>' + stamp(win[i]) + '</div>';
+        }).join("") + '</span></div>';
     }).join("") + '</div>';
   }
 
@@ -180,7 +178,7 @@
           var a = H2H.age(H2H.byId[id][r[1]]);
           return '<div class="age-cell' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '>' +
             (desk ? "" : '<span class="age-cell__who">' + esc(H2H.byId[id].short) + '</span>') +
-            '<span class="age-cell__val">' + (a == null ? "—" : a + ' <span class="unit">' + t("years_unit") + '</span>') + '</span>' + stamp(win[i]) + '</div>';
+            '<span class="age-cell__val">' + (a == null ? "—" : a + ' <span class="unit">' + t("years_unit") + '</span>') + flag(win[i]) + '</span></div>';
         }).join("") + '</div></div>';
     }).join("") + '</div>';
   }
@@ -213,8 +211,8 @@
   function trazados(ids) {
     var ws = wins(ids, "street"), wp = wins(ids, "permanent");
     function box(pct, w, n, on) {
-      return '<span class="tra-box' + (on ? " is-win" : "") + '"><span class="tra-box__val">' + H2H.pct(pct) + '</span>' +
-        '<span class="tra-box__sub">' + esc(t("races_short", { a: w, b: n })) + '</span>' + stamp(on) + '</span>';
+      return '<span class="tra-box' + (on ? " is-win" : "") + '"><span class="tra-box__val">' + H2H.pct(pct) + flag(on) + '</span>' +
+        '<span class="tra-box__sub">' + esc(t("races_short", { a: w, b: n })) + '</span></span>';
     }
     return '<div class="tra-table"><span></span><span class="tra-head">' + t("street") + '</span><span class="tra-head">' + t("perm_short") + '</span>' +
       ids.map(function (id, i) {
@@ -228,7 +226,11 @@
   // ---------- Palmarés: bars per race (or totals, phones only) + titles ----------
   function drawPalmares(svg, ids, desk) {
     var W = Math.max(200, svg.parentNode.clientWidth), n = ids.length;
-    var base = desk ? 100 : 132, hMax = desk ? 66 : 92;
+    var base = 132, hMax = 92;
+    if (desk) {   // fit the free height of the box: value (12) + 🏁 (14) above the tallest bar, labels (22) below
+      var cs = getComputedStyle(svg.parentNode), H = svg.parentNode.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      base = Math.max(70, H - 22); hMax = base - 30;
+    }
     var tot = !desk && state.mode === "tot";
     // [label key, field shown and used for the 🏁]
     var groups = tot ? [["wins", "wins"], ["podiums", "podiums"], ["poles", "poles"]]
@@ -256,7 +258,7 @@
     return '<div class="titles"><strong class="titles__label">' + t("world_titles") + '</strong><div class="titles__list">' +
       ids.map(function (id, i) {
         return '<span class="title-pill' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '>' + esc(H2H.byId[id].short) +
-          '<span class="title-pill__n">' + H2H.byId[id].titles + '</span>' + stamp(win[i]) + '</span>';
+          '<span class="title-pill__n">' + H2H.byId[id].titles + '</span>' + flag(win[i]) + '</span>';
       }).join("") + '</div></div>';
   }
 
@@ -328,7 +330,7 @@
       '<div class="d-box d-clear d-perc">' + title(t("s_percances"), t("c_perc_title"), t("c_perc_lead")) + percances(ids, true) + '</div>' +
       '<div class="d-box d-blur d-pal">' + title(t("s_palmares"), t("c_pal_title"), t("c_pal_lead")) +
       '<div class="d-pal__chart"><svg class="pal-chart" aria-hidden="true"></svg></div>' + titles(ids) + '</div>' +
-      '<div class="d-col3"><div class="d-box d-dark d-tra">' + title(t("s_trazados"), t("c_tra_title")) + trazados(ids) +
+      '<div class="d-col3"><div class="d-box d-clear d-tra">' + title(t("s_trazados"), t("c_tra_title")) + trazados(ids) +
       Card.bayes("tra", t("bayes_winner"), t("bayes_tra_cmp")) + '</div>' +
       '<div class="cutout"><p>' + t("soon") + '</p></div></div>' +
       '</div>';

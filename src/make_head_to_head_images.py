@@ -15,13 +15,16 @@ Output: docs/head-to-head/img/
   (430 CSS px phone at 2x),
 - icons/icon-<kind>-<theme>.webp and @2x: 36 and 72 px tall (shown at 36 px max).
 
-Every file is rebuilt from the sources on each run, so the folder can be
-deleted and regenerated at any time.
+Each run rebuilds the folders it makes (faces, bodies, bg, icons) from the
+sources. Other folders in img/ are not touched (img/flags/ comes from
+flag-icons and is copied by hand).
 
 Run from the repository root, without adding anything to the project:
-    uv run --with pillow python src/make_head_to_head_images.py [source_dir]
+    uv run --with pillow python src/make_head_to_head_images.py [source_dir] [--only bg ...]
+--only: rebuild only some folders (faces, bodies, bg, icons); default: all.
 """
 
+import argparse
 import shutil
 import sys
 from pathlib import Path
@@ -37,10 +40,13 @@ BODY_PX = 360  # 1x height of the body figure
 ICON_PX = 36  # 1x height of the circuit-type icon
 BG_WIDTH = {"desktop": 1920, "mobile": 860}
 
-# WebP quality: drawings with alpha keep more detail; backgrounds are blurred
-# helmets behind the content, so they can be compressed harder.
+# WebP quality: drawings with alpha keep more detail. Backgrounds start at Q_BG
+# and step down until the file is under BG_MAX_KB (they sit behind glass).
 Q_SPRITE = 82
-Q_BG = 70
+Q_BG = 82
+Q_BG_MIN = 40
+BG_MAX_KB = 200
+FOLDERS = ("faces", "bodies", "bg", "icons")
 
 
 def resize_to_height(img: Image.Image, height: int) -> Image.Image:
@@ -62,36 +68,57 @@ def save_1x_2x(img: Image.Image, folder: Path, name: str, height: int) -> None:
         save_webp(out, folder / f"{name}{suffix}.webp", Q_SPRITE)
 
 
+def save_bg(img: Image.Image, path: Path) -> int:
+    """Save a background, lowering the quality until it is under BG_MAX_KB."""
+    quality = Q_BG
+    while True:
+        save_webp(img, path, quality)
+        if path.stat().st_size <= BG_MAX_KB * 1024 or quality <= Q_BG_MIN:
+            return quality
+        quality -= 4
+
+
 def main() -> None:
-    src = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else DEFAULT_SRC
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("source", nargs="?", default=str(DEFAULT_SRC))
+    parser.add_argument("--only", nargs="+", choices=FOLDERS, default=list(FOLDERS))
+    args = parser.parse_args()
+    src = Path(args.source).expanduser()
     if not src.is_dir():
         sys.exit(f"Source folder not found: {src}")
 
-    # Start clean so no stale file from an earlier run survives.
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    # Start clean, but only in the folders being rebuilt (never img/flags/).
+    for folder in args.only:
+        shutil.rmtree(OUT / folder, ignore_errors=True)
 
     # Drivers: faces and bodies. The id is the file name before "_face".
     ids = sorted(p.name.removesuffix("_face.png") for p in (src / "pilots").glob("*_face.png"))
     for driver_id in ids:
-        face = Image.open(src / "pilots" / f"{driver_id}_face.png").convert("RGBA")
-        save_1x_2x(face, OUT / "faces", driver_id, FACE_PX)
-        body = Image.open(src / "pilots" / f"{driver_id}_body.png").convert("RGBA")
-        save_1x_2x(body, OUT / "bodies", driver_id, BODY_PX)
+        if "faces" in args.only:
+            face = Image.open(src / "pilots" / f"{driver_id}_face.png").convert("RGBA")
+            save_1x_2x(face, OUT / "faces", driver_id, FACE_PX)
+        if "bodies" in args.only:
+            body = Image.open(src / "pilots" / f"{driver_id}_body.png").convert("RGBA")
+            save_1x_2x(body, OUT / "bodies", driver_id, BODY_PX)
 
     # Backgrounds: one size each, scaled down by width (no alpha needed).
-    for path in sorted((src / "backgrounds").glob("helmets-*.webp")):
-        device = path.stem.split("-")[1]  # "desktop" or "mobile"
-        img = Image.open(path).convert("RGB")
-        width = BG_WIDTH[device]
-        if img.width > width:
-            img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-        save_webp(img, OUT / "bg" / path.name, Q_BG)
+    # Only the files directly in backgrounds/ (older versions live in backgrounds/v1).
+    if "bg" in args.only:
+        for path in sorted((src / "backgrounds").glob("helmets-*.webp")):
+            device = path.stem.split("-")[1]  # "desktop" or "mobile"
+            img = Image.open(path).convert("RGB")
+            width = BG_WIDTH[device]
+            if img.width > width:
+                img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
+            q = save_bg(img, OUT / "bg" / path.name)
+            kb = (OUT / "bg" / path.name).stat().st_size / 1024
+            print(f"  bg/{path.name}: {img.width}x{img.height}, quality {q}, {kb:.0f} KB")
 
     # Circuit-type icons.
-    for path in sorted((src / "icons").glob("icon-*.png")):
-        icon = Image.open(path).convert("RGBA")
-        save_1x_2x(icon, OUT / "icons", path.stem, ICON_PX)
+    if "icons" in args.only:
+        for path in sorted((src / "icons").glob("icon-*.png")):
+            icon = Image.open(path).convert("RGBA")
+            save_1x_2x(icon, OUT / "icons", path.stem, ICON_PX)
 
     # Short report: file count and total size.
     files = [p for p in OUT.rglob("*") if p.is_file()]

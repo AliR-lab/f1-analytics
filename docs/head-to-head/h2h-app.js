@@ -13,6 +13,18 @@
   "use strict";
 
   var H2H = window.H2H, Card = H2H.Card;
+
+  // Refraction (progressive enhancement): an SVG filter in backdrop-filter only
+  // renders in Chromium. Safari and Firefox may accept the syntax but draw an empty
+  // or broken backdrop, so CSS.supports() alone is not enough: we also require the
+  // Chromium engine (navigator.userAgentData only exists there). Without both, the
+  // class is not set and the glass stays exactly as it is.
+  (function () {
+    var uad = navigator.userAgentData;
+    var chromium = !!(uad && uad.brands && uad.brands.some(function (b) { return b.brand === "Chromium"; }));
+    var css = window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#h2h-refract) blur(1px)");
+    if (chromium && css) document.documentElement.classList.add("has-refraction");
+  })();
   var t = function (k, v) { return H2H.t(k, v); };
   var MAX = 4;
   var wide = window.matchMedia("(min-width: 1024px)");

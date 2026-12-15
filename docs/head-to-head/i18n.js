@@ -89,7 +89,8 @@
     age_pole: "Logró una pole",
     age_title: "Ganó un Mundial",
     years: "{n} años",
-    no_titles: "sin títulos",
+    age_title_none: "Primer Mundial",
+    no_titles: "Ninguno",
 
     // Trazados
     s_trazados: "TRAZADOS",
