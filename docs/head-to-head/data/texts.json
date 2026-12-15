@@ -10,439 +10,439 @@
   "jean-alesi": {
     "name": "Jean Alesi",
     "blurb": {
-      "es": "",
+      "es": "Tras darse a conocer plantándole cara a Senna con un Tyrrell, encontró su gran día en Canadá en 1995, donde consiguió su única victoria justo cuando cumplía 31 años.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "L’Italie, c’est Ferrari et Ferrari, c’est une religion !",
+      "lang": "fr",
       "translation": {
-        "es": "",
+        "es": "Italia es Ferrari y Ferrari es una religión.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "L’Équipe",
       "sourceUrl": "",
-      "year": null
+      "year": 2014
     }
   },
   "fernando-alonso": {
     "name": "Fernando Alonso",
     "blurb": {
-      "es": "",
+      "es": "Bicampeón de F1 y doble ganador de Le Mans, lleva en su dorsal un recuerdo de sus comienzos: ganó el Mundial de karting con 14 años, un 14 de julio y con el número 14.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "The engine feels good. Much slower than before.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "El motor se siente bien. Mucho más lento que antes.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de España",
       "sourceUrl": "",
-      "year": null
+      "year": 2017
     }
   },
   "rubens-barrichello": {
     "name": "Rubens Barrichello",
     "blurb": {
-      "es": "",
+      "es": "De ver las carreras desde la ventana de su abuela en Interlagos pasó a ganarlas: su primer triunfo llegó en Alemania 2000, remontando desde el 18.º puesto con neumáticos de seco bajo la lluvia.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I wanted to drive on the limit, not over it.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Quería conducir al límite, no sobrepasarlo.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Motor Sport",
       "sourceUrl": "",
-      "year": null
+      "year": 2025
     }
   },
   "gerhard-berger": {
     "name": "Gerhard Berger",
     "blurb": {
-      "es": "",
+      "es": "Sin pasar por el karting, empezó a competir en coches con 21 años y llegó a la F1 con 24, aunque para conocer a Enzo Ferrari tuvo que entrar escondido bajo una manta.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I tried to get the result, I tried to not miss the party.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Intentaba conseguir el resultado e intentaba no perderme la fiesta.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Beyond The Grid",
       "sourceUrl": "",
-      "year": null
+      "year": 2018
     }
   },
   "jenson-button": {
     "name": "Jenson Button",
     "blurb": {
-      "es": "",
+      "es": "Ganó Canadá 2011 tras caer al último puesto y pasar seis veces por boxes. En Mónaco 2017 sustituyó a Alonso, que corría las 500 Millas de Indianápolis.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I’m going to pee in your seat!",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "¡Voy a mearme en tu asiento!",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Mónaco",
       "sourceUrl": "",
-      "year": null
+      "year": 2017
     }
   },
   "jim-clark": {
     "name": "Jim Clark",
     "blurb": {
-      "es": "",
+      "es": "Granjero escocés y bicampeón con Lotus, ganó en Spa con el cambio averiado, sujetando la palanca. En 1965 conquistó tanto el Mundial como las 500 Millas de Indianápolis.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "The only time I’m relaxed is when I’m behind the wheel.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Solo estoy relajado cuando estoy al volante.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "TIME",
       "sourceUrl": "",
-      "year": null
+      "year": 1965
     }
   },
   "juan-manuel-fangio": {
     "name": "Juan Manuel Fangio",
     "blurb": {
-      "es": "",
+      "es": "Conquistó cinco Mundiales y selló el último con 46 años en Nürburgring, donde remontó casi un minuto tras una parada lenta y adelantó a los dos Ferrari que lideraban aquella carrera de 1957.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Todos tenemos nuestro límite y hay que conocerlo bien.",
+      "lang": "es",
       "translation": {
         "es": "",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "La Nación Revista",
       "sourceUrl": "",
-      "year": null
+      "year": 1989
     }
   },
   "emerson-fittipaldi": {
     "name": "Emerson Fittipaldi",
     "blurb": {
-      "es": "",
+      "es": "De las motos y las lanchas pasó a conquistar dos Mundiales de F1, con su padre narrando por radio cómo ganaba el primero en Monza, en 1972.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "When the flag drops, the bullshit stops.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Cuando cae la bandera, se acaban las gilipolleces.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "RacingNews365",
       "sourceUrl": "",
-      "year": null
+      "year": 2024
     }
   },
   "lewis-hamilton": {
     "name": "Lewis Hamilton",
     "blurb": {
-      "es": "",
+      "es": "Con siete Mundiales, iguala a Schumacher. Aquel niño que pidió correr para McLaren y tomó el 44 de la matrícula de su padre acabó ganando en Silverstone con un neumático destrozado.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Still we rise.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Seguimos levantándonos.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Estados Unidos",
       "sourceUrl": "",
-      "year": null
+      "year": 2019
     }
   },
   "carlos-sainz-jr": {
     "name": "Carlos Sainz Jr.",
     "blurb": {
-      "es": "",
+      "es": "Estratégico y capaz de convertir la colaboración en ventaja, dio DRS a Norris para que ambos mantuvieran detrás a los Mercedes en Singapur. En Australia ganó apenas 16 días después de operarse de apendicitis.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Smooth operator.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Todo un experto.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Hungría",
       "sourceUrl": "",
-      "year": null
+      "year": 2019
     }
   },
   "niki-lauda": {
     "name": "Niki Lauda",
     "blurb": {
-      "es": "",
+      "es": "Se endeudó para llegar a la F1 y regresó seis semanas después de su accidente de 1976. En Fuji prefirió parar ante la lluvia torrencial, una decisión que le costó el Mundial por un punto.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I always knew about the risks I was taking.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Siempre fui consciente de los riesgos que asumía.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "GQ",
       "sourceUrl": "",
-      "year": null
+      "year": 2013
     }
   },
   "charles-leclerc": {
     "name": "Charles Leclerc",
     "blurb": {
-      "es": "",
+      "es": "Le dijo a su padre, días antes de que falleciera, que tenía un asiento en F1, aunque aún no era cierto. El sueño se cumplió y devolvió a Ferrari la victoria en Monza tras 9 años.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Let’s add that to the words of wisdom.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Añadámoslo a las palabras de sabiduría.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Australia",
       "sourceUrl": "",
-      "year": null
+      "year": 2025
     }
   },
   "nigel-mansell": {
     "name": "Nigel Mansell",
     "blurb": {
-      "es": "",
+      "es": "Vendió su casa para seguir compitiendo; años después ganó en su debut con Ferrari y se convirtió en «Il Leone». En Silverstone llegó a besar el asfalto donde había adelantado a Piquet.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I was so angry, I just kept pushing.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Estaba tan enfadado que seguí empujando.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Motor Sport, recordando Dallas 1984",
       "sourceUrl": "",
-      "year": null
+      "year": 2009
     }
   },
   "lando-norris": {
     "name": "Lando Norris",
     "blurb": {
-      "es": "",
+      "es": "Ganó por primera vez en su carrera número 110 y al año siguiente conquistó el Mundial con McLaren. Antes ya había dejado huella en otro trofeo: el de Verstappen, que rompió accidentalmente celebrando en Hungría.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I’m not crying!",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "¡No estoy llorando!",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Abu Dabi",
       "sourceUrl": "",
-      "year": null
+      "year": 2025
     }
   },
   "ronnie-peterson": {
     "name": "Ronnie Peterson",
     "blurb": {
-      "es": "",
+      "es": "Famoso por sus derrapadas, pilotaba por instinto: ante los datos de un ingeniero, respondió que así conducía. Ganó tres veces en Monza, el mismo circuito donde sufrió el accidente tras el que falleció en 1978.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "You still need a driver.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Sigue haciendo falta un piloto.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Autosport",
       "sourceUrl": "",
-      "year": null
+      "year": 1978
     }
   },
   "nelson-piquet": {
     "name": "Nelson Piquet",
     "blurb": {
-      "es": "",
+      "es": "Usó el apellido de su madre para intentar correr a escondidas de su familia. Capaz de fabricar sus propios calentadores de neumáticos, también invitó a Prost a su yate mientras ambos se disputaban el Mundial.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I didn’t give a shit about the fame, I just wanted to race.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "La fama me importaba una mierda; yo solo quería correr.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Motor Sport",
       "sourceUrl": "",
-      "year": null
+      "year": 2007
     }
   },
   "alain-prost": {
     "name": "Alain Prost",
     "blurb": {
-      "es": "",
+      "es": "Ahorró durante año y medio para comprar su primer kart. Perdió un Mundial por medio punto, pero su manera de cuidar el coche y elegir cuándo atacar le valió cuatro títulos y el apodo de «El Profesor».",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Our story will last forever.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Nuestra historia durará para siempre.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "F1 Racing, sobre Senna",
       "sourceUrl": "",
-      "year": null
+      "year": 2013
     }
   },
   "kimi-raikkonen": {
     "name": "Kimi Räikkönen",
     "blurb": {
-      "es": "",
+      "es": "Llegó a la F1 con solo 23 carreras de monoplazas. Capaz de irse a un yate tras abandonar en Mónaco, también volvió a ganar después de cinco años; Ferrari acabó regalándole el coche de aquella victoria.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Just leave me alone, I know what to do.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Déjame en paz, sé lo que tengo que hacer.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Abu Dabi",
       "sourceUrl": "",
-      "year": null
+      "year": 2012
     }
   },
   "nico-rosberg": {
     "name": "Nico Rosberg",
     "blurb": {
-      "es": "",
+      "es": "Ganó en Mónaco treinta años después que su padre y afinó hasta el peso de la pintura del casco para batir a Hamilton. Cuando conquistó el Mundial en 2016, anunció su retirada cinco días después.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I have climbed my mountain, I am on the peak.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "He escalado mi montaña, estoy en la cima.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Comunicado de retirada",
       "sourceUrl": "",
-      "year": null
+      "year": 2016
     }
   },
   "keke-rosberg": {
     "name": "Keke Rosberg",
     "blurb": {
-      "es": "",
+      "es": "Compitió en 41 carreras en un año y logró una pole récord con un neumático perdiendo presión. Años después, fue el primer campeón que pudo ver a su hijo conquistar también el Mundial de F1.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I always said that fear is your life-saving angel.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Siempre dije que el miedo es el ángel que te salva la vida.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Motor Sport",
       "sourceUrl": "",
-      "year": null
+      "year": 2005
     }
   },
   "george-russell": {
     "name": "George Russell",
     "blurb": {
-      "es": "",
+      "es": "Convenció a Toto Wolff con un PowerPoint y después ganó GP3 y F2 al primer intento. Rozó la victoria en su debut con Mercedes, pero un error del equipo en boxes y un pinchazo se la arrebataron.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "It’s clearly not allowed.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Está claro que eso no está permitido.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Hungría, sobre una maniobra de Leclerc",
       "sourceUrl": "",
-      "year": null
+      "year": 2025
     }
   },
   "michael-schumacher": {
     "name": "Michael Schumacher",
     "blurb": {
-      "es": "",
+      "es": "Creció en el kartódromo donde trabajaban sus padres y aprendió Spa en bicicleta antes de debutar en F1. Con siete Mundiales, devolvió a Ferrari el título tras 21 años y encadenó cinco campeonatos con la Scuderia.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Every time I see a kart I react instinctively.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Cada vez que veo un kart, reacciono por instinto.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Web oficial de Michael Schumacher",
       "sourceUrl": "",
       "year": null
     }
@@ -450,79 +450,79 @@
   "ayrton-senna": {
     "name": "Ayrton Senna",
     "blurb": {
-      "es": "",
+      "es": "Ganó por primera vez en Brasil terminando solo con la sexta marcha y exhausto. Esa misma determinación lo llevó a detenerse en Spa y correr hasta el coche de Comas para ayudarlo tras su accidente.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "If you no longer go for a gap that exists, you’re no longer a racing driver.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Si dejas de intentar aprovechar un hueco que existe, dejas de ser piloto de carreras.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Entrevista con Jackie Stewart",
       "sourceUrl": "",
-      "year": null
+      "year": 1990
     }
   },
   "jackie-stewart": {
     "name": "Jackie Stewart",
     "blurb": {
-      "es": "",
+      "es": "Con dislexia sin diagnosticar, encontró su confianza en el tiro al plato. Después ganó tres Mundiales y, tras quedar atrapado en su coche accidentado en Spa, luchó por una F1 más segura.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "There was no solution, only acceptance.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "No había soluciones, solo resignación.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Car and Driver, sobre las muertes en las carreras",
       "sourceUrl": "",
-      "year": null
+      "year": 2011
     }
   },
   "max-verstappen": {
     "name": "Max Verstappen",
     "blurb": {
-      "es": "",
+      "es": "Ganó en su debut con Red Bull a los 18 años y en 2023 venció en 19 de 22 carreras. También probó un Ferrari GT3 en Nürburgring bajo el seudónimo de «Franz Hermann» para pasar desapercibido.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I call that simply fucking lovely.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "A eso lo llamo jodidamente perfecto.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Miami",
       "sourceUrl": "",
-      "year": null
+      "year": 2023
     }
   },
   "sebastian-vettel": {
     "name": "Sebastian Vettel",
     "blurb": {
-      "es": "",
+      "es": "Hizo ganar a Toro Rosso bajo la lluvia de Monza antes de que Red Bull estrenara su palmarés. Fuera del coche, se quedó recogiendo basura en Silverstone y volvió a Suzuka para instalar refugios para abejas.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "I’m not James Bond but I can certainly drive faster than him.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "No soy James Bond, pero desde luego puedo conducir más rápido que él.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Web oficial de Sebastian Vettel, etapa en Aston Martin",
       "sourceUrl": "",
       "year": null
     }
@@ -530,21 +530,21 @@
   "mark-webber": {
     "name": "Mark Webber",
     "blurb": {
-      "es": "",
+      "es": "Celebró en el podio su quinto puesto al debutar con Minardi. Su primera victoria llegó tras 130 Grandes Premios, pese a una sanción; el título mundial lo encontró después en resistencia, con Porsche.",
       "en": "",
       "fr": ""
     },
     "quote": {
-      "text": "",
-      "lang": "",
+      "text": "Not bad for a number two driver.",
+      "lang": "en",
       "translation": {
-        "es": "",
+        "es": "Nada mal para un segundo piloto.",
         "en": "",
         "fr": ""
       },
-      "source": "",
+      "source": "Radio, GP de Gran Bretaña",
       "sourceUrl": "",
-      "year": null
+      "year": 2010
     }
   }
 }
