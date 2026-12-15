@@ -35,6 +35,10 @@
   };
   H2H.country = function (id) { return I18N.countries[H2H.lang()][id] || id; };
   H2H.gp = function (name) { return I18N.gp[H2H.lang()][name] || name; };
+  // Short GP name for tight places: "GP de Bélgica" / "Belgian GP" / "GP de Belgique" → the place only.
+  // Long Beach hosted the "United States GP West": its short name is the place, in every language.
+  var GP_PLACE = { "United States GP West": "Long Beach" };
+  H2H.gpShort = function (name) { return GP_PLACE[name] || H2H.gp(name).replace(I18N.gpShort[H2H.lang()], ""); };
 
   // ---------- 2. Number formats ----------
   // ES and FR: decimal comma and a space before %; EN: point, no space.

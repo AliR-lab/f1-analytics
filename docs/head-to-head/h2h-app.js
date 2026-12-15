@@ -111,7 +111,26 @@
     }).join("");
   }
 
+  // Desktop (one fixed screen) only where it really fits; otherwise the tablet layout
+  // (boxes in 2 columns, page scroll), from 1024px wide. Two checks:
+  //  1. the window is at least DESK_W × DESK_H (below that the desktop boxes are too narrow
+  //     or too short even with the tightened spaces of h2h.css section 12);
+  //  2. after drawing, the panel must not scroll; if it does (e.g. 4 drivers in a
+  //     ~1440×790 window), that view is drawn again as tablet.
+  var DESK_W = 1360, DESK_H = 780;
   function render(animate) {
+    var root = document.documentElement, desk = wide.matches;
+    root.classList.toggle("h2h-tablet", desk && (window.innerWidth < DESK_W || window.innerHeight < DESK_H));
+    draw(animate);
+    if (desk && !root.classList.contains("h2h-tablet")) {
+      var m = document.querySelector(".h2h-main");
+      var over = m ? m.scrollHeight - m.clientHeight : 0;
+      root.dataset.deskOver = over;          // px missing for the desktop (read by tests/h2h_layout_check.py)
+      if (over > 1) { root.classList.add("h2h-tablet"); draw(false); }
+    }
+  }
+
+  function draw(animate) {
     var n = state.sel.length, desk = wide.matches;
     document.body.dataset.mode = n === 0 ? "none" : n === 1 ? "one" : "many";
     document.querySelectorAll("[data-chip]").forEach(function (c) { c.textContent = chipText(); });
@@ -151,13 +170,15 @@
   document.addEventListener("sitenav:langchange", function () { translateStatic(); render(false); });
   document.addEventListener("sitenav:themechange", function () { render(false); });
   wide.addEventListener("change", function () { render(false); });
-  // Only width matters (the road and chart sizes); phones fire resize on scroll too.
-  var rt, lastW = window.innerWidth;
+  // Width always matters (the road and chart sizes); height only on wide screens (it
+  // chooses desktop or tablet). Phones fire resize on scroll too, so not their height.
+  var rt, lastW = window.innerWidth, lastH = window.innerHeight;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
     rt = setTimeout(function () {
-      if (window.innerWidth === lastW) return;
-      lastW = window.innerWidth;
+      var w = window.innerWidth, h = window.innerHeight;
+      if (w === lastW && (!wide.matches || h === lastH)) return;
+      lastW = w; lastH = h;
       render(false);
     }, 200);
   });

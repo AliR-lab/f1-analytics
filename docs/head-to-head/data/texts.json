@@ -5,24 +5,29 @@
       "es",
       "en",
       "fr"
-    ]
+    ],
+    "source": "quote.source es un objeto {es,en,fr}: la fuente traducida al idioma de la página. La frase (quote.text) nunca se traduce; quote.translation[lang] se muestra solo si lang != quote.lang."
   },
   "jean-alesi": {
     "name": "Jean Alesi",
     "blurb": {
       "es": "Tras darse a conocer plantándole cara a Senna con un Tyrrell, encontró su gran día en Canadá en 1995, donde consiguió su única victoria justo cuando cumplía 31 años.",
-      "en": "",
-      "fr": ""
+      "en": "After making his name by taking the fight to Senna in a Tyrrell, he had his great day in Canada in 1995, taking his only win on his 31st birthday.",
+      "fr": "Révélé en tenant tête à Senna au volant d’une Tyrrell, il a connu son grand jour au Canada en 1995, où il a remporté son unique victoire le jour de ses 31 ans."
     },
     "quote": {
       "text": "L’Italie, c’est Ferrari et Ferrari, c’est une religion !",
       "lang": "fr",
       "translation": {
         "es": "Italia es Ferrari y Ferrari es una religión.",
-        "en": "",
+        "en": "Italy is Ferrari, and Ferrari is a religion!",
         "fr": ""
       },
-      "source": "L’Équipe",
+      "source": {
+        "es": "L’Équipe",
+        "en": "L’Équipe",
+        "fr": "L’Équipe"
+      },
       "sourceUrl": "",
       "year": 2014
     }
@@ -31,8 +36,8 @@
     "name": "Fernando Alonso",
     "blurb": {
       "es": "Bicampeón de F1 y doble ganador de Le Mans, lleva en su dorsal un recuerdo de sus comienzos: ganó el Mundial de karting con 14 años, un 14 de julio y con el número 14.",
-      "en": "",
-      "fr": ""
+      "en": "A two-time F1 champion and two-time Le Mans winner, he carries a reminder of his beginnings in his race number: he won the karting world title aged 14, on 14 July, with the number 14.",
+      "fr": "Double champion du monde de F1 et double vainqueur du Mans, il porte dans son numéro un souvenir de ses débuts : il a remporté le Mondial de karting à 14 ans, un 14 juillet, avec le numéro 14."
     },
     "quote": {
       "text": "The engine feels good. Much slower than before. Amazing!",
@@ -40,9 +45,13 @@
       "translation": {
         "es": "El motor va bien. Mucho más lento que antes. ¡Increíble!",
         "en": "",
-        "fr": ""
+        "fr": "Le moteur va bien. Beaucoup plus lent qu’avant. Incroyable !"
       },
-      "source": "Radio, GP de España",
+      "source": {
+        "es": "Radio, GP de España",
+        "en": "Team radio, Spanish GP",
+        "fr": "Radio, GP d’Espagne"
+      },
       "sourceUrl": "https://www.espn.com/f1/story/_/id/21739698/radio-ga-ga-best-radio-rant-2017-f1-season",
       "year": 2017
     }
@@ -51,8 +60,8 @@
     "name": "Rubens Barrichello",
     "blurb": {
       "es": "De ver las carreras desde la ventana de su abuela en Interlagos pasó a ganarlas: su primer triunfo llegó en Alemania 2000, remontando desde el 18.º puesto con neumáticos de seco bajo la lluvia.",
-      "en": "",
-      "fr": ""
+      "en": "He went from watching races from his grandmother’s window at Interlagos to winning them: his first victory came in Germany in 2000, climbing from 18th on dry tyres in the rain.",
+      "fr": "Il est passé des courses regardées depuis la fenêtre de sa grand-mère, à Interlagos, à la victoire : son premier succès est arrivé en Allemagne en 2000, parti 18e et en pneus pour le sec sous la pluie."
     },
     "quote": {
       "text": "I wanted to drive on the limit, not over it.",
@@ -60,9 +69,13 @@
       "translation": {
         "es": "Quería conducir al límite, no sobrepasarlo.",
         "en": "",
-        "fr": ""
+        "fr": "Je voulais piloter à la limite, pas au-delà."
       },
-      "source": "Motor Sport",
+      "source": {
+        "es": "Motor Sport",
+        "en": "Motor Sport",
+        "fr": "Motor Sport"
+      },
       "sourceUrl": "",
       "year": 2025
     }
@@ -71,8 +84,8 @@
     "name": "Gerhard Berger",
     "blurb": {
       "es": "Sin pasar por el karting, empezó a competir en coches con 21 años y llegó a la F1 con 24, aunque para conocer a Enzo Ferrari tuvo que entrar escondido bajo una manta.",
-      "en": "",
-      "fr": ""
+      "en": "Without ever racing karts, he started racing cars at 21 and reached F1 at 24, although to meet Enzo Ferrari he had to be smuggled in under a blanket.",
+      "fr": "Sans passer par le karting, il a commencé la course automobile à 21 ans et atteint la F1 à 24 ans, même s’il a dû entrer caché sous une couverture pour rencontrer Enzo Ferrari."
     },
     "quote": {
       "text": "I tried to get the result, I tried to not miss the party.",
@@ -80,9 +93,13 @@
       "translation": {
         "es": "Intentaba conseguir el resultado e intentaba no perderme la fiesta.",
         "en": "",
-        "fr": ""
+        "fr": "J’essayais d’obtenir le résultat, j’essayais de ne pas rater la fête."
       },
-      "source": "Beyond The Grid",
+      "source": {
+        "es": "Beyond The Grid",
+        "en": "Beyond The Grid",
+        "fr": "Beyond The Grid"
+      },
       "sourceUrl": "",
       "year": 2018
     }
@@ -91,8 +108,8 @@
     "name": "Jenson Button",
     "blurb": {
       "es": "Ganó Canadá 2011 tras caer al último puesto y pasar seis veces por boxes. En Mónaco 2017 sustituyó a Alonso, que corría las 500 Millas de Indianápolis.",
-      "en": "",
-      "fr": ""
+      "en": "He won Canada 2011 after dropping to last place and making six pit stops. At Monaco 2017 he stood in for Alonso, who was racing the Indianapolis 500.",
+      "fr": "Il a gagné au Canada en 2011 après être tombé à la dernière place et être passé six fois par les stands. À Monaco en 2017, il a remplacé Alonso, parti disputer les 500 Miles d’Indianapolis."
     },
     "quote": {
       "text": "I’m going to pee in your seat!",
@@ -100,9 +117,13 @@
       "translation": {
         "es": "¡Voy a mearme en tu asiento!",
         "en": "",
-        "fr": ""
+        "fr": "Je vais faire pipi sur ton siège !"
       },
-      "source": "Radio, GP de Mónaco",
+      "source": {
+        "es": "Radio, GP de Mónaco",
+        "en": "Team radio, Monaco GP",
+        "fr": "Radio, GP de Monaco"
+      },
       "sourceUrl": "",
       "year": 2017
     }
@@ -111,8 +132,8 @@
     "name": "Jim Clark",
     "blurb": {
       "es": "Granjero escocés y bicampeón con Lotus, ganó en Spa con el cambio averiado, sujetando la palanca. En 1965 conquistó tanto el Mundial como las 500 Millas de Indianápolis.",
-      "en": "",
-      "fr": ""
+      "en": "A Scottish farmer and two-time champion with Lotus, he won at Spa with a broken gearbox, holding the lever in place. In 1965 he won both the world title and the Indianapolis 500.",
+      "fr": "Fermier écossais et double champion avec Lotus, il a gagné à Spa avec une boîte de vitesses en panne, en tenant le levier. En 1965, il a remporté à la fois le titre mondial et les 500 Miles d’Indianapolis."
     },
     "quote": {
       "text": "The only time I’m relaxed is when I’m behind the wheel.",
@@ -120,9 +141,13 @@
       "translation": {
         "es": "Solo estoy relajado cuando estoy al volante.",
         "en": "",
-        "fr": ""
+        "fr": "Le seul moment où je suis détendu, c’est quand je suis au volant."
       },
-      "source": "TIME",
+      "source": {
+        "es": "TIME",
+        "en": "TIME",
+        "fr": "TIME"
+      },
       "sourceUrl": "",
       "year": 1965
     }
@@ -131,18 +156,22 @@
     "name": "Juan Manuel Fangio",
     "blurb": {
       "es": "Conquistó cinco Mundiales y selló el último con 46 años en Nürburgring, donde remontó casi un minuto tras una parada lenta y adelantó a los dos Ferrari que lideraban aquella carrera de 1957.",
-      "en": "",
-      "fr": ""
+      "en": "He won five world titles and sealed the last one at 46 at the Nürburgring, clawing back almost a minute after a slow pit stop and passing the two Ferraris leading that 1957 race.",
+      "fr": "Quintuple champion du monde, il a scellé son dernier titre à 46 ans au Nürburgring, en reprenant près d’une minute après un arrêt lent et en dépassant les deux Ferrari qui menaient cette course de 1957."
     },
     "quote": {
       "text": "Todos tenemos nuestro límite y hay que conocerlo bien.",
       "lang": "es",
       "translation": {
         "es": "",
-        "en": "",
-        "fr": ""
+        "en": "We all have our limit, and you have to know it well.",
+        "fr": "Nous avons tous nos limites, et il faut bien les connaître."
       },
-      "source": "La Nación Revista",
+      "source": {
+        "es": "La Nación Revista",
+        "en": "La Nación Revista",
+        "fr": "La Nación Revista"
+      },
       "sourceUrl": "",
       "year": 1989
     }
@@ -151,8 +180,8 @@
     "name": "Emerson Fittipaldi",
     "blurb": {
       "es": "De las motos y las lanchas pasó a conquistar dos Mundiales de F1, con su padre narrando por radio cómo ganaba el primero en Monza, en 1972.",
-      "en": "",
-      "fr": ""
+      "en": "From motorbikes and powerboats he went on to win two F1 world titles, with his father commentating on the radio as he won the first at Monza in 1972.",
+      "fr": "Passé des motos et des bateaux à moteur à deux titres mondiaux de F1, il a décroché le premier à Monza en 1972, pendant que son père racontait sa victoire à la radio."
     },
     "quote": {
       "text": "After two years I talk to the car and the car talks to me.",
@@ -160,9 +189,13 @@
       "translation": {
         "es": "Después de dos años, yo le hablo al coche y el coche me habla a mí.",
         "en": "",
-        "fr": ""
+        "fr": "Après deux ans, je parle à la voiture et la voiture me parle."
       },
-      "source": "Motor Sport, sobre el Lotus 72",
+      "source": {
+        "es": "Motor Sport, sobre el Lotus 72",
+        "en": "Motor Sport, on the Lotus 72",
+        "fr": "Motor Sport, à propos de la Lotus 72"
+      },
       "sourceUrl": "https://www.motorsportmagazine.com/archive/article/december-2022/13/lotus-72-reunion-commemorates-emerson-fittipaldis-1972-f1-title/",
       "year": 2022
     }
@@ -171,8 +204,8 @@
     "name": "Lewis Hamilton",
     "blurb": {
       "es": "Con siete Mundiales, iguala a Schumacher. Aquel niño que pidió correr para McLaren y tomó el 44 de la matrícula de su padre acabó ganando en Silverstone con un neumático destrozado.",
-      "en": "",
-      "fr": ""
+      "en": "With seven world titles, he matches Schumacher. The boy who asked to race for McLaren and took the 44 from his father’s number plate went on to win at Silverstone on a shredded tyre.",
+      "fr": "Avec sept titres mondiaux, il égale Schumacher. L’enfant qui avait demandé à courir pour McLaren et pris le 44 de la plaque d’immatriculation de son père a fini par gagner à Silverstone avec un pneu en lambeaux."
     },
     "quote": {
       "text": "Still we rise.",
@@ -180,9 +213,13 @@
       "translation": {
         "es": "Seguimos levantándonos.",
         "en": "",
-        "fr": ""
+        "fr": "Et pourtant, nous nous relevons."
       },
-      "source": "Radio, GP de Estados Unidos",
+      "source": {
+        "es": "Radio, GP de Estados Unidos",
+        "en": "Team radio, United States GP",
+        "fr": "Radio, GP des États-Unis"
+      },
       "sourceUrl": "",
       "year": 2019
     }
@@ -191,8 +228,8 @@
     "name": "Carlos Sainz Jr.",
     "blurb": {
       "es": "Estratégico y capaz de convertir la colaboración en ventaja, dio DRS a Norris para que ambos mantuvieran detrás a los Mercedes en Singapur. En Australia ganó apenas 16 días después de operarse de apendicitis.",
-      "en": "",
-      "fr": ""
+      "en": "Strategic and able to turn cooperation into an advantage, he gave Norris DRS so that both could keep the Mercedes behind in Singapore. In Australia he won just 16 days after surgery for appendicitis.",
+      "fr": "Stratège, capable de transformer la coopération en avantage, il a offert le DRS à Norris pour que tous deux tiennent les Mercedes derrière à Singapour. En Australie, il a gagné seulement 16 jours après avoir été opéré de l’appendicite."
     },
     "quote": {
       "text": "Smooth operator.",
@@ -200,9 +237,13 @@
       "translation": {
         "es": "Todo un experto.",
         "en": "",
-        "fr": ""
+        "fr": "Un vrai virtuose."
       },
-      "source": "Radio, GP de Hungría",
+      "source": {
+        "es": "Radio, GP de Hungría",
+        "en": "Team radio, Hungarian GP",
+        "fr": "Radio, GP de Hongrie"
+      },
       "sourceUrl": "",
       "year": 2019
     }
@@ -211,8 +252,8 @@
     "name": "Niki Lauda",
     "blurb": {
       "es": "Se endeudó para llegar a la F1 y regresó seis semanas después de su accidente de 1976. En Fuji prefirió parar ante la lluvia torrencial, una decisión que le costó el Mundial por un punto.",
-      "en": "",
-      "fr": ""
+      "en": "He went into debt to reach F1 and returned six weeks after his 1976 crash. At Fuji he chose to stop in the torrential rain, a decision that cost him the title by one point.",
+      "fr": "Endetté pour arriver en F1, il est revenu six semaines après son accident de 1976. À Fuji, il a préféré s’arrêter sous une pluie torrentielle, une décision qui lui a coûté le titre pour un point."
     },
     "quote": {
       "text": "I always knew about the risks I was taking.",
@@ -220,9 +261,13 @@
       "translation": {
         "es": "Siempre fui consciente de los riesgos que asumía.",
         "en": "",
-        "fr": ""
+        "fr": "J’ai toujours été conscient des risques que je prenais."
       },
-      "source": "GQ",
+      "source": {
+        "es": "GQ",
+        "en": "GQ",
+        "fr": "GQ"
+      },
       "sourceUrl": "",
       "year": 2013
     }
@@ -231,8 +276,8 @@
     "name": "Charles Leclerc",
     "blurb": {
       "es": "Le dijo a su padre, días antes de que falleciera, que tenía un asiento en F1, aunque aún no era cierto. El sueño se cumplió y devolvió a Ferrari la victoria en Monza tras 9 años.",
-      "en": "",
-      "fr": ""
+      "en": "Days before his father died, he told him he had an F1 seat, even though it was not true yet. The dream came true, and he gave Ferrari its first Monza win in 9 years.",
+      "fr": "Quelques jours avant la mort de son père, il lui a dit qu’il avait un volant en F1, même si ce n’était pas encore vrai. Le rêve s’est réalisé et il a offert à Ferrari sa première victoire à Monza depuis 9 ans."
     },
     "quote": {
       "text": "Let’s add that to the words of wisdom.",
@@ -240,9 +285,13 @@
       "translation": {
         "es": "Añadámoslo a las palabras de sabiduría.",
         "en": "",
-        "fr": ""
+        "fr": "Ajoutons ça aux paroles de sagesse."
       },
-      "source": "Radio, GP de Australia",
+      "source": {
+        "es": "Radio, GP de Australia",
+        "en": "Team radio, Australian GP",
+        "fr": "Radio, GP d’Australie"
+      },
       "sourceUrl": "",
       "year": 2025
     }
@@ -251,8 +300,8 @@
     "name": "Nigel Mansell",
     "blurb": {
       "es": "Vendió su casa para seguir compitiendo; años después ganó en su debut con Ferrari y se convirtió en «Il Leone». En Silverstone llegó a besar el asfalto donde había adelantado a Piquet.",
-      "en": "",
-      "fr": ""
+      "en": "He sold his house to keep racing; years later he won on his Ferrari debut and became “Il Leone”. At Silverstone he even kissed the tarmac where he had overtaken Piquet.",
+      "fr": "Il a vendu sa maison pour continuer à courir ; des années plus tard, il a gagné dès ses débuts chez Ferrari et est devenu « Il Leone ». À Silverstone, il est allé jusqu’à embrasser l’asphalte où il avait dépassé Piquet."
     },
     "quote": {
       "text": "I was so angry, I just kept pushing.",
@@ -260,9 +309,13 @@
       "translation": {
         "es": "Estaba tan enfadado que seguí empujando.",
         "en": "",
-        "fr": ""
+        "fr": "J’étais tellement en colère que j’ai continué à pousser."
       },
-      "source": "Motor Sport, recordando Dallas 1984",
+      "source": {
+        "es": "Motor Sport, recordando Dallas 1984",
+        "en": "Motor Sport, recalling Dallas 1984",
+        "fr": "Motor Sport, à propos de Dallas 1984"
+      },
       "sourceUrl": "",
       "year": 2009
     }
@@ -271,8 +324,8 @@
     "name": "Lando Norris",
     "blurb": {
       "es": "Ganó por primera vez en su carrera número 110 y al año siguiente conquistó el Mundial con McLaren. Antes ya había dejado huella en otro trofeo: el de Verstappen, que rompió accidentalmente celebrando en Hungría.",
-      "en": "",
-      "fr": ""
+      "en": "He took his first win in his 110th race and won the world title with McLaren the following year. Before that, he had already left his mark on another trophy: Verstappen’s, which he accidentally broke while celebrating in Hungary.",
+      "fr": "Il a gagné pour la première fois lors de sa 110e course et a remporté le titre mondial avec McLaren l’année suivante. Avant cela, il avait déjà marqué un autre trophée : celui de Verstappen, qu’il a cassé par accident en célébrant en Hongrie."
     },
     "quote": {
       "text": "I’m not crying!",
@@ -280,9 +333,13 @@
       "translation": {
         "es": "¡No estoy llorando!",
         "en": "",
-        "fr": ""
+        "fr": "Je ne pleure pas !"
       },
-      "source": "Radio, GP de Abu Dabi",
+      "source": {
+        "es": "Radio, GP de Abu Dabi",
+        "en": "Team radio, Abu Dhabi GP",
+        "fr": "Radio, GP d’Abou Dhabi"
+      },
       "sourceUrl": "",
       "year": 2025
     }
@@ -291,8 +348,8 @@
     "name": "Ronnie Peterson",
     "blurb": {
       "es": "Famoso por sus derrapadas, pilotaba por instinto: ante los datos de un ingeniero, respondió que así conducía. Ganó tres veces en Monza, el mismo circuito donde sufrió el accidente tras el que falleció en 1978.",
-      "en": "",
-      "fr": ""
+      "en": "Famous for his slides, he drove on instinct: shown an engineer’s data, he replied that this was simply how he drove. He won three times at Monza, the same circuit where he suffered the crash that led to his death in 1978.",
+      "fr": "Célèbre pour ses dérapages, il pilotait à l’instinct : face aux données d’un ingénieur, il a répondu que c’était ainsi qu’il conduisait. Il a gagné trois fois à Monza, le circuit même où il a subi l’accident qui lui a coûté la vie en 1978."
     },
     "quote": {
       "text": "You still need a driver.",
@@ -300,9 +357,13 @@
       "translation": {
         "es": "Sigue haciendo falta un piloto.",
         "en": "",
-        "fr": ""
+        "fr": "Il faut toujours un pilote."
       },
-      "source": "Autosport",
+      "source": {
+        "es": "Autosport",
+        "en": "Autosport",
+        "fr": "Autosport"
+      },
       "sourceUrl": "",
       "year": 1978
     }
@@ -311,8 +372,8 @@
     "name": "Nelson Piquet",
     "blurb": {
       "es": "Usó el apellido de su madre para intentar correr a escondidas de su familia. Capaz de fabricar sus propios calentadores de neumáticos, también invitó a Prost a su yate mientras ambos se disputaban el Mundial.",
-      "en": "",
-      "fr": ""
+      "en": "He used his mother’s surname to race without his family knowing. Able to build his own tyre warmers, he also invited Prost onto his yacht while the two were fighting for the title.",
+      "fr": "Il a utilisé le nom de sa mère pour courir en cachette de sa famille. Capable de fabriquer ses propres couvertures chauffantes, il a aussi invité Prost sur son yacht alors qu’ils se disputaient le titre."
     },
     "quote": {
       "text": "I didn’t give a shit about the fame, I just wanted to race.",
@@ -320,9 +381,13 @@
       "translation": {
         "es": "La fama me importaba una mierda; yo solo quería correr.",
         "en": "",
-        "fr": ""
+        "fr": "La célébrité, je m’en fichais complètement ; je voulais juste courir."
       },
-      "source": "Motor Sport",
+      "source": {
+        "es": "Motor Sport",
+        "en": "Motor Sport",
+        "fr": "Motor Sport"
+      },
       "sourceUrl": "",
       "year": 2007
     }
@@ -331,8 +396,8 @@
     "name": "Alain Prost",
     "blurb": {
       "es": "Ahorró durante año y medio para comprar su primer kart. Perdió un Mundial por medio punto, pero su manera de cuidar el coche y elegir cuándo atacar le valió cuatro títulos y el apodo de «El Profesor».",
-      "en": "",
-      "fr": ""
+      "en": "He saved for a year and a half to buy his first kart. He lost one title by half a point, but his way of looking after the car and choosing when to attack earned him four titles and the nickname “The Professor”.",
+      "fr": "Il a économisé pendant un an et demi pour acheter son premier kart. Il a perdu un titre pour un demi-point, mais sa façon de ménager la voiture et de choisir quand attaquer lui a valu quatre titres et le surnom de « Professeur »."
     },
     "quote": {
       "text": "Our story will last forever.",
@@ -340,9 +405,13 @@
       "translation": {
         "es": "Nuestra historia durará para siempre.",
         "en": "",
-        "fr": ""
+        "fr": "Notre histoire durera toujours."
       },
-      "source": "F1 Racing, sobre Senna",
+      "source": {
+        "es": "F1 Racing, sobre Senna",
+        "en": "F1 Racing, on Senna",
+        "fr": "F1 Racing, à propos de Senna"
+      },
       "sourceUrl": "",
       "year": 2013
     }
@@ -351,8 +420,8 @@
     "name": "Kimi Räikkönen",
     "blurb": {
       "es": "Llegó a la F1 con solo 23 carreras de monoplazas. Capaz de irse a un yate tras abandonar en Mónaco, también volvió a ganar después de cinco años; Ferrari acabó regalándole el coche de aquella victoria.",
-      "en": "",
-      "fr": ""
+      "en": "He reached F1 with only 23 single-seater races behind him. The man who could head off to a yacht after retiring at Monaco also won again after five years; Ferrari ended up giving him the car from that victory.",
+      "fr": "Arrivé en F1 avec seulement 23 courses en monoplace, capable de filer sur un yacht après un abandon à Monaco, il a aussi renoué avec la victoire après cinq ans ; Ferrari a fini par lui offrir la voiture de ce succès."
     },
     "quote": {
       "text": "Just leave me alone, I know what to do.",
@@ -360,9 +429,13 @@
       "translation": {
         "es": "Déjame en paz, sé lo que tengo que hacer.",
         "en": "",
-        "fr": ""
+        "fr": "Laissez-moi tranquille, je sais ce que j’ai à faire."
       },
-      "source": "Radio, GP de Abu Dabi",
+      "source": {
+        "es": "Radio, GP de Abu Dabi",
+        "en": "Team radio, Abu Dhabi GP",
+        "fr": "Radio, GP d’Abou Dhabi"
+      },
       "sourceUrl": "",
       "year": 2012
     }
@@ -371,8 +444,8 @@
     "name": "Nico Rosberg",
     "blurb": {
       "es": "Ganó en Mónaco treinta años después que su padre y afinó hasta el peso de la pintura del casco para batir a Hamilton. Cuando conquistó el Mundial en 2016, anunció su retirada cinco días después.",
-      "en": "",
-      "fr": ""
+      "en": "He won at Monaco thirty years after his father and fine-tuned even the weight of his helmet paint to beat Hamilton. After winning the 2016 title, he announced his retirement five days later.",
+      "fr": "Il a gagné à Monaco trente ans après son père et a optimisé jusqu’au poids de la peinture de son casque pour battre Hamilton. Champion du monde en 2016, il a annoncé sa retraite cinq jours plus tard."
     },
     "quote": {
       "text": "I have climbed my mountain, I am on the peak.",
@@ -380,9 +453,13 @@
       "translation": {
         "es": "He escalado mi montaña, estoy en la cima.",
         "en": "",
-        "fr": ""
+        "fr": "J’ai gravi ma montagne, je suis au sommet."
       },
-      "source": "Comunicado de retirada",
+      "source": {
+        "es": "Comunicado de retirada",
+        "en": "Retirement statement",
+        "fr": "Communiqué de retraite"
+      },
       "sourceUrl": "",
       "year": 2016
     }
@@ -391,8 +468,8 @@
     "name": "Keke Rosberg",
     "blurb": {
       "es": "Compitió en 41 carreras en un año y logró una pole récord con un neumático perdiendo presión. Años después, fue el primer campeón que pudo ver a su hijo conquistar también el Mundial de F1.",
-      "en": "",
-      "fr": ""
+      "en": "He raced 41 times in one year and set a record pole lap with a tyre losing pressure. Years later, he became the first champion to see his son win the F1 world title too.",
+      "fr": "Il a disputé 41 courses en une seule année et signé une pole record avec un pneu qui perdait de la pression. Des années plus tard, il est devenu le premier champion à voir son fils remporter lui aussi le titre mondial de F1."
     },
     "quote": {
       "text": "I always said that fear is your life-saving angel.",
@@ -400,9 +477,13 @@
       "translation": {
         "es": "Siempre dije que el miedo es el ángel que te salva la vida.",
         "en": "",
-        "fr": ""
+        "fr": "J’ai toujours dit que la peur est l’ange qui te sauve la vie."
       },
-      "source": "Motor Sport",
+      "source": {
+        "es": "Motor Sport",
+        "en": "Motor Sport",
+        "fr": "Motor Sport"
+      },
       "sourceUrl": "",
       "year": 2005
     }
@@ -411,8 +492,8 @@
     "name": "George Russell",
     "blurb": {
       "es": "Convenció a Toto Wolff con un PowerPoint y después ganó GP3 y F2 al primer intento. Rozó la victoria en su debut con Mercedes, pero un error del equipo en boxes y un pinchazo se la arrebataron.",
-      "en": "",
-      "fr": ""
+      "en": "He won Toto Wolff over with a PowerPoint and then won GP3 and F2 at the first attempt. He came close to winning on his Mercedes debut, but a team pit-stop error and a puncture took it away.",
+      "fr": "Il a convaincu Toto Wolff avec un PowerPoint, puis a remporté la GP3 et la F2 dès sa première tentative. Il a frôlé la victoire pour ses débuts chez Mercedes, mais une erreur de l’équipe aux stands et une crevaison la lui ont enlevée."
     },
     "quote": {
       "text": "It’s clearly not allowed.",
@@ -420,9 +501,13 @@
       "translation": {
         "es": "Está claro que eso no está permitido.",
         "en": "",
-        "fr": ""
+        "fr": "Ce n’est clairement pas autorisé."
       },
-      "source": "Radio, GP de Hungría, sobre una maniobra de Leclerc",
+      "source": {
+        "es": "Radio, GP de Hungría, sobre una maniobra de Leclerc",
+        "en": "Team radio, Hungarian GP, on a move by Leclerc",
+        "fr": "Radio, GP de Hongrie, à propos d’une manœuvre de Leclerc"
+      },
       "sourceUrl": "",
       "year": 2025
     }
@@ -431,8 +516,8 @@
     "name": "Michael Schumacher",
     "blurb": {
       "es": "Creció en el kartódromo donde trabajaban sus padres y aprendió Spa en bicicleta antes de debutar en F1. Con siete Mundiales, devolvió a Ferrari el título tras 21 años y encadenó cinco campeonatos con la Scuderia.",
-      "en": "",
-      "fr": ""
+      "en": "He grew up at the kart track where his parents worked and learned Spa on a bicycle before his F1 debut. A seven-time champion, he brought Ferrari its first title in 21 years and won five in a row with the Scuderia.",
+      "fr": "Il a grandi sur le circuit de karting où travaillaient ses parents et a appris Spa à vélo avant ses débuts en F1. Septuple champion du monde, il a rendu le titre à Ferrari après 21 ans et a enchaîné cinq championnats avec la Scuderia."
     },
     "quote": {
       "text": "Every time I see a kart I react instinctively.",
@@ -440,9 +525,13 @@
       "translation": {
         "es": "Cada vez que veo un kart, reacciono por instinto.",
         "en": "",
-        "fr": ""
+        "fr": "Chaque fois que je vois un kart, je réagis d’instinct."
       },
-      "source": "Web oficial de Michael Schumacher",
+      "source": {
+        "es": "Web oficial de Michael Schumacher",
+        "en": "Michael Schumacher’s official website",
+        "fr": "Site officiel de Michael Schumacher"
+      },
       "sourceUrl": "",
       "year": null
     }
@@ -451,8 +540,8 @@
     "name": "Ayrton Senna",
     "blurb": {
       "es": "Ganó por primera vez en Brasil terminando solo con la sexta marcha y exhausto. Esa misma determinación lo llevó a detenerse en Spa y correr hasta el coche de Comas para ayudarlo tras su accidente.",
-      "en": "",
-      "fr": ""
+      "en": "He won in Brazil for the first time with only sixth gear left, finishing exhausted. The same determination led him to stop at Spa and run to Comas’s car to help him after his crash.",
+      "fr": "Il a gagné pour la première fois au Brésil en terminant avec la seule sixième vitesse, à bout de forces. La même détermination l’a poussé à s’arrêter à Spa et à courir jusqu’à la voiture de Comas pour l’aider après son accident."
     },
     "quote": {
       "text": "If you no longer go for a gap that exists, you’re no longer a racing driver.",
@@ -460,9 +549,13 @@
       "translation": {
         "es": "Si dejas de intentar aprovechar un hueco que existe, dejas de ser piloto de carreras.",
         "en": "",
-        "fr": ""
+        "fr": "Si tu ne vas plus chercher un trou qui existe, tu n’es plus un pilote de course."
       },
-      "source": "Entrevista con Jackie Stewart",
+      "source": {
+        "es": "Entrevista con Jackie Stewart",
+        "en": "Interview with Jackie Stewart",
+        "fr": "Entretien avec Jackie Stewart"
+      },
       "sourceUrl": "",
       "year": 1990
     }
@@ -471,8 +564,8 @@
     "name": "Jackie Stewart",
     "blurb": {
       "es": "Con dislexia sin diagnosticar, encontró su confianza en el tiro al plato. Después ganó tres Mundiales y, tras quedar atrapado en su coche accidentado en Spa, luchó por una F1 más segura.",
-      "en": "",
-      "fr": ""
+      "en": "With undiagnosed dyslexia, he found his confidence in clay pigeon shooting. He went on to win three world titles and, after being trapped in his crashed car at Spa, fought for a safer F1.",
+      "fr": "Dyslexique sans le savoir, il a trouvé confiance en lui grâce au ball-trap. Il a ensuite remporté trois titres mondiaux et, après être resté coincé dans sa voiture accidentée à Spa, s’est battu pour une F1 plus sûre."
     },
     "quote": {
       "text": "There was no solution, only acceptance.",
@@ -480,9 +573,13 @@
       "translation": {
         "es": "No había soluciones, solo resignación.",
         "en": "",
-        "fr": ""
+        "fr": "Il n’y avait pas de solution, seulement l’acceptation."
       },
-      "source": "Car and Driver, sobre las muertes en las carreras",
+      "source": {
+        "es": "Car and Driver, sobre las muertes en las carreras",
+        "en": "Car and Driver, on deaths in racing",
+        "fr": "Car and Driver, à propos des morts en course"
+      },
       "sourceUrl": "",
       "year": 2011
     }
@@ -491,8 +588,8 @@
     "name": "Max Verstappen",
     "blurb": {
       "es": "Ganó en su debut con Red Bull a los 18 años y en 2023 venció en 19 de 22 carreras. También probó un Ferrari GT3 en Nürburgring bajo el seudónimo de «Franz Hermann» para pasar desapercibido.",
-      "en": "",
-      "fr": ""
+      "en": "He won on his Red Bull debut aged 18 and in 2023 won 19 of 22 races. He also tested a Ferrari GT3 at the Nürburgring under the pseudonym “Franz Hermann” to go unnoticed.",
+      "fr": "Il a gagné dès ses débuts chez Red Bull à 18 ans et, en 2023, s’est imposé dans 19 des 22 courses. Il a aussi testé une Ferrari GT3 au Nürburgring sous le pseudonyme de « Franz Hermann » pour passer inaperçu."
     },
     "quote": {
       "text": "I call that simply fucking lovely.",
@@ -500,9 +597,13 @@
       "translation": {
         "es": "A eso lo llamo jodidamente perfecto.",
         "en": "",
-        "fr": ""
+        "fr": "J’appelle ça tout simplement putain de magnifique."
       },
-      "source": "Radio, GP de Miami",
+      "source": {
+        "es": "Radio, GP de Miami",
+        "en": "Team radio, Miami GP",
+        "fr": "Radio, GP de Miami"
+      },
       "sourceUrl": "",
       "year": 2023
     }
@@ -511,8 +612,8 @@
     "name": "Sebastian Vettel",
     "blurb": {
       "es": "Hizo ganar a Toro Rosso bajo la lluvia de Monza antes de que Red Bull estrenara su palmarés. Fuera del coche, se quedó recogiendo basura en Silverstone y volvió a Suzuka para instalar refugios para abejas.",
-      "en": "",
-      "fr": ""
+      "en": "He gave Toro Rosso a win in the Monza rain before Red Bull had won a race of its own. Away from the car, he stayed behind to pick up litter at Silverstone and returned to Suzuka to install bee hotels.",
+      "fr": "Il a offert la victoire à Toro Rosso sous la pluie de Monza avant même que Red Bull n’ouvre son palmarès. Hors de la voiture, il est resté ramasser les déchets à Silverstone et est retourné à Suzuka installer des hôtels à abeilles."
     },
     "quote": {
       "text": "I’m not James Bond but I can certainly drive faster than him.",
@@ -520,9 +621,13 @@
       "translation": {
         "es": "No soy James Bond, pero desde luego puedo conducir más rápido que él.",
         "en": "",
-        "fr": ""
+        "fr": "Je ne suis pas James Bond, mais je peux certainement conduire plus vite que lui."
       },
-      "source": "Web oficial de Sebastian Vettel, etapa en Aston Martin",
+      "source": {
+        "es": "Web oficial de Sebastian Vettel, etapa en Aston Martin",
+        "en": "Sebastian Vettel’s official website, Aston Martin years",
+        "fr": "Site officiel de Sebastian Vettel, période Aston Martin"
+      },
       "sourceUrl": "",
       "year": null
     }
@@ -531,8 +636,8 @@
     "name": "Mark Webber",
     "blurb": {
       "es": "Celebró en el podio su quinto puesto al debutar con Minardi. Su primera victoria llegó tras 130 Grandes Premios, pese a una sanción; el título mundial lo encontró después en resistencia, con Porsche.",
-      "en": "",
-      "fr": ""
+      "en": "He celebrated his fifth place on the podium on his Minardi debut. His first win came after 130 Grands Prix, despite a penalty; he found his world title later in endurance racing, with Porsche.",
+      "fr": "Il a fêté sur le podium sa cinquième place pour ses débuts chez Minardi. Sa première victoire est arrivée après 130 Grands Prix, malgré une pénalité ; le titre mondial, il l’a trouvé plus tard en endurance, avec Porsche."
     },
     "quote": {
       "text": "Not bad for a number two driver.",
@@ -540,9 +645,13 @@
       "translation": {
         "es": "Nada mal para un segundo piloto.",
         "en": "",
-        "fr": ""
+        "fr": "Pas mal pour un pilote numéro deux."
       },
-      "source": "Radio, GP de Gran Bretaña",
+      "source": {
+        "es": "Radio, GP de Gran Bretaña",
+        "en": "Team radio, British GP",
+        "fr": "Radio, GP de Grande-Bretagne"
+      },
       "sourceUrl": "",
       "year": 2010
     }

@@ -39,7 +39,7 @@
     return ids.map(function (id) { return w.indexOf(id) >= 0; });
   }
   function title(label, titleTxt, lead) { return Card.head(label, titleTxt, lead); }
-  function shortGp(name) { return H2H.gp(name).replace(/^GP de (los |la |las |el )?/, ""); }
+  function shortGp(name) { return H2H.gpShort(name); }
 
   // ---------- Ritmo: Elo curves of everyone ----------
   function ritmoControls() {
@@ -133,18 +133,27 @@
   // Pole conversion rings: the real %, the 🏁 decided by poleConvAdj.
   function drawRings(svg, ids, desk) {
     var W = Math.max(150, svg.parentNode.clientWidth), n = ids.length;
-    var cols = (n > 2 && (W < 240 || W / n / 2 - 18 < 22)) ? 2 : n,   // 2×2 when one row leaves rings too small for their %
+    // One row whenever the % fits inside with its margin (font ≥ 9px, 4px each side) and
+    // the rings keep ≥14px between them (winner's halo included); else 2×2.
+    var longest = Math.max.apply(null, ids.map(function (id) { return H2H.pct(H2H.byId[id].poleConvPct).length; }));
+    var needR = (longest * 0.56 * 9 + 8) / 2 + 2.5;                 // smallest radius for the % (thin 5px track)
+    var rowR = function (cw) { return (cw - 14 - 2.75 - 5) / 2; };  // halo (sw/2 + 2 + its stroke) + 14px + neighbour's track
+    var cols = (n > 2 && rowR(W / n) < needR) ? 2 : n,
         rowsN = Math.ceil(n / cols), cw = W / cols;
-    var rr = Math.max(16, Math.min(rowsN > 1 && desk ? 20 : n <= 2 ? 44 : 34, cw / 2 - 18));  // halo 6 + its stroke + half track 4, and 7 each side: ≥14px between rings
-    var C = 2 * Math.PI * rr, cellH = rr * 2 + 42, sw = rr > 24 ? 8 : rr > 18 ? 6 : 5;
+    var rr = n <= 2 ? Math.max(16, Math.min(44, cw / 2 - 18))
+           : rowsN > 1 ? Math.max(16, Math.min(desk ? 20 : 34, cw / 2 - 18))
+           : Math.min(34, rowR(cw));
+    var sw = n > 2 && rowsN === 1 ? 5 : rr > 24 ? 8 : rr > 18 ? 6 : 5;
+    var row3 = n > 2 && rowsN === 1;              // tight row: the 🏁 goes above the ring, not beside it
+    var top = row3 ? 22 : n > 3 ? 4 : 8, C = 2 * Math.PI * rr, cellH = rr * 2 + 34 + top;   // 4 drivers: tighter rows
     var win = wins(ids, "poleConv");
     svg.innerHTML = "";
     svg.setAttribute("viewBox", "0 0 " + W + " " + rowsN * cellH);
     svg.setAttribute("height", rowsN * cellH);
     ids.forEach(function (id, i) {
       var d = H2H.byId[id], col = lc(i), raw = H2H.SLOT[i];
-      var cx = cw * (i % cols) + cw / 2, cy = Math.floor(i / cols) * cellH + rr + 8, pc = d.poles ? d.polesWon / d.poles : 0;
-      if (win[i]) add(svg, "circle", { cx: r1(cx), cy: r1(cy), r: rr + 6, fill: raw, "fill-opacity": night() ? 0.22 : 0.13, stroke: raw, "stroke-opacity": 0.5, "stroke-width": 1.5 });
+      var cx = cw * (i % cols) + cw / 2, cy = Math.floor(i / cols) * cellH + rr + top, pc = d.poles ? d.polesWon / d.poles : 0;
+      if (win[i]) add(svg, "circle", { cx: r1(cx), cy: r1(cy), r: r1(rr + sw / 2 + 2), fill: raw, "fill-opacity": night() ? 0.22 : 0.13, stroke: raw, "stroke-opacity": 0.5, "stroke-width": 1.5 });
       add(svg, "circle", { cx: r1(cx), cy: r1(cy), r: rr, fill: "none", "stroke-width": sw, class: "ring-track" });
       add(svg, "circle", { cx: r1(cx), cy: r1(cy), r: rr, fill: "none", stroke: col, "stroke-width": sw, "stroke-linecap": "round",
         "stroke-dasharray": r1(pc * C) + " " + r1(C), transform: "rotate(-90 " + r1(cx) + " " + r1(cy) + ")" });
@@ -153,7 +162,9 @@
       add(svg, "text", { x: r1(cx), y: r1(cy + fs * 0.36), "font-size": r1(fs), "text-anchor": "middle", "font-weight": 700, class: "svg-ink" }, lbl);
       add(svg, "text", { x: r1(cx), y: r1(cy + rr + 17), "font-size": 10.5, "text-anchor": "middle", "font-weight": 700, fill: col, class: "sans" }, d.short);
       add(svg, "text", { x: r1(cx), y: r1(cy + rr + 29), "font-size": 9, "text-anchor": "middle", class: "svg-soft" }, t("poles_short", { a: d.polesWon, b: d.poles }));
-      if (win[i]) add(svg, "text", { x: r1(cx + rr * 0.85), y: r1(cy - rr * 0.7), "font-size": rr > 30 ? 17 : 14, "text-anchor": "middle", transform: "rotate(14 " + r1(cx + rr * 0.85) + " " + r1(cy - rr * 0.7) + ")" }, "🏁");
+      // 🏁 just outside the ring's top-right, clear of the ring and of the % inside
+      var fx = row3 ? cx + rr * 0.5 : cx + rr + sw / 2 + 9, fy = row3 ? cy - rr - sw / 2 - 5 : cy - rr * 0.55;
+      if (win[i]) add(svg, "text", { x: r1(fx), y: r1(fy), "font-size": 13, "text-anchor": "middle", transform: "rotate(14 " + r1(fx) + " " + r1(fy) + ")" }, "🏁");
     });
   }
   // Average places gained: a counter of digit tiles.
@@ -161,7 +172,7 @@
     var win = wins(ids, "avgGained");
     return '<div class="counter counter--' + ids.length + '">' + ids.map(function (id, i) {
       var s = H2H.signed(H2H.byId[id].avgGained);
-      return '<div class="count' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '><span class="count__name">' + esc(H2H.byId[id].short) + flag(win[i]) + '</span>' +
+      return '<div class="count' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '><span class="count__name wrap-flag"><span>' + esc(H2H.byId[id].short) + '</span>' + flag(win[i]) + '</span>' +
         '<span class="count__digits">' + s.split("").map(function (ch) {
           return /[0-9+−-]/.test(ch) ? '<span class="digit">' + ch + '</span>' : '<span class="digit-sep">' + ch + '</span>';
         }).join("") + '</span></div>';
@@ -178,7 +189,7 @@
           var a = H2H.age(H2H.byId[id][r[1]]);
           return '<div class="age-cell' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '>' +
             (desk ? "" : '<span class="age-cell__who">' + esc(H2H.byId[id].short) + '</span>') +
-            '<span class="age-cell__val">' + (a == null ? "—" : a + ' <span class="unit">' + t("years_unit") + '</span>') + flag(win[i]) + '</span></div>';
+            '<span class="age-cell__val wrap-flag"><span class="nw">' + (a == null ? "—" : a + ' <span class="unit">' + t("years_unit") + '</span>') + '</span>' + flag(win[i]) + '</span></div>';
         }).join("") + '</div></div>';
     }).join("") + '</div>';
   }
@@ -253,12 +264,22 @@
     });
     add(svg, "line", { x1: 0, x2: W, y1: base, y2: base, class: "grid-line" });
   }
-  function titles(ids) {
+  function titles(ids, compact) {
     var win = wins(ids, "titles");
     return '<div class="titles"><strong class="titles__label">' + t("world_titles") + '</strong><div class="titles__list">' +
       ids.map(function (id, i) {
-        return '<span class="title-pill' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '>' + esc(H2H.byId[id].short) +
-          '<span class="title-pill__n">' + H2H.byId[id].titles + '</span>' + flag(win[i]) + '</span>';
+        var d = H2H.byId[id];
+        // Compact chip (colour dot + number), all in one row; the name goes in title and
+        // aria-label. Used with 3-4 drivers, and on wide screens always (the Palmarés box is
+        // too narrow for two chips with names in one row). Phones, 2 drivers: chips with names.
+        if (ids.length > 2 || compact) {
+          var lbl = d.short + ": " + d.titles + (win[i] ? " · " + t("winner") : "");
+          return '<span class="title-pill title-pill--dot' + (win[i] ? " is-win" : "") + '"' + cvar(i) + ' role="img" title="' + esc(d.short) + '" aria-label="' + esc(lbl) + '">' +
+            '<span class="title-pill__dot" aria-hidden="true"></span><span class="title-pill__n" aria-hidden="true">' + d.titles + '</span>' +
+            (win[i] ? '<span class="stamp" aria-hidden="true">🏁</span>' : "") + '</span>';
+        }
+        return '<span class="title-pill' + (win[i] ? " is-win" : "") + '"' + cvar(i) + '>' + esc(d.short) +
+          '<span class="title-pill__n">' + d.titles + '</span>' + flag(win[i]) + '</span>';
       }).join("") + '</div></div>';
   }
 
@@ -329,7 +350,7 @@
       '<div class="d-box d-tint d-hitos">' + title(t("s_hitos"), t("c_hitos_title")) + hitos(ids, true) + ageGame(ids, true) + '</div>' +
       '<div class="d-box d-clear d-perc">' + title(t("s_percances"), t("c_perc_title"), t("c_perc_lead")) + percances(ids, true) + '</div>' +
       '<div class="d-box d-blur d-pal">' + title(t("s_palmares"), t("c_pal_title"), t("c_pal_lead")) +
-      '<div class="d-pal__chart"><svg class="pal-chart" aria-hidden="true"></svg></div>' + titles(ids) + '</div>' +
+      '<div class="d-pal__chart"><svg class="pal-chart" aria-hidden="true"></svg></div>' + titles(ids, true) + '</div>' +
       '<div class="d-col3"><div class="d-box d-clear d-tra">' + title(t("s_trazados"), t("c_tra_title")) + trazados(ids) +
       Card.bayes("tra", t("bayes_winner"), t("bayes_tra_cmp")) + '</div>' +
       '<div class="cutout"><p>' + t("soon") + '</p></div></div>' +

@@ -56,6 +56,18 @@
       '<p>' + esc(txt) + '</p></div></div>';
   }
 
+  // Translation of the quote: a small outlined tag with the page language ("EN") at the end
+  // of the source line; it opens the same floating pill as bayes().
+  function trPop(text) {
+    return '<span class="bayes bayes--tr" lang="' + H2H.lang() + '">' +
+      '<button type="button" class="bayes__btn" data-act="info" aria-expanded="false" aria-label="' + esc(t("show_tr")) + '">' +
+      '<span class="tr-tag" aria-hidden="true">' + esc(H2H.lang().toUpperCase()) + '</span></button>' +
+      '<span class="pop" role="dialog" aria-label="' + esc(t("tr_head")) + '" hidden>' +
+      '<span class="pop__head"><span>' + esc(t("tr_head")) + '</span>' +
+      '<button type="button" class="pop__x" data-act="close" aria-label="' + esc(t("close")) + '">×</button></span>' +
+      '<span class="pop__txt">' + esc(text) + '</span></span></span>';
+  }
+
   // ---------- Front ----------
   function facts(d, desk) {
     return '<div class="facts">' +
@@ -71,11 +83,18 @@
   function words(d, desk) {
     var tx = d.text || {}, lang = H2H.lang();
     var blurb = tx.blurb && (tx.blurb[lang] || tx.blurb.es);
+    // Quote: always in its original language (q.lang); the source in the page language
+    // (falls back to es), on one line under it. The translation opens in a floating pill
+    // (same as the Bayesian ⓘ), only if the page is in another language and it exists.
     var q = tx.quote || {};
-    var src = [q.source, q.year].filter(Boolean).join(", ");
+    var source = q.source && typeof q.source === "object" ? (q.source[lang] || q.source.es) : q.source;
+    var src = [source, q.year].filter(Boolean).join(", ");
+    var tr = q.lang && q.lang !== lang && q.translation && q.translation[lang];
     var blurbHtml = blurb ? '<p class="body-txt">' + esc(blurb) + '</p>' : '<p class="body-txt pending">' + t("pending_blurb") + '</p>';
     var quoteHtml = q.text
-      ? '<p class="quote">«' + esc(q.text) + '»' + (src ? ' <span class="muted-xs">— ' + (q.sourceUrl ? '<a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(src) + '</a>' : esc(src)) + '</span>' : "") + '</p>'
+      ? '<p class="quote" lang="' + esc(q.lang || "") + '">' + t("q_open") + esc(q.text) + t("q_close") +
+        ((src || tr) ? '<span class="muted-xs quote__src">' + (src ? '<span class="quote__srctxt">— ' + (q.sourceUrl ? '<a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(src) + '</a>' : esc(src)) + '</span>' : "") +
+          (tr ? (src ? '<span class="quote__sep" aria-hidden="true">·</span>' : "") + trPop(tr) : "") + '</span>' : "") + '</p>'
       : '<p class="quote pending">' + t("pending_quote") + '</p>';
     if (desk) return '<span class="eyebrow">' + t("blurb") + '</span>' + blurbHtml + quoteHtml;
     return '<div class="box box--tint"><span class="eyebrow">' + t("blurb") + '</span>' + blurbHtml + '</div>' +
@@ -178,7 +197,11 @@
   function drawRoad(svg, teams) {
     var W = Math.max(200, Math.round(svg.parentNode.clientWidth));
     var maxPer = W > 400 ? 7 : 4, rows = Math.ceil(teams.length / maxPer), per = Math.ceil(teams.length / rows);
-    var side = 26, rowH = W > 400 ? 34 : 44, H = rows * rowH + 6;
+    // Wide box with more teams than fit in a row: one row, labels alternating above and
+    // below the dots (each label then has two spaces of room); lower than a snake.
+    var zig = W > 400 && rows > 1 && teams.length <= 12;
+    if (zig) { rows = 1; per = teams.length; }
+    var side = 26, rowH = W > 400 ? 34 : 44, H = zig ? 50 : rows * rowH + 6;
     var night = document.documentElement.dataset.theme === "dark";
     svg.innerHTML = "";
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
@@ -186,7 +209,7 @@
     var xs = function (i, cnt) { return cnt === 1 ? W / 2 : side + i * (W - 2 * side) / (cnt - 1); };
     var d = "", pts = [];
     for (var r = 0; r < rows; r++) {
-      var items = teams.slice(r * per, r * per + per), cnt = rows > 1 ? per : items.length, y = 16 + r * rowH, ltr = r % 2 === 0;
+      var items = teams.slice(r * per, r * per + per), cnt = rows > 1 ? per : items.length, y = (zig ? 25 : 16) + r * rowH, ltr = r % 2 === 0;
       items.forEach(function (tm, i) { pts.push({ x: ltr ? xs(i, cnt) : W - xs(i, cnt), y: y, tm: tm }); });
       var xa = ltr ? 6 : W - 6, xb = ltr ? W - side + 8 : side - 8;
       d += (r === 0 ? "M" + xa + " " + y : "") + " L" + (r === rows - 1 ? pts[pts.length - 1].x + (ltr ? 22 : -22) : xb) + " " + y;
@@ -198,7 +221,10 @@
     pts.forEach(function (p) {
       add(svg, "circle", { cx: r1(p.x + 1), cy: p.y + 2, r: 7.5, fill: "rgba(0,0,0,0.18)" });
       add(svg, "circle", { cx: r1(p.x), cy: p.y, r: 7, fill: mixWhite(H2H.TEAM_COL[p.tm] || "#8a8a92", 0.12), stroke: "#fff", "stroke-width": 2 });
-      add(svg, "text", { x: r1(p.x), y: p.y + 21, "font-size": 10.5, "text-anchor": "middle", "font-weight": 600, class: "svg-ink" }, p.tm);
+    });
+    pts.forEach(function (p, i) {
+      var up = zig && i % 2 === 1;
+      add(svg, "text", { x: r1(p.x), y: p.y + (up ? -13 : 21), "font-size": 10.5, "text-anchor": "middle", "font-weight": 600, class: "svg-ink" }, p.tm);
     });
   }
 
