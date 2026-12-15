@@ -35,15 +35,15 @@
       "fr": ""
     },
     "quote": {
-      "text": "The engine feels good. Much slower than before.",
+      "text": "The engine feels good. Much slower than before. Amazing!",
       "lang": "en",
       "translation": {
-        "es": "El motor se siente bien. Mucho más lento que antes.",
+        "es": "El motor va bien. Mucho más lento que antes. ¡Increíble!",
         "en": "",
         "fr": ""
       },
       "source": "Radio, GP de España",
-      "sourceUrl": "",
+      "sourceUrl": "https://www.espn.com/f1/story/_/id/21739698/radio-ga-ga-best-radio-rant-2017-f1-season",
       "year": 2017
     }
   },
@@ -155,16 +155,16 @@
       "fr": ""
     },
     "quote": {
-      "text": "When the flag drops, the bullshit stops.",
+      "text": "After two years I talk to the car and the car talks to me.",
       "lang": "en",
       "translation": {
-        "es": "Cuando cae la bandera, se acaban las gilipolleces.",
+        "es": "Después de dos años, yo le hablo al coche y el coche me habla a mí.",
         "en": "",
         "fr": ""
       },
-      "source": "RacingNews365",
-      "sourceUrl": "",
-      "year": 2024
+      "source": "Motor Sport, sobre el Lotus 72",
+      "sourceUrl": "https://www.motorsportmagazine.com/archive/article/december-2022/13/lotus-72-reunion-commemorates-emerson-fittipaldis-1972-f1-title/",
+      "year": 2022
     }
   },
   "lewis-hamilton": {
