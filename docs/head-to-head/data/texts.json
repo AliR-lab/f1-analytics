@@ -1,0 +1,550 @@
+{
+  "_info": {
+    "what": "Textos de cada piloto para Cara a cara. 'blurb' = En pocas palabras (2-3 frases, con un dato curioso comprobado). 'quote' = una frase suya, en su idioma original, comprobada, con fuente y año. Vacío = la página muestra el hueco como pendiente.",
+    "langs": [
+      "es",
+      "en",
+      "fr"
+    ]
+  },
+  "jean-alesi": {
+    "name": "Jean Alesi",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "fernando-alonso": {
+    "name": "Fernando Alonso",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "rubens-barrichello": {
+    "name": "Rubens Barrichello",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "gerhard-berger": {
+    "name": "Gerhard Berger",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "jenson-button": {
+    "name": "Jenson Button",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "jim-clark": {
+    "name": "Jim Clark",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "juan-manuel-fangio": {
+    "name": "Juan Manuel Fangio",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "emerson-fittipaldi": {
+    "name": "Emerson Fittipaldi",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "lewis-hamilton": {
+    "name": "Lewis Hamilton",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "carlos-sainz-jr": {
+    "name": "Carlos Sainz Jr.",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "niki-lauda": {
+    "name": "Niki Lauda",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "charles-leclerc": {
+    "name": "Charles Leclerc",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "nigel-mansell": {
+    "name": "Nigel Mansell",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "lando-norris": {
+    "name": "Lando Norris",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "ronnie-peterson": {
+    "name": "Ronnie Peterson",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "nelson-piquet": {
+    "name": "Nelson Piquet",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "alain-prost": {
+    "name": "Alain Prost",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "kimi-raikkonen": {
+    "name": "Kimi Räikkönen",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "nico-rosberg": {
+    "name": "Nico Rosberg",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "keke-rosberg": {
+    "name": "Keke Rosberg",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "george-russell": {
+    "name": "George Russell",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "michael-schumacher": {
+    "name": "Michael Schumacher",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "ayrton-senna": {
+    "name": "Ayrton Senna",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "jackie-stewart": {
+    "name": "Jackie Stewart",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "max-verstappen": {
+    "name": "Max Verstappen",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "sebastian-vettel": {
+    "name": "Sebastian Vettel",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  },
+  "mark-webber": {
+    "name": "Mark Webber",
+    "blurb": {
+      "es": "",
+      "en": "",
+      "fr": ""
+    },
+    "quote": {
+      "text": "",
+      "lang": "",
+      "translation": {
+        "es": "",
+        "en": "",
+        "fr": ""
+      },
+      "source": "",
+      "sourceUrl": "",
+      "year": null
+    }
+  }
+}
