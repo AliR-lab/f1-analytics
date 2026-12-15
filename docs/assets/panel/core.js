@@ -1,7 +1,7 @@
 /* =====================================================================
    panel/core.js: the panel's engine (docs/index.html).
 
-   - Routes: each section is a state in the URL (#escuderias, #pilotos, #cara-a-cara,
+   - Routes: each section is a state in the URL (#escuderias, #pilotos,
      #cifras), so the Back button works. <html data-view> says which one is open; the
      CSS (panel.css) reads it.
    - Back to the start: the chosen card again, the logo, "Home" (nav.js) or Escape.
@@ -21,8 +21,14 @@
   var nav = window.SiteNav;
 
   // ---------- 1. Routes ----------
-  var ROUTES = { "#escuderias": "teams", "#pilotos": "drivers", "#cara-a-cara": "h2h", "#cifras": "figures" };
-  var HASH = { teams: "#escuderias", drivers: "#pilotos", h2h: "#cara-a-cara", figures: "#cifras" };
+  var ROUTES = { "#escuderias": "teams", "#pilotos": "drivers", "#cifras": "figures" };
+  var HASH = { teams: "#escuderias", drivers: "#pilotos", figures: "#cifras" };
+  // Sections that are their own page: their card links there instead of opening a
+  // state of the panel (and #cara-a-cara, typed or from an old link, goes there too).
+  var PAGES = { h2h: "head-to-head/" };
+  window.addEventListener("hashchange", function () {
+    if (location.hash === "#cara-a-cara") location.replace(PAGES.h2h);
+  });
 
   // ---------- 2. Texts written by this script ----------
   var STR = {
@@ -143,6 +149,7 @@
   function syncLinks() {
     document.querySelectorAll("[data-view] .pcard__go, a.mini[data-view]").forEach(function (link) {
       var owner = link.closest("[data-view]");
+      if (PAGES[owner.dataset.view]) { link.setAttribute("href", PAGES[owner.dataset.view]); return; }
       var here = owner.dataset.view === view;
       var round = link.classList.contains("pcard__go--round");
       if (owner.classList.contains("pcard")) {

@@ -227,7 +227,6 @@
 
   /* "Head to head": a teal-tinted glass. */
   --ds-h2h: linear-gradient(135deg, rgba(124, 196, 200, 0.34), rgba(255, 255, 255, 0.18) 60%);
-  --ds-h2h-panel: linear-gradient(135deg, rgba(124, 196, 200, 0.30), rgba(255, 255, 255, 0.26) 55%, rgba(242, 170, 192, 0.22));
 }
 
 :root[data-theme="dark"] {
@@ -248,7 +247,6 @@
   --ds-data-dots: rgba(255, 255, 255, 0.35);
 
   --ds-h2h: linear-gradient(135deg, rgba(90, 170, 176, 0.28), rgba(40, 40, 48, 0.40) 60%);
-  --ds-h2h-panel: linear-gradient(135deg, rgba(90, 170, 176, 0.26), rgba(34, 34, 42, 0.50) 55%, rgba(230, 150, 175, 0.14));
 }
 
 /* ---------- Accessibility overrides on the tokens ---------- */

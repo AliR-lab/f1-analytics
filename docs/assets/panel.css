@@ -10,7 +10,7 @@
      chosen section opens inside the frame, over the circuit photo.
    - phones: a row of compact cards under the bar, then a frame with the circuit and
      the title; choosing a card turns the frame into that section.
-   The state lives in the URL (#escuderias, #pilotos, #cara-a-cara, #cifras) and in
+   The state lives in the URL (#escuderias, #pilotos, #cifras) and in
    <html data-view="...">, which the CSS below reads.
    ===================================================================== */
 
@@ -294,12 +294,6 @@
 .dash__side { display: flex; align-items: center; gap: 14px; }
 .dash__count { margin: 0; white-space: nowrap; font-family: var(--ds-font-mono); font-size: 12px; line-height: 1.5; text-align: right; color: var(--ds-text-muted); }
 
-.dash--h2h { background: var(--ds-h2h-panel); }
-.dash--h2h { gap: 18px; }
-.h2h__art { width: 260px; height: auto; color: var(--ds-text); }
-.h2h__line { stroke: var(--ds-accent); }
-.dash__title.h2h__soon { margin: 0; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: var(--ds-accent); }
-.dash--h2h .dash__lead { max-width: 460px; font-size: 16px; }
 .dash__lead { max-width: 32em; margin: 0; font-size: 15px; line-height: 1.5; }
 
 /* "Full report →": always visible, always one line. */
@@ -428,10 +422,7 @@
 .pcard--h2h .pcard__text { flex: 1; min-width: 0; }
 .pcard--h2h .eyebrow { font-size: 10px; letter-spacing: 0.1em; white-space: nowrap; }
 /* Eyebrows over the photo or the teal tint: the deeper accent for small text (AA). */
-.home .eyebrow, .pcard--h2h .eyebrow, .dash--h2h .eyebrow, .dash__title.h2h__soon { color: var(--ds-accent-text); }
-/* By day the "Coming soon" panel is a touch more opaque, so its text is not read
-   against the bright photo behind the tint. */
-:root:not([data-theme="dark"]) .dash--h2h { background: var(--ds-h2h-panel), linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)); }
+.home .eyebrow, .pcard--h2h .eyebrow { color: var(--ds-accent-text); }
 .pcard--h2h p:not(.eyebrow) { margin: 3px 0 0; font-size: 13px; line-height: 1.35; }
 
 .pcard--h2h .pcard__go {
@@ -586,7 +577,6 @@
   .dash__title { font-size: 27px; }
   .dash--drivers .dash__title { font-size: 24px; }
 
-  .dash--h2h { align-items: center; justify-content: center; text-align: center; }
 
   /* Short windows (laptops at 720–820px): tighter cards, so the tower keeps its rows. */
   @media (max-height: 820px) {
@@ -703,10 +693,6 @@
   .report-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
   .dash__side .report-btn { align-self: auto; }
 
-  .dash--h2h { align-items: center; gap: 14px; padding: 48px 20px; text-align: center; }
-  .h2h__art { width: 180px; }
-  .dash__title.h2h__soon { font-size: 34px; }
-  .dash--h2h .dash__lead { font-size: 14.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

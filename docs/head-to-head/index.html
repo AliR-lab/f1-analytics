@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- Cara a cara (head to head): the 27 drivers of the study, one card at a time or
+     2-4 side by side.
+
+     Files of this page:
+     - h2h.css          its styles (colours and fonts from ../assets/theme.css)
+     - i18n.js          its texts in ES / EN / FR (same keys)
+     - h2h-data.js      loads and prepares the data; winner rules (🏁, Bayesian …Adj)
+     - h2h-card.js      the card of one driver
+     - h2h-compare.js   the head to head of 2-4 drivers
+     - h2h-app.js       selection, carousel / drawer, which view is shown
+     - img/             built by src/make_head_to_head_images.py
+     Data: data/cards.json, data/texts.json, ../drivers/data/elo_seasons_27.json and
+     ../drivers/data/rankings.json. No number is written by hand in this page. -->
+<html lang="es" data-langs="es,en,fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="doc_title">Cara a cara · Still Point Lab</title>
+  <meta name="description" content="Los 27 pilotos del estudio, ficha a ficha o frente a frente." data-i18n-attr="content:meta_desc">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Still Point Lab">
+  <meta property="og:url" content="https://stillpoint-lab.com/head-to-head/">
+  <meta property="og:title" content="Head to head · Still Point Lab">
+  <meta property="og:image" content="https://stillpoint-lab.com/assets/og/still-point-lab.jpg">
+
+  <script>
+    // Theme before the first paint (same snippet as the other pages).
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    })();
+  </script>
+
+  <link rel="icon" href="../assets/brand/pebble.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/nav.css">
+  <link rel="stylesheet" href="h2h.css">
+</head>
+<body class="is-loading" data-mode="none">
+  <header id="site-nav" class="site-nav"></header>
+
+  <!-- Phones: the chosen drivers, once the carousel has scrolled away -->
+  <div id="compact" class="compact" aria-hidden="true"></div>
+
+  <main class="h2h">
+    <!-- Left column on wide screens; the top of the page on phones -->
+    <div class="h2h-side">
+      <div class="h2h-head">
+        <div class="h2h-head__top">
+          <h1 class="h2h-head__h1" data-i18n="h1">Cara a cara</h1>
+          <span class="chip chip--desk" data-chip></span>
+        </div>
+        <p class="h2h-head__sub" data-i18n="sub">Piloto a piloto, con datos</p>
+        <p class="h2h-head__help" data-i18n="help">Elige uno y mira su ficha, o hasta cuatro para enfrentarlos.</p>
+      </div>
+
+      <!-- Carousel (phones) / drawer of faces (wide screens): alphabetical by surname -->
+      <div class="picker-wrap">
+        <div id="picker" class="picker" role="group" aria-label="Pilotos" data-i18n-attr="aria-label:drivers_list"></div>
+      </div>
+
+      <footer class="h2h-foot">
+        <span data-i18n="foot_data">Datos: F1DB (CC BY 4.0)</span> ·
+        <span data-i18n="foot_note">Proyecto personal, sin relación con la Fórmula 1</span> ·
+        <span data-i18n="foot_art">Ilustraciones: Alicia Reig Santamaría, creadas con IA</span>
+      </footer>
+    </div>
+
+    <!-- Right panel on wide screens -->
+    <section class="h2h-main" aria-live="polite">
+      <div id="selbox" class="selbox"></div>
+      <div id="pick-hint" class="pick-hint" hidden><span class="pick-hint__dot"></span><span data-i18n="pick_rivals">Elige hasta tres rivales</span></div>
+      <div id="stage" class="stage"><p class="loading" data-i18n="loading">Cargando datos…</p></div>
+    </section>
+  </main>
+
+  <script src="../assets/nav.js"></script>
+  <script src="i18n.js"></script>
+  <script src="h2h-data.js"></script>
+  <script src="h2h-card.js"></script>
+  <script src="h2h-compare.js"></script>
+  <script src="h2h-app.js"></script>
+</body>
+</html>

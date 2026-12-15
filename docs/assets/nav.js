@@ -54,12 +54,13 @@
       }
     },
     {
-      id: "h2h", href: "#cara-a-cara",
+      // Its own page (not a state of the panel).
+      id: "h2h", href: "head-to-head/", report: "head-to-head/",
       label: { es: "Cara a cara", en: "Head to head", fr: "Face-à-face" },
       title: {
-        es: "Próximamente: los datos de dos pilotos, uno frente al otro",
-        en: "Coming soon: the data of two drivers, side by side",
-        fr: "Bientôt : les données de deux pilotes, face à face"
+        es: "Los 27 pilotos, ficha a ficha o frente a frente",
+        en: "The 27 drivers, card by card or side by side",
+        fr: "Les 27 pilotes, fiche par fiche ou face à face"
       }
     },
     {

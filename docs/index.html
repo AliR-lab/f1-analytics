@@ -40,7 +40,10 @@
       var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       var root = document.documentElement;
       root.dataset.theme = saved || (prefersDark ? "dark" : "light");
-      var views = { "#escuderias": "teams", "#pilotos": "drivers", "#cara-a-cara": "h2h", "#cifras": "figures" };
+      // "Cara a cara" is now its own page: old #cara-a-cara links go there
+      // (replace, so the Back button does not loop).
+      if (location.hash === "#cara-a-cara") location.replace("head-to-head/");
+      var views = { "#escuderias": "teams", "#pilotos": "drivers", "#cifras": "figures" };
       root.dataset.view = views[location.hash] || "home";
     })();
   </script>
@@ -90,10 +93,10 @@
           <span class="mini__title" data-i18n="drivers_title">Los mejores, a igualdad de coche</span>
           <span class="mini__hook" data-hook="drivers"></span>
         </a></li>
-        <li><a class="mini mini--h2h ds-glass-card" href="#cara-a-cara" data-view="h2h">
+        <li><a class="mini mini--h2h ds-glass-card" href="head-to-head/" data-view="h2h">
           <span class="mini__top"><span class="mini__eyebrow" data-i18n="h2h_eyebrow">CARA A CARA</span><span class="mini__icon" aria-hidden="true">→</span></span>
           <span class="mini__title" data-i18n="m_h2h_title">Uno frente al otro</span>
-          <span class="mini__hook" data-i18n="soon">Próximamente</span>
+          <span class="mini__hook" data-i18n="m_h2h_hook">Ficha a ficha</span>
         </a></li>
         <li><a class="mini mini--data ds-glass-card" href="#cifras" data-view="figures">
           <span class="mini__top"><span class="mini__eyebrow" data-i18n="m_data_eyebrow">EN CIFRAS</span><span class="mini__icon" aria-hidden="true">→</span></span>
@@ -136,18 +139,18 @@
         <p class="pcard__note" data-i18n="tower_note">Posición media en clasificación y carrera.</p>
       </li>
 
-      <!-- Head to head: coming soon (teal-tinted glass). -->
+      <!-- Head to head (teal-tinted glass): its own page, head-to-head/ (core.js PAGES). -->
       <li class="pcard pcard--fit pcard--h2h ds-glass-card" data-view="h2h">
         <svg viewBox="0 0 58 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <g transform="translate(1 6)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
           <g transform="translate(57 6) scale(-1 1)"><path d="M2 20v-6A11 11 0 0 1 13 3h1.5a9 9 0 0 1 9 9v1h-10v4.5h9V20z"/><path d="M4.5 16h6"/></g>
         </svg>
         <div class="pcard__text">
-          <p class="eyebrow"><span data-i18n="h2h_eyebrow">CARA A CARA</span> · <span data-i18n="soon_caps">PRÓXIMAMENTE</span></p>
+          <p class="eyebrow"><span data-i18n="h2h_eyebrow">CARA A CARA</span></p>
           <h2 class="ds-sr-only" data-i18n="h2h_name">Cara a cara</h2>
-          <p data-i18n="h2h_text">Para comparar los datos de dos pilotos, uno frente al otro.</p>
+          <p data-i18n="h2h_text">Los 27 pilotos del estudio, ficha a ficha o hasta cuatro frente a frente.</p>
         </div>
-        <a class="pcard__go pcard__go--round" href="#cara-a-cara">→</a>
+        <a class="pcard__go pcard__go--round" href="head-to-head/">→</a>
       </li>
 
       <!-- The study in figures: split-flap rows from drivers/data/key_figures.json. -->
@@ -222,18 +225,6 @@
         <div class="drv" id="drivers-body"></div>
       </section>
 
-      <!-- Head to head: only "Coming soon" for now (no data, no figures). -->
-      <section class="dash dash--h2h" data-view="h2h" aria-labelledby="h2h-title" hidden>
-        <svg class="h2h__art" viewBox="0 0 52 30" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g transform="translate(2 4)"><path d="M3.5 17v-4A8 8 0 0 1 11.5 5h1a6.5 6.5 0 0 1 6.5 6.5V12h-7v3.2h6.5V17z"/><path d="M5.5 14h4"/></g>
-          <g transform="translate(50 4) scale(-1 1)"><path d="M3.5 17v-4A8 8 0 0 1 11.5 5h1a6.5 6.5 0 0 1 6.5 6.5V12h-7v3.2h6.5V17z"/><path d="M5.5 14h4"/></g>
-          <path class="h2h__line" d="M26 9v14" stroke-dasharray="1.5 2"/>
-        </svg>
-        <p class="eyebrow" data-i18n="h2h_eyebrow">CARA A CARA</p>
-        <h2 class="dash__title h2h__soon" id="h2h-title" tabindex="-1" data-i18n="soon">Próximamente</h2>
-        <p class="dash__lead" data-i18n="h2h_long">Un espacio para comparar los datos de dos pilotos, uno frente al otro.</p>
-      </section>
-
       <section class="dash dash--figures" data-view="figures" aria-labelledby="figures-title" hidden>
         <div class="dash__head">
           <div>
@@ -264,9 +255,7 @@
       drivers_eyebrow: "DRIVERS", drivers_title: "The best, in equal cars",
       drivers_question: "Who is the best once you remove the effect of the car?",
       h2h_eyebrow: "HEAD TO HEAD", h2h_name: "Head to head", m_h2h_title: "Side by side",
-      soon: "Coming soon", soon_caps: "COMING SOON",
-      h2h_text: "To compare the data of two drivers, side by side.",
-      h2h_long: "A space to compare the data of two drivers, side by side.",
+      h2h_text: "The 27 drivers of the study, card by card or up to four side by side.", m_h2h_hook: "Card by card",
       m_data_eyebrow: "IN FIGURES", m_data_title: "What lies behind",
       figures_title: "The study in figures", figures_eyebrow: "THE STUDY IN FIGURES",
       tower_note: "Average position in qualifying and in the race.",
@@ -289,9 +278,7 @@
       drivers_eyebrow: "PILOTES", drivers_title: "Les meilleurs, à voiture égale",
       drivers_question: "Qui est le meilleur une fois l'effet de la voiture retiré ?",
       h2h_eyebrow: "FACE-À-FACE", h2h_name: "Face-à-face", m_h2h_title: "L'un face à l'autre",
-      soon: "Bientôt", soon_caps: "BIENTÔT",
-      h2h_text: "Pour comparer les données de deux pilotes, l'un face à l'autre.",
-      h2h_long: "Un espace pour comparer les données de deux pilotes, l'un face à l'autre.",
+      h2h_text: "Les 27 pilotes de l'étude, fiche par fiche ou jusqu'à quatre face à face.", m_h2h_hook: "Fiche par fiche",
       m_data_eyebrow: "EN CHIFFRES", m_data_title: "Ce qu'il y a derrière",
       figures_title: "L'étude en chiffres", figures_eyebrow: "L'ÉTUDE EN CHIFFRES",
       tower_note: "Position moyenne en qualifications et en course.",
