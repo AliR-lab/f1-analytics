@@ -362,7 +362,18 @@
   // ---------- Render ----------
   function render(root, ids, opts) {
     var desk = !!opts.desk;
+    var oldTabs = root.querySelector(".tabs"), tabsX = oldTabs ? oldTabs.scrollLeft : 0;
     root.innerHTML = desk ? desktop(ids) : mobile(ids);
+    // Phones: the tab bar stays where it was, and moves only as needed to show the chosen tab
+    var tabs = root.querySelector(".tabs"), on = tabs && tabs.querySelector('[aria-selected="true"]');
+    if (tabs) {
+      tabs.scrollLeft = tabsX;
+      if (on) {
+        var l = on.offsetLeft - tabs.offsetLeft, r = l + on.offsetWidth, pad = 16;
+        if (l - pad < tabs.scrollLeft) tabs.scrollLeft = l - pad;
+        else if (r + pad > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = r + pad - tabs.clientWidth;
+      }
+    }
     draw(root, ids, desk);
 
     root.onclick = function (e) {

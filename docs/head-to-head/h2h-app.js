@@ -35,7 +35,7 @@
   var state = { sel: [], flipped: false };
 
   var $ = function (id) { return document.getElementById(id); };
-  var picker = $("picker"), stage = $("stage"), selbox = $("selbox"), hint = $("pick-hint"), compact = $("compact");
+  var picker = $("picker"), stage = $("stage"), selbox = $("selbox"), hint = $("pick-hint");
 
   // ---------- Static texts (data-i18n) ----------
   function translateStatic() {
@@ -108,13 +108,6 @@
     selbox.innerHTML = top + body;
   }
 
-  function renderCompact() {
-    compact.innerHTML = '<span class="chip">' + chipText() + '</span>' + state.sel.map(function (id, k) {
-      var d = H2H.byId[id];
-      return '<span class="compact__who" style="--c:' + slotColor(k) + '">' + Card.img(H2H.face(id), "compact__face") + '<span>' + Card.esc(d.short) + '</span></span>';
-    }).join("");
-  }
-
   // Dashboard: the whole page is zoomed so the 1440×900 canvas fills the window (the
   // panel is centred on it in h2h.css; what is left over shows the helmets background).
   // CSS zoom keeps the text sharp, and the boxes keep their 1440×900 sizes for the charts.
@@ -136,7 +129,6 @@
     document.querySelectorAll("[data-chip]").forEach(function (c) { c.textContent = chipText(); });
     renderPicker();
     renderSelbox();
-    renderCompact();
     hint.hidden = n !== 1;
     if (n === 1) hint.style.setProperty("--c", H2H.byId[state.sel[0]].color);
 
@@ -183,18 +175,6 @@
       render(false);
     }, 200);
   });
-
-  // Phones: a small bar with the chosen drivers once the carousel scrolls away.
-  var ticking = false;
-  window.addEventListener("scroll", function () {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      var show = !wide.matches && state.sel.length > 0 && picker.getBoundingClientRect().bottom < 60;
-      document.body.classList.toggle("show-compact", show);
-      ticking = false;
-    });
-  }, { passive: true });
 
   // ---------- Start ----------
   translateStatic();

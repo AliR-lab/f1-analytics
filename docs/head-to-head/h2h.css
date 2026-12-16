@@ -250,33 +250,6 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 .h2h-foot a { color: inherit; text-decoration-color: var(--ds-accent); }
 .loading, .load-error { margin: 0 20px; font-size: 13px; color: var(--ds-text-muted); }
 
-/* Compact bar (phones, after scrolling past the carousel) */
-.compact {
-  position: fixed;
-  top: calc(var(--bar-h) + 8px);
-  left: 20px;
-  right: 20px;
-  z-index: 900;
-  height: 48px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-  overflow: hidden;
-  background: var(--h-blur);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
-  backdrop-filter: blur(30px) saturate(190%);
-  border: 1px solid var(--h-blur-border);
-  box-shadow: 0 12px 26px -16px rgba(70, 30, 45, 0.45);
-  opacity: 0;
-  transform: translateY(-8px);
-  pointer-events: none;
-  transition: opacity var(--ds-dur-fast), transform var(--ds-dur-fast);
-}
-.show-compact .compact { opacity: 1; transform: none; }
-.compact__who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.compact__face { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px var(--c); }
 
 /* ---------- 4. The card: shared pieces ---------- */
 .stage { order: 4; position: relative; scroll-margin-top: calc(var(--bar-h) + 64px); }
@@ -561,7 +534,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   .bubble__face { width: 44px; height: 44px; }
   .h2h-foot { margin: 14px 6px 0; text-align: left; }
 
-  .selbox, .pick-hint, .compact { display: none !important; }
+  .selbox, .pick-hint { display: none !important; }
   .stage { height: 100%; }
   .stage-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
   .stage-empty strong { font-family: Saira, sans-serif; font-size: 26px; }
@@ -1078,8 +1051,8 @@ p.muted-xs { margin: 0; }
   box-shadow:inset 2px 2px 1px rgba(255,255,255,0.32),inset -2px -2px 3px rgba(255,255,255,0.10),inset 0 0 30px rgba(255,255,255,0.07),0 26px 50px -28px rgba(0,0,0,0.75);
 }
 @media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
-/* navStyle · phones: the compact bar of chosen drivers */
-:root .g-navStyle, :root .compact {
+/* navStyle · phones */
+:root .g-navStyle {
   border-radius:999px;
   background:rgba(250,240,243,0.62);
   backdrop-filter:blur(30px) saturate(190%);
@@ -1087,7 +1060,7 @@ p.muted-xs { margin: 0; }
   border:1px solid rgba(255,255,255,0.85);
   box-shadow:inset 0 1px 0 #fff,0 12px 26px -16px rgba(70,30,45,0.45);
 }
-:root[data-theme="dark"] .g-navStyle, :root[data-theme="dark"] .compact {
+:root[data-theme="dark"] .g-navStyle {
   border-radius:999px;
   background:rgba(47,46,56,0.72);
   backdrop-filter:blur(30px) saturate(170%);
@@ -1553,3 +1526,25 @@ body { background: transparent; }
 .stage svg text[fill]:not([fill="none"]) { paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5px; stroke-linejoin: round; }
 :root[data-theme="dark"] .stage svg text[fill]:not([fill="none"]) { stroke: rgba(0, 0, 0, 0.8); }
 @media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) { .d-rem .count { padding-left: 4px; padding-right: 4px; } .d-rem .counter { column-gap: 3px; } }
+
+/* ============================================================
+   13. PHONE FIXES (phone layout only; the dashboard is not affected)
+   ============================================================ */
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  /* Floating cards (ⓘ) over everything: every box that holds the open one comes forward,
+     so the next glass box (e.g. Trazados after Remontadas) never covers it. */
+  .stage *:has(.pop:not([hidden])) { z-index: 60; }
+  .stage .box:has(.pop:not([hidden])), .stage .d-box:has(.pop:not([hidden])) { position: relative; }
+
+  /* Rank pills: the number on top, the text under it, all on the left, inside the pill */
+  .rank-pill, .rank-wide { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    max-width: 100%; box-sizing: border-box; white-space: normal; border-radius: 10px; text-align: left; }
+  .rank-pill > span { flex-direction: row; flex-wrap: wrap; column-gap: 0.3em; min-width: 0; }
+  .rank-wide span { min-width: 0; }
+
+  /* Night: no glow behind any text; solid colours only */
+  :root[data-theme="dark"] .h2h, :root[data-theme="dark"] .h2h * { text-shadow: none !important; }
+  :root[data-theme="dark"] .stage svg text { stroke: none !important; }
+  /* without the glow, coloured names and values on tinted cells get a touch lighter (>= 4.5:1) */
+  :root[data-theme="dark"] .stage :is(.age-cell__who, .perc-val, .perc-row .who span) { color: color-mix(in oklch, var(--cl) 82%, white); }
+}
