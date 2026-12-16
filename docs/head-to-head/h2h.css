@@ -1563,7 +1563,7 @@ body { background: transparent; }
 
 /* ============================================================
    11. TABLET (html.h2h-tablet, set by h2h-app.js from 1024px wide when the desktop does
-   not fit: window under 1360×780, or the panel would scroll): the desktop boxes in 2
+   not fit: window under 1360×740, or the panel would scroll): the desktop boxes in 2
    columns, natural height, the page scrolls (not the panel). Selector on top, full width.
    ============================================================ */
 @media (min-width: 1024px) {
@@ -1615,4 +1615,25 @@ body { background: transparent; }
   html:not(.h2h-tablet) .cmp-d--4 .d-pal .titles { margin-top: 2px; padding-top: 5px; gap: 3px; }
   html:not(.h2h-tablet) .cmp-d--4 .d-rem__col { gap: 3px; }
   html:not(.h2h-tablet) .cmp-d--4 .perc-table { row-gap: 2px; }
+}
+
+/* Even shorter desktop windows (MacBook 1440×900 with the bookmarks bar: ~1440×775,
+   down to the 740 px threshold): tighter spaces still, never smaller type. */
+@media (min-width: 1200px) and (max-height: 799.98px) {
+  .h2h { top: calc(var(--bar-h) + 4px); bottom: 4px; }
+  .h2h-main { padding-top: 4px; padding-bottom: 4px; }
+  .card-desk { row-gap: 4px; grid-template-rows: minmax(204px, auto) minmax(min-content, 0.92fr) minmax(min-content, 1.08fr); }
+  .sec-info { padding-top: 5px; padding-bottom: 5px; }
+  .cmp-d, .cmp-d--4 { row-gap: 3px; }
+  .cmp-d .d-box { padding-top: 4px; padding-bottom: 4px; gap: 3px; }
+  .card-desk > .box:not(.sec-info) { padding-top: 5px; padding-bottom: 5px; gap: 4px; }
+}
+
+/* Tablet: the source line goes under the boxes, so the driver figure peeking out of the
+   info box never sits on it. */
+@media (min-width: 1024px) {
+  html.h2h-tablet .h2h { display: flex; flex-direction: column; }
+  html.h2h-tablet .h2h-side { display: contents; }
+  html.h2h-tablet .h2h-main { order: 5; }
+  html.h2h-tablet .h2h-foot { order: 9; margin: 16px 6px 0; }
 }

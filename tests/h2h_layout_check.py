@@ -7,7 +7,7 @@ the installed Google Chrome):
     uv run --with playwright python tests/h2h_layout_check.py --quick    # 1 lang, 1 theme
 
 It serves docs/ on a free local port and goes through
-ES/EN/FR x day/night x sizes 390, 1024, 1280x720, 1440x790, 1440x900, 1920x1080:
+ES/EN/FR x day/night x sizes 390, 1024, 1280x720, 1440x760, 1440x900, 1920x1080:
   - the card of each of the 27 drivers (on phones, front and back),
   - head to head of 2, 3 and 4 drivers (long names, Alonso's two-row road;
     on phones, every tab with "¿Cómo se calcula?" open).
@@ -44,8 +44,8 @@ DOCS = ROOT / "docs"
 
 LANGS = {"es": "es-ES", "en": "en-GB", "fr": "fr-FR"}
 THEMES = ["light", "dark"]
-SIZES = [(390, 844), (1024, 768), (1280, 720), (1440, 790), (1440, 900), (1920, 1080)]
-DESK_W, DESK_H = 1360, 780        # same as h2h-app.js: smaller windows get the tablet layout
+SIZES = [(390, 844), (1024, 768), (1280, 720), (1440, 760), (1440, 900), (1920, 1080)]
+DESK_W, DESK_H = 1360, 740        # same as h2h-app.js: smaller windows get the tablet layout
 # (every view, 1 to 4 drivers, must get the desktop at or above it: 4 drivers hide "Próximamente")
 COMBOS = [
     ["rubens-barrichello", "kimi-raikkonen"],

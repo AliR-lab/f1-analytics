@@ -117,7 +117,7 @@
   //     or too short even with the tightened spaces of h2h.css section 12);
   //  2. after drawing, the panel must not scroll; if it does (e.g. 4 drivers in a
   //     ~1440×790 window), that view is drawn again as tablet.
-  var DESK_W = 1360, DESK_H = 780;
+  var DESK_W = 1360, DESK_H = 740;
   function render(animate) {
     var root = document.documentElement, desk = wide.matches;
     root.classList.toggle("h2h-tablet", desk && (window.innerWidth < DESK_W || window.innerHeight < DESK_H));
