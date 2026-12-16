@@ -308,6 +308,9 @@
     /* ---------- Tables ---------- */
     .table-block { margin-top: 22px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--ds-g-edge); border-radius: 12px; background: var(--tint); }
+    /* The robustness table's cells hold absolute .sr-only spans: the wrapper must be their
+       containing block, or they escape its sideways scroll and widen the page on phones. */
+    .table-wrap:has(> table.rob) { position: relative; }
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; line-height: 1.4; }
     .data-table caption { padding: 10px 14px 0; color: var(--ds-text-muted); font-size: 0.8rem; text-align: left; caption-side: bottom; padding-bottom: 10px; }
     .data-table th, .data-table td { padding: 9px 12px; text-align: right; vertical-align: top; }
