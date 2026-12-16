@@ -680,10 +680,11 @@
   .dash__head .eyebrow { font-size: 10.5px; }
   .dash__title { margin-top: 3px; font-size: 23px; }
   .dash--drivers .dash__title { font-size: 21px; }
-  .dash__side { justify-content: space-between; gap: 10px; }
+  /* the report button drops under the count when both do not fit on one line */
+  .dash__side { justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .dash__count { font-size: 10.5px; text-align: left; }
   .report-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
-  .dash__side .report-btn { align-self: auto; }
+  .dash__side .report-btn { align-self: auto; max-width: 100%; }
 
 }
 
@@ -1312,9 +1313,8 @@
   .tms-win__label { font-size: 11.5px; }
   .tms-win__group { flex: 1; justify-content: space-between; }
   .tms .tms-win__opt { height: 32px; padding: 0 8px; font-size: 11.5px; }
-  /* Chips in one row that scrolls sideways (only the row moves). */
-  .tms-chips { flex-wrap: nowrap; margin: 0 -12px; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none; }
-  .tms-chips::-webkit-scrollbar { display: none; }
+  /* Chips in as many rows as they need, all inside the box. */
+  .tms-chips { flex-wrap: wrap; }
   .tms .tms-chip { flex: 0 0 auto; height: 32px; padding: 0 10px; }
   .tms-chart__plot { height: 220px; }
   .tms-info { gap: 8px; font-size: 12.5px; }

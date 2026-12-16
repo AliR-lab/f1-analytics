@@ -41,8 +41,8 @@
        so the page keeps the last word over its content; the "--ds-" tokens and the
        ".site-nav" rules do not collide with the variables below. -->
   <link rel="icon" href="../assets/brand/pebble.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/theme.css">
-  <link rel="stylesheet" href="../assets/nav.css">
+  <link rel="stylesheet" href="../assets/theme.css?v=20261216h">
+  <link rel="stylesheet" href="../assets/nav.css?v=20261216h">
 
   <style>
     /* ---------- Theme colours ----------
@@ -580,6 +580,7 @@
       .threshold { grid-template-columns: 1fr; gap: 8px; }
     }
   </style>
+  <script src="../assets/scale.js?v=20261216h" data-layout="breakpoint"></script>
 </head>
 <body>
   <!-- Coloured blobs behind the glass (theme.css). Decorative. -->
@@ -1269,7 +1270,7 @@ uv sync</code></pre>
   <!-- Shared nav. It must run after the content (to move the [data-nav-slot] "Contents"
        menu into the pill) and before the scripts below (they read window.SiteNav.lang).
        It also owns the light/dark toggle, so this page has no theme code of its own. -->
-  <script src="../assets/nav.js"></script>
+  <script src="../assets/nav.js?v=20261216h"></script>
 
   <script>
     // ---------- Índice desplegable (pantallas estrechas) ----------

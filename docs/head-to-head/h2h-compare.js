@@ -163,7 +163,7 @@
       add(svg, "text", { x: r1(cx), y: r1(cy + rr + 17), "font-size": 10.5, "text-anchor": "middle", "font-weight": 700, fill: col, class: "sans" }, d.short);
       add(svg, "text", { x: r1(cx), y: r1(cy + rr + 29), "font-size": 9, "text-anchor": "middle", class: "svg-soft" }, t("poles_short", { a: d.polesWon, b: d.poles }));
       // 🏁 just outside the ring's top-right, clear of the ring and of the % inside
-      var fx = row3 ? cx + rr * 0.5 : cx + rr + sw / 2 + 9, fy = row3 ? cy - rr - sw / 2 - 5 : cy - rr * 0.55;
+      var fx = row3 ? cx + rr * 0.5 : cx + rr + sw / 2 + 11, fy = row3 ? cy - rr - sw / 2 - 5 : cy - rr * 0.55;
       if (win[i]) add(svg, "text", { x: r1(fx), y: r1(fy), "font-size": 13, "text-anchor": "middle", transform: "rotate(14 " + r1(fx) + " " + r1(fy) + ")" }, "🏁");
     });
   }

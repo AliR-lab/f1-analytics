@@ -7,7 +7,7 @@ the installed Google Chrome):
     uv run --with playwright python tests/h2h_layout_check.py --quick    # 1 lang, 1 theme
 
 It serves docs/ on a free local port and goes through
-ES/EN/FR x day/night x sizes 390x844 and 820x1180 (phone layout), and 1180x820 (iPad
+ES/EN/FR x day/night x sizes 390x844 and 820x1180 (phone layout), and 1000x700, 1180x820 (iPad
 landscape), 1280x720, 1440x775 (MacBook with bookmarks bar), 1920x1080 (dashboard):
   - the card of each of the 27 drivers (on phones, front and back),
   - head to head of 2, 3 and 4 drivers (long names, Alonso's two-row road;
@@ -46,7 +46,7 @@ DOCS = ROOT / "docs"
 
 LANGS = {"es": "es-ES", "en": "en-GB", "fr": "fr-FR"}
 THEMES = ["light", "dark"]
-SIZES = [(390, 844), (820, 1180), (1180, 820), (1280, 720), (1440, 775), (1920, 1080)]
+SIZES = [(390, 844), (820, 1180), (1000, 700), (1180, 820), (1280, 720), (1440, 775), (1920, 1080)]
 CANVAS_W, CANVAS_H, MIN_SCALE = 1440, 900, 0.65   # same as h2h-app.js / h2h.css
 
 

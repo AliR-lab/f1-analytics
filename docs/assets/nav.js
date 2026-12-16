@@ -530,7 +530,9 @@
     });
   });
 
-  var wide = window.matchMedia("(min-width: 1024px)");   // same breakpoint as nav.css
+  // Wide bar or phone bar: the same rule as the page (scale.js, which sets html.site-wide
+  // for nav.css); 1024px if a page does not load scale.js.
+  var wide = window.SiteScale ? window.SiteScale.mq : window.matchMedia("(min-width: 1024px)");
   if (wide.addEventListener) {
     wide.addEventListener("change", function (event) { if (event.matches) setCard(menuCard, false); });
   }

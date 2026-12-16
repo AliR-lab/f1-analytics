@@ -10,19 +10,27 @@
      the sides or above and below shows the page background.
    - Otherwise (phones, iPad in portrait, very small windows): the phone layout, no zoom.
 
-   The CSS uses the same media query (DASHBOARD below), written out in each file.
-   Public: window.SiteScale = { W, H, QUERY, mq, apply(), zoom() }.
+   Pages that are not dashboards (the reports) load it with data-layout="breakpoint":
+   no zoom, and "wide" is simply a window of 1024px or more.
+
+   It sets <html class="site-wide"> when the wide layout is on, before the first paint
+   (this file is in <head>): the site bar (nav.css, nav.js) reads that class, so bar and
+   page always match. The page CSS uses the same media query, written out in each file.
+   Public: window.SiteScale = { W, H, QUERY, dashboard, mq, apply(), zoom() }.
    ===================================================================== */
 (function () {
   "use strict";
 
   var W = 1440, H = 900;
   var QUERY = "(min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px)";
-  var mq = window.matchMedia(QUERY);
+  var me = document.currentScript;
+  var dashboard = !(me && me.dataset.layout === "breakpoint");
+  var mq = window.matchMedia(dashboard ? QUERY : "(min-width: 1024px)");
   var root = document.documentElement;
 
   function apply() {
-    root.style.zoom = mq.matches ? Math.min(window.innerWidth / W, window.innerHeight / H) : "";
+    root.classList.toggle("site-wide", mq.matches);
+    if (dashboard) root.style.zoom = mq.matches ? Math.min(window.innerWidth / W, window.innerHeight / H) : "";
   }
 
   apply();
@@ -30,7 +38,7 @@
   if (mq.addEventListener) mq.addEventListener("change", apply);
 
   window.SiteScale = {
-    W: W, H: H, QUERY: QUERY, mq: mq, apply: apply,
+    W: W, H: H, QUERY: QUERY, dashboard: dashboard, mq: mq, apply: apply,
     // The zoom now (1 without it): window px / zoom = CSS px of the page.
     zoom: function () { return parseFloat(root.style.zoom) || 1; }
   };
