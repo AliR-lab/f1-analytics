@@ -6,7 +6,8 @@
    with their night versions under :root[data-theme="dark"].
    Driver colour: --c (set by the scripts); --cl is the same colour, lighter at night.
    Tints use color-mix(), so no colour is computed in JavaScript.
-   Phones: one column that scrolls. Wide screens (>= 1024px): one screen, no scroll.
+   Phones (and portrait or small windows): one column that scrolls. Landscape windows
+   where the 1440×900 canvas scales to >= 0.65: the dashboard, one screen, no scroll.
    ===================================================================== */
 
 /* ---------- 1. Page tokens ---------- */
@@ -343,15 +344,22 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 /* Quote: the source on one line under it; the translation pill opens over the quote's width */
 .quote { position: relative; }
 .quote__src { margin-top: 3px; white-space: nowrap; }
-.bayes--tr { position: static; display: inline-flex; flex-shrink: 0; }
-.bayes--tr .bayes__btn { font-style: normal; color: var(--cl); }
+.quote .nw { white-space: nowrap; }
+/* The language tag, glued to the quote's last word; it never makes the line taller */
+.tr-btn { display: inline-flex; align-items: center; margin: 0 0 0 5px; padding: 0; border: none; background: none;
+  vertical-align: 0.15em; line-height: 1; height: 14px; color: var(--cl); cursor: pointer; }
 .tr-tag { display: inline-flex; align-items: center; height: 14px; padding: 0 5px; border-radius: 999px; border: 1.2px solid currentColor;
   font-family: "JetBrains Mono", monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
-/* Source line: the text takes what is left (cut only on wide screens), the tag is never pushed out */
-.quote__src { display: flex; align-items: center; gap: 5px; }
+/* Source line, alone under the quote: cut only on wide screens */
+.quote__src { display: flex; align-items: center; }
 .quote__srctxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.bayes--tr .pop { left: 0; right: 0; width: auto; max-width: 340px; transform: none; font-family: "DM Sans", sans-serif; font-weight: 400; font-style: normal; }
-.pop__txt { font-size: 12px; line-height: 1.45; }
+/* The translation pill (h2h-card.js openTr): floating over everything, as wide as its text */
+.tr-pop { position: absolute; z-index: 1000; width: max-content; box-sizing: border-box;
+  padding: 10px 14px 12px; border-radius: 18px; display: flex; flex-direction: column; gap: 4px; text-align: left;
+  background: var(--h-pop); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  box-shadow: 0 18px 40px -14px rgba(40, 10, 40, 0.45); color: var(--ds-text);
+  font-family: "DM Sans", sans-serif; font-weight: 400; font-style: normal; }
+.tr-pop__txt { margin: 0; font-size: 12px; line-height: 1.45; }
 .quote a { color: inherit; }
 
 /* Ritmo */
@@ -505,17 +513,20 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 
 .compare-soon { margin: 0 20px; padding: 14px 16px; border-radius: 22px; font-size: 13px; }
 
-/* ---------- 6. Wide screens: one screen, no scroll ---------- */
-@media (min-width: 1024px) {
-  body { height: 100vh; overflow: hidden; }
+/* ---------- 6. Dashboard (landscape window, scale >= 0.65): a 1440×900 canvas,
+   scaled whole to the window (h2h-app.js), one screen, no scroll ---------- */
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  /* 100% and not 100vh: under the zoom, vh would still count real pixels */
+  html { height: 100%; }
+  body { height: 100%; min-height: 0; overflow: hidden; }
   body::before { background-image: var(--h-bg-desktop); }
 
   .h2h {
-    position: fixed;
-    top: calc(var(--bar-h) + 12px);
-    left: 24px;
-    right: 24px;
-    bottom: 22px;
+    position: fixed;          /* on the 1440×900 canvas, centred; h2h-app.js zooms <html> */
+    top: calc(50% - 450px + var(--bar-h) + 12px);
+    left: calc(50% - 696px);
+    width: 1392px;
+    height: calc(900px - var(--bar-h) - 34px);
     padding: 0;
     display: grid;
     grid-template-columns: 362px minmax(0, 1fr);
@@ -823,7 +834,7 @@ p.muted-xs { margin: 0; }
 }
 
 /* Wide screens: everything at once, one screen */
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .cmp-d {
     height: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: 160px minmax(min-content, 1fr) minmax(min-content, 1fr); gap: 12px;   /* rows never below their content; the panel scrolls */
@@ -1066,7 +1077,7 @@ p.muted-xs { margin: 0; }
   border:1px solid rgba(255,255,255,0.28);
   box-shadow:inset 2px 2px 1px rgba(255,255,255,0.32),inset -2px -2px 3px rgba(255,255,255,0.10),inset 0 0 30px rgba(255,255,255,0.07),0 26px 50px -28px rgba(0,0,0,0.75);
 }
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
 /* navStyle · phones: the compact bar of chosen drivers */
 :root .g-navStyle, :root .compact {
   border-radius:999px;
@@ -1154,7 +1165,7 @@ p.muted-xs { margin: 0; }
 .card-m--front, .selbox, .cmp-panel { position: relative; isolation: isolate; }
 .card-m--front::before, .selbox::before, .cmp-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
 }
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
 /* dPanel · wide: the big right panel */
 :root .g-dPanel, :root .h2h-main {
   border-radius:30px;
@@ -1380,7 +1391,7 @@ p.muted-xs { margin: 0; }
 }
 
 /* Back of the phone card: the mockup's frosted glass (blur 34px), also a host. */
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   :root .card-m--back { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; }
   :root .card-m--back::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
@@ -1448,7 +1459,7 @@ body { background: transparent; }
 :root.has-refraction[data-theme="dark"] .picker .bubble__ball, :root.has-refraction[data-theme="dark"] .seg--color {
   backdrop-filter: url(#h2h-refract-soft) blur(1.5px) saturate(160%) brightness(1.08);
 }
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   :root.has-refraction .card-m--front::before, :root.has-refraction .selbox::before, :root.has-refraction .cmp-panel::before {
     backdrop-filter: url(#h2h-refract) blur(7px) saturate(185%) brightness(1.05) contrast(1.06);
   }
@@ -1463,7 +1474,7 @@ body { background: transparent; }
    (Ritmo's intro text is never cut); the chart keeps at least 90px and pushes
    "Cómo se calcula" down. The panel scrolls inside if the card gets taller.
    ============================================================ */
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .h2h-main { overflow-y: auto; scrollbar-width: thin; }
   /* Same height as the panel; a row never drops below its content (the grid then
      runs past the panel, which scrolls). */
@@ -1477,24 +1488,6 @@ body { background: transparent; }
 .tra-box { gap: 2px; }
 .arrow__sub { margin-top: 2px; }
 
-/* Head to head, Hitos, 1024–1279px: the cells are too narrow beside the row label,
-   so the label goes above them (same font size; the row grows). */
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  .d-hitos .ages-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
-  .d-hitos .ages-cells--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 2×2: "24 años" never fits in a quarter */
-  .d-hitos .age-game__top { flex-wrap: wrap; }   /* the age field drops under the question when needed */
-}
-
-/* Card, 1024–1279px: the text column would be ~100px wide beside the figure and the
-   facts, so it goes under the facts (figure on the left, full height). */
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  .card-desk { grid-template-rows: minmax(228px, auto) minmax(min-content, 0.92fr) minmax(min-content, 1.08fr); }   /* here the info row grows */
-  .sec-info { grid-template-columns: 170px minmax(0, 1fr); row-gap: 12px; align-items: start; }
-  .sec-info .hero-fig { grid-row: 1 / 3; }
-  .sec-info .info-side { grid-column: 2; }
-}
-
-@media (min-width: 1024px) { .bayes--tr .pop { left: 0; right: 0; width: auto; transform: none; } }
 
 /* 🏁 next to a value or a name: it drops to the next line before leaving its cell */
 .wrap-flag { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 0.25em; }
@@ -1503,19 +1496,19 @@ body { background: transparent; }
 .count__name.wrap-flag { justify-content: flex-start; white-space: normal; overflow: visible; }
 .count__name.wrap-flag > span:first-child { white-space: nowrap; }
 /* Card, info row (fixed 228px on wide screens): tighter vertical rhythm, same font sizes */
-@media (min-width: 1200px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .info-side { gap: 5px; }
   .info-side .eyebrow:not(:first-child) { margin-top: 3px; }
 }
 /* The quote's source: one line on wide screens; on phones it wraps rather than being cut */
-@media (max-width: 1023.98px) { .quote__src, .quote__srctxt { white-space: normal; overflow: visible; } .quote__src { flex-wrap: wrap; } }
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) { .quote__src, .quote__srctxt { white-space: normal; overflow: visible; } .quote__src { flex-wrap: wrap; } }
 
 /* Rank pill inside the narrow Remontadas tiles: a bit less padding so it never leaves the tile */
 .tile .rank-pill { padding: 2px 5px 2px 4px; gap: 4px; max-width: 100%; box-sizing: border-box; }
 
 /* Head to head, 3 drivers: the rings column gets a little of the arrows' width so the
    three rings fit in one row (see drawRings) */
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .cmp-d--3 .d-rem__cols { grid-template-columns: minmax(222px, 1.5fr) minmax(206px, 1.4fr) minmax(169px, 1.1fr); gap: 6px; }
   .cmp-d--3 .d-rem__col--sep { padding-left: 8px; }
   .cmp-d--3 .d-rem .arrow { padding-left: 6px; padding-right: 6px; }
@@ -1532,7 +1525,7 @@ body { background: transparent; }
 
 /* Head to head of 4 on wide screens: the same boxes in one screen, by tightening only
    spaces (gaps between boxes, vertical padding, space under titles); fonts unchanged. */
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .cmp-d--4 { row-gap: 8px; }
   .cmp-d--4 .d-box { padding-top: 10px; padding-bottom: 10px; gap: 6px; }
 }
@@ -1559,81 +1552,4 @@ body { background: transparent; }
 /* Same halo for coloured SVG texts (names under the rings, values over the bars) */
 .stage svg text[fill]:not([fill="none"]) { paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5px; stroke-linejoin: round; }
 :root[data-theme="dark"] .stage svg text[fill]:not([fill="none"]) { stroke: rgba(0, 0, 0, 0.8); }
-@media (min-width: 1024px) { .d-rem .count { padding-left: 4px; padding-right: 4px; } .d-rem .counter { column-gap: 3px; } }
-
-/* ============================================================
-   11. TABLET (html.h2h-tablet, set by h2h-app.js from 1024px wide when the desktop does
-   not fit: window under 1360×740, or the panel would scroll): the desktop boxes in 2
-   columns, natural height, the page scrolls (not the panel). Selector on top, full width.
-   ============================================================ */
-@media (min-width: 1024px) {
-  html.h2h-tablet body { height: auto; overflow: visible; }
-  html.h2h-tablet .h2h { position: relative; top: auto; left: auto; right: auto; bottom: auto; display: block;
-    margin: calc(var(--bar-h) + 12px) 24px 22px; }
-  html.h2h-tablet .h2h-side { overflow: visible; }
-  html.h2h-tablet .picker { grid-template-columns: repeat(9, minmax(0, 1fr)); }
-  html.h2h-tablet .h2h-main { margin-top: 18px; overflow: visible; }
-  html.h2h-tablet .stage, html.h2h-tablet .card-desk, html.h2h-tablet .cmp-d { height: auto; min-height: 0; }
-  html.h2h-tablet .stage-empty { padding: 60px 0; }
-
-  html.h2h-tablet .card-desk { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; }
-  html.h2h-tablet .card-desk > * { grid-column: auto !important; grid-row: auto !important; }
-  html.h2h-tablet .card-desk > .sec-info { grid-column: 1 / -1 !important; }
-  html.h2h-tablet .sec-ritmo .elo { flex: 1 0 150px; min-height: 150px; }
-
-  html.h2h-tablet .cmp-d { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; }
-  html.h2h-tablet .cmp-d > * { grid-column: auto !important; grid-row: auto !important; }
-  html.h2h-tablet .cmp-d > .d-row1, html.h2h-tablet .cmp-d > .d-rem { grid-column: 1 / -1 !important; }
-  html.h2h-tablet .d-row1 { min-height: 160px; }
-  html.h2h-tablet .d-pal__chart { min-height: 150px; }
-}
-
-/* ============================================================
-   12. SHORT DESKTOP WINDOWS (Chrome in a normal window, ~1440×790): the same desktop,
-   with only the spaces tightened (outer margins, panel padding, gaps between rows,
-   vertical padding of the boxes). Font sizes never change.
-   ============================================================ */
-@media (min-width: 1200px) and (max-height: 899.98px) {
-  .h2h { top: calc(var(--bar-h) + 6px); bottom: 6px; }
-  .h2h-main { padding-top: 8px; padding-bottom: 8px; }
-  .card-desk { padding-top: 0; row-gap: 5px; grid-template-rows: 214px minmax(min-content, 0.92fr) minmax(min-content, 1.08fr); }
-  .sec-info { padding-top: 8px; padding-bottom: 8px; }
-  .cmp-d { row-gap: 6px; }
-  .card-desk > .box:not(.sec-info), .cmp-d .d-box { padding-top: 7px; padding-bottom: 7px; gap: 5px; }
-  .sec-head { gap: 1px; }
-  .sec-tra { gap: 0; }
-  .sec-tra .rank-wide { margin-top: 2px; }
-  .info-side { gap: 4px; }
-}
-
-/* Head to head of 4 on desktop: no "Próximamente…" box (1-3 drivers keep it); its
-   space goes to the other boxes so the 4 fit in one screen down to ~1440×790. */
-@media (min-width: 1024px) {
-  html:not(.h2h-tablet) .cmp-d--4 .cutout { display: none; }
-  /* the rest comes from spaces only: Palmarés chart and titles, Remontadas columns */
-  html:not(.h2h-tablet) .cmp-d--4 .d-pal__chart { padding-top: 4px; }
-  html:not(.h2h-tablet) .cmp-d--4 .d-pal .titles { margin-top: 2px; padding-top: 5px; gap: 3px; }
-  html:not(.h2h-tablet) .cmp-d--4 .d-rem__col { gap: 3px; }
-  html:not(.h2h-tablet) .cmp-d--4 .perc-table { row-gap: 2px; }
-}
-
-/* Even shorter desktop windows (MacBook 1440×900 with the bookmarks bar: ~1440×775,
-   down to the 740 px threshold): tighter spaces still, never smaller type. */
-@media (min-width: 1200px) and (max-height: 799.98px) {
-  .h2h { top: calc(var(--bar-h) + 4px); bottom: 4px; }
-  .h2h-main { padding-top: 4px; padding-bottom: 4px; }
-  .card-desk { row-gap: 4px; grid-template-rows: minmax(204px, auto) minmax(min-content, 0.92fr) minmax(min-content, 1.08fr); }
-  .sec-info { padding-top: 5px; padding-bottom: 5px; }
-  .cmp-d, .cmp-d--4 { row-gap: 3px; }
-  .cmp-d .d-box { padding-top: 4px; padding-bottom: 4px; gap: 3px; }
-  .card-desk > .box:not(.sec-info) { padding-top: 5px; padding-bottom: 5px; gap: 4px; }
-}
-
-/* Tablet: the source line goes under the boxes, so the driver figure peeking out of the
-   info box never sits on it. */
-@media (min-width: 1024px) {
-  html.h2h-tablet .h2h { display: flex; flex-direction: column; }
-  html.h2h-tablet .h2h-side { display: contents; }
-  html.h2h-tablet .h2h-main { order: 5; }
-  html.h2h-tablet .h2h-foot { order: 9; margin: 16px 6px 0; }
-}
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) { .d-rem .count { padding-left: 4px; padding-right: 4px; } .d-rem .counter { column-gap: 3px; } }

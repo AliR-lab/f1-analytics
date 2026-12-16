@@ -7,7 +7,8 @@ the installed Google Chrome):
     uv run --with playwright python tests/h2h_layout_check.py --quick    # 1 lang, 1 theme
 
 It serves docs/ on a free local port and goes through
-ES/EN/FR x day/night x sizes 390, 1024, 1280x720, 1440x760, 1440x900, 1920x1080:
+ES/EN/FR x day/night x sizes 390x844 and 820x1180 (phone layout), and 1180x820 (iPad
+landscape), 1280x720, 1440x775 (MacBook with bookmarks bar), 1920x1080 (dashboard):
   - the card of each of the 27 drivers (on phones, front and back),
   - head to head of 2, 3 and 4 drivers (long names, Alonso's two-row road;
     on phones, every tab with "¿Cómo se calcula?" open).
@@ -15,11 +16,12 @@ In each view it measures:
   cut      text cut (ellipsis or scrollWidth > clientWidth)
   overlap  two texts / 🏁 / pills / rings drawn over each other
   out      an element that leaves its box, or a box that leaves the panel
-  scroll   the panel or the page scrolls in the desktop layout (any number of drivers),
-           or the page scrolls sideways (tablet and phone may scroll down)
-  layout   a window that should get the desktop layout got the tablet one, or the
-           other way round (desktop falls back to tablet when it does not fit)
-  top      on desktop, the panel's top edge moves between 1, 2, 3 and 4 drivers
+  scroll   in the dashboard: the panel, the left column or the page scrolls, or the
+           scaled canvas does not fit whole in the window (any number of drivers);
+           anywhere: the page scrolls sideways (the phone layout may scroll down)
+  layout   a window that should get the dashboard got the phone layout, or the other
+           way round (dashboard = wider than tall and min(w/1440, h/900) >= 0.65)
+  top      in the dashboard, the panel's top edge moves between 1, 2, 3 and 4 drivers
   es       Spanish text left when the page is in EN or FR
 Problems that differ only in numbers or driver names are grouped: one line per type,
 with how many views have it and one example.
@@ -44,8 +46,12 @@ DOCS = ROOT / "docs"
 
 LANGS = {"es": "es-ES", "en": "en-GB", "fr": "fr-FR"}
 THEMES = ["light", "dark"]
-SIZES = [(390, 844), (1024, 768), (1280, 720), (1440, 760), (1440, 900), (1920, 1080)]
-DESK_W, DESK_H = 1360, 740        # same as h2h-app.js: smaller windows get the tablet layout
+SIZES = [(390, 844), (820, 1180), (1180, 820), (1280, 720), (1440, 775), (1920, 1080)]
+CANVAS_W, CANVAS_H, MIN_SCALE = 1440, 900, 0.65   # same as h2h-app.js / h2h.css
+
+
+def dashboard(w, h):
+    return w > h and min(w / CANVAS_W, h / CANVAS_H) >= MIN_SCALE
 # (every view, 1 to 4 drivers, must get the desktop at or above it: 4 drivers hide "Próximamente")
 COMBOS = [
     ["rubens-barrichello", "kimi-raikkonen"],
@@ -60,7 +66,11 @@ COMBOS = [
 # Runs in the page; returns a list of [kind, signature, detail].
 MEASURE = r"""(opts) => {
   const out = [];
-  const R = e => e.getBoundingClientRect();
+  // Dashboard: h2h-app.js zooms the page; rects are divided by the zoom so every
+  // threshold below is in canvas px (the 1440×900 design), whatever the window.
+  const Z = parseFloat(document.documentElement.style.zoom) || 1;
+  const S = r => ({ left: r.left / Z, right: r.right / Z, top: r.top / Z, bottom: r.bottom / Z, width: r.width / Z, height: r.height / Z });
+  const R = e => S(e.getBoundingClientRect());
   const shown = e => {
     if (!e || !e.getClientRects().length) return false;
     for (let n = e; n && n !== document.documentElement; n = n.parentElement) {
@@ -100,7 +110,7 @@ MEASURE = r"""(opts) => {
     if (!n.textContent.trim() || p.closest('svg') || inPop(p) || !shown(p)) continue;
     const fs = parseFloat(getComputedStyle(p).fontSize);
     const rg = document.createRange(); rg.selectNodeContents(n);
-    [...rg.getClientRects()].forEach(r => {
+    [...rg.getClientRects()].map(S).forEach(r => {
       if (r.width < 1) return;
       const cy = r.top + r.height / 2, h = fs * 0.72;            // ink of caps/digits, not the font's line box
       atoms.push({ e: p, l: r.left + 0.5, r: r.right - 0.5, t: cy - h / 2, b: cy + h / 2, k: 'text' });
@@ -163,10 +173,14 @@ MEASURE = r"""(opts) => {
       if (!shown(b)) return; const r = R(b);
       if (r.left < q.left - 1 || r.right > q.right + 1) out.push(['out', name(b) + ' leaves the panel sideways', '']);
     });
-    // desktop layout: neither the panel nor the page scrolls, whatever the number of drivers;
-    // tablet and phone: the page may scroll down
-    if (opts.fixed && m.scrollHeight > m.clientHeight + 1) out.push(['scroll', 'panel scrolls inside', (m.scrollHeight - m.clientHeight) + 'px']);
-    if (opts.fixed && document.documentElement.scrollHeight > innerHeight + 1) out.push(['scroll', 'page scrolls', (document.documentElement.scrollHeight - innerHeight) + 'px']);
+    // dashboard: nothing scrolls, whatever the number of drivers, and the scaled canvas
+    // (the panel and the left column) fits whole in the window
+    const side = document.querySelector('.h2h-side'), c = document.querySelector('.h2h').getBoundingClientRect();   // window px
+    if (m.scrollHeight > m.clientHeight + 1) out.push(['scroll', 'panel scrolls inside', (m.scrollHeight - m.clientHeight) + 'px']);
+    if (side.scrollHeight > side.clientHeight + 1) out.push(['scroll', 'left column scrolls inside', (side.scrollHeight - side.clientHeight) + 'px']);
+    if (document.documentElement.scrollHeight > innerHeight + 1) out.push(['scroll', 'page scrolls', (document.documentElement.scrollHeight - innerHeight) + 'px']);
+    if (c.left < -1 || c.top < -1 || c.right > innerWidth + 1 || c.bottom > innerHeight + 1)
+      out.push(['scroll', 'canvas does not fit in the window', [c.left, c.top, innerWidth - c.right, innerHeight - c.bottom].map(Math.round).join('/')]);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) out.push(['scroll', 'page scrolls sideways', (document.documentElement.scrollWidth - innerWidth) + 'px']);
 
@@ -242,14 +256,11 @@ def main():
         nonlocal views
         views += 1
         what = "card" if " card " in case else f"h2h of {case.split(' h2h ')[1].split(' ')[0].count(',') + 1}"
-        tablet = pg.evaluate("document.documentElement.classList.contains('h2h-tablet')")
-        opts = dict(opts, fixed=opts["desk"] and not tablet)
-        if opts["desk"]:
-            want_desk = opts["w"] >= DESK_W and opts["h"] >= DESK_H
-            if want_desk == tablet:
-                f = found[("layout", f"{'tablet instead of desktop' if tablet else 'desktop instead of tablet'} ({what}, {opts['w']}x{opts['h']})")]
-                f[0] += 1; f[1] = f[1] or case
-        if opts["fixed"]:                            # the panel's top edge never moves
+        got = pg.evaluate("!!document.documentElement.style.zoom")     # h2h-app.js zooms only the dashboard
+        if got != opts["desk"]:
+            f = found[("layout", f"{'dashboard instead of phone' if got else 'phone instead of dashboard'} ({what}, {opts['w']}x{opts['h']})")]
+            f[0] += 1; f[1] = f[1] or case
+        if opts["desk"]:                            # the panel's top edge never moves
             top = round(pg.evaluate("document.querySelector('.h2h-main').getBoundingClientRect().top"))
             ref = tops.setdefault(case.split(" card ")[0].split(" h2h ")[0], top)
             if abs(top - ref) > 1:
@@ -266,7 +277,7 @@ def main():
         for lang in langs:
             for theme in themes:
                 for w, h in sizes:
-                    desk = w >= 1024
+                    desk = dashboard(w, h)
                     ctx = br.new_context(locale=LANGS[lang], viewport={"width": w, "height": h}, reduced_motion="reduce")
                     ctx.add_init_script(f"localStorage.setItem('lang','{lang}');localStorage.setItem('theme','{theme}')")
                     pg = ctx.new_page(); errs = []

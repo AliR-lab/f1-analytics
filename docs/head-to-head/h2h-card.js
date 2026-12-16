@@ -2,7 +2,7 @@
    h2h-card.js: the card of ONE driver (la ficha).
 
    H2H.Card.render(root, id, opts)
-     opts.desk     true on wide screens (>= 1024px): everything in one grid, no flip
+     opts.desk     true in the dashboard (landscape, canvas scale >= 0.65): one grid, no flip
      opts.flipped  phones: false = front (figure, facts, road, words), true = back
      opts.animate  play the turn animation (on selection and on "Dar la vuelta")
      opts.onFlip   called by the "Dar la vuelta" button
@@ -56,16 +56,12 @@
       '<p>' + esc(txt) + '</p></div></div>';
   }
 
-  // Translation of the quote: a small outlined tag with the page language ("EN") at the end
-  // of the source line; it opens the same floating pill as bayes().
-  function trPop(text) {
-    return '<span class="bayes bayes--tr" lang="' + H2H.lang() + '">' +
-      '<button type="button" class="bayes__btn" data-act="info" aria-expanded="false" aria-label="' + esc(t("show_tr")) + '">' +
-      '<span class="tr-tag" aria-hidden="true">' + esc(H2H.lang().toUpperCase()) + '</span></button>' +
-      '<span class="pop" role="dialog" aria-label="' + esc(t("tr_head")) + '" hidden>' +
-      '<span class="pop__head"><span>' + esc(t("tr_head")) + '</span>' +
-      '<button type="button" class="pop__x" data-act="close" aria-label="' + esc(t("close")) + '">×</button></span>' +
-      '<span class="pop__txt">' + esc(text) + '</span></span></span>';
+  // Translation of the quote: a small outlined tag with the page language ("EN") glued to
+  // the last word of the quote (they never split across lines). It opens one floating
+  // pill, built on <body> by openTr() so no glass box clips it or sits on top of it.
+  function trTag(text) {
+    return '<button type="button" class="tr-btn" data-act="tr" aria-expanded="false" aria-label="' + esc(t("show_tr")) + '"' +
+      ' data-tr="' + esc(text) + '"><span class="tr-tag" aria-hidden="true">' + esc(H2H.lang().toUpperCase()) + '</span></button>';
   }
 
   // ---------- Front ----------
@@ -90,11 +86,16 @@
     var source = q.source && typeof q.source === "object" ? (q.source[lang] || q.source.es) : q.source;
     var src = [source, q.year].filter(Boolean).join(", ");
     var tr = q.lang && q.lang !== lang && q.translation && q.translation[lang];
+    // «…last word» + tag in one unbreakable piece
+    function quoteText(text, tr) {
+      var cut = text.replace(/\s+$/, "").search(/\S+$/);
+      return t("q_open") + esc(text.slice(0, cut)) + '<span class="nw">' + esc(text.slice(cut).trim()) + t("q_close") +
+        (tr ? trTag(tr) : "") + '</span>';
+    }
     var blurbHtml = blurb ? '<p class="body-txt">' + esc(blurb) + '</p>' : '<p class="body-txt pending">' + t("pending_blurb") + '</p>';
     var quoteHtml = q.text
-      ? '<p class="quote" lang="' + esc(q.lang || "") + '">' + t("q_open") + esc(q.text) + t("q_close") +
-        ((src || tr) ? '<span class="muted-xs quote__src">' + (src ? '<span class="quote__srctxt">— ' + (q.sourceUrl ? '<a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(src) + '</a>' : esc(src)) + '</span>' : "") +
-          (tr ? (src ? '<span class="quote__sep" aria-hidden="true">·</span>' : "") + trPop(tr) : "") + '</span>' : "") + '</p>'
+      ? '<p class="quote" lang="' + esc(q.lang || "") + '">' + quoteText(q.text, tr) +
+        (src ? '<span class="muted-xs quote__src"><span class="quote__srctxt">— ' + (q.sourceUrl ? '<a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(src) + '</a>' : esc(src)) + '</span></span>' : "") + '</p>'
       : '<p class="quote pending">' + t("pending_quote") + '</p>';
     if (desk) return '<span class="eyebrow">' + t("blurb") + '</span>' + blurbHtml + quoteHtml;
     return '<div class="box box--tint"><span class="eyebrow">' + t("blurb") + '</span>' + blurbHtml + '</div>' +
@@ -323,6 +324,7 @@
         drawElo(root.querySelector("svg.elo"), d, state.session, desk);
       }
       if (act === "info") togglePop(b.parentNode, b.getAttribute("aria-expanded") !== "true");
+      if (act === "tr") { if (b.getAttribute("aria-expanded") === "true") closeTr(); else openTr(b); }
       if (act === "close") togglePop(b.closest(".bayes"), false);
     };
   }
@@ -337,8 +339,56 @@
     box.querySelector(".pop").hidden = false;
     box.querySelector(".bayes__btn").setAttribute("aria-expanded", "true");
   }
-  document.addEventListener("click", function (e) { if (!e.target.closest(".bayes")) togglePop(null, false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") togglePop(null, false); });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".bayes")) togglePop(null, false);
+    if (!e.target.closest(".tr-pop, .tr-btn")) closeTr();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { togglePop(null, false); closeTr(); } });
+
+  // The translation pill: horizontal, as wide as its text (max 420px; on phones the screen
+  // minus margins), title and × on top, the text under them. It goes under the quote or
+  // above it, where there is room, never over the quote, and it stays inside the window
+  // (in the dashboard, inside the scaled 1440×900 canvas). In the dashboard <html> is
+  // zoomed, so window px are divided by the zoom to get CSS px.
+  var trBtn = null;
+  function closeTr() {
+    var pop = document.querySelector(".tr-pop");
+    if (pop) pop.remove();
+    if (trBtn) { trBtn.setAttribute("aria-expanded", "false"); trBtn = null; }
+  }
+  function openTr(btn) {
+    closeTr();
+    trBtn = btn;
+    var z = parseFloat(document.documentElement.style.zoom) || 1, M = 12, GAP = 8;
+    var cs = getComputedStyle(btn);
+    var pop = document.createElement("div");
+    pop.className = "tr-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", t("tr_head"));
+    pop.setAttribute("lang", H2H.lang());
+    pop.style.setProperty("--c", cs.getPropertyValue("--c"));
+    pop.style.setProperty("--cl", cs.getPropertyValue("--cl"));
+    pop.innerHTML = '<div class="pop__head"><span>' + esc(t("tr_head")) + '</span>' +
+      '<button type="button" class="pop__x" aria-label="' + esc(t("close")) + '">×</button></div>' +
+      '<p class="tr-pop__txt">' + esc(btn.dataset.tr) + '</p>';
+    pop.querySelector(".pop__x").addEventListener("click", closeTr);
+    // bounds in CSS px of the page: the canvas in the dashboard, else the visible window
+    var canvas = document.documentElement.style.zoom ? document.querySelector(".h2h").getBoundingClientRect() : null;
+    var sx = window.scrollX, sy = window.scrollY;
+    var L = (canvas ? canvas.left : 0) / z + sx + M, R = (canvas ? canvas.right : window.innerWidth) / z + sx - M;
+    var T = (canvas ? canvas.top : 0) / z + sy + M, B = (canvas ? canvas.bottom : window.innerHeight) / z + sy - M;
+    pop.style.maxWidth = Math.min(420, R - L) + "px";
+    document.body.appendChild(pop);
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var q = (btn.closest(".quote") || btn).getBoundingClientRect(), b = btn.getBoundingClientRect();
+    var qt = q.top / z + sy, qb = q.bottom / z + sy;
+    var below = B - (qb + GAP), above = (qt - GAP) - T;
+    var top = below >= h || below >= above ? qb + GAP : qt - GAP - h;
+    var left = (b.left + b.right) / 2 / z + sx - w / 2;
+    pop.style.left = Math.round(Math.max(L, Math.min(left, R - w))) + "px";
+    pop.style.top = Math.round(Math.max(T, Math.min(top, B - h))) + "px";
+    btn.setAttribute("aria-expanded", "true");
+  }
 
   H2H.Card = { render: render, togglePop: togglePop, esc: esc, img: img, bayes: bayes, head: head, add: add };
 })();

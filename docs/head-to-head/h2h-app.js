@@ -5,7 +5,8 @@
 
    - The selection lives in the URL (#ayrton-senna,alain-prost): shareable, and
      the Back button works.
-   - Wide screens (>= 1024px, the site's breakpoint): one screen, no scroll.
+   - Landscape windows where a 1440×900 canvas scales to >= 0.65: the dashboard, that
+     canvas zoomed whole to the window, one screen, no scroll. Otherwise the phone layout.
    - Re-renders on language, theme and screen-size changes.
    - Body figures load only for the selected drivers (<img> created on selection).
    ===================================================================== */
@@ -27,7 +28,10 @@
   })();
   var t = function (k, v) { return H2H.t(k, v); };
   var MAX = 4;
-  var wide = window.matchMedia("(min-width: 1024px)");
+  // Same query as the dashboard blocks of h2h.css: wider than tall, and the canvas scale
+  // min(w/1440, h/900) >= 0.65, i.e. at least 936 × 585.
+  var CANVAS_W = 1440, CANVAS_H = 900;
+  var wide = window.matchMedia("(min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px)");
   var state = { sel: [], flipped: false };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -111,23 +115,19 @@
     }).join("");
   }
 
-  // Desktop (one fixed screen) only where it really fits; otherwise the tablet layout
-  // (boxes in 2 columns, page scroll), from 1024px wide. Two checks:
-  //  1. the window is at least DESK_W × DESK_H (below that the desktop boxes are too narrow
-  //     or too short even with the tightened spaces of h2h.css section 12);
-  //  2. after drawing, the panel must not scroll; if it does (e.g. 4 drivers in a
-  //     ~1440×790 window), that view is drawn again as tablet.
-  var DESK_W = 1360, DESK_H = 740;
+  // Dashboard: the whole page is zoomed so the 1440×900 canvas fills the window (the
+  // panel is centred on it in h2h.css; what is left over shows the helmets background).
+  // CSS zoom keeps the text sharp, and the boxes keep their 1440×900 sizes for the charts.
+  function scale() {
+    var root = document.documentElement;
+    root.style.zoom = wide.matches ? Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H) : "";
+  }
   function render(animate) {
-    var root = document.documentElement, desk = wide.matches;
-    root.classList.toggle("h2h-tablet", desk && (window.innerWidth < DESK_W || window.innerHeight < DESK_H));
+    scale();
     draw(animate);
-    if (desk && !root.classList.contains("h2h-tablet")) {
-      var m = document.querySelector(".h2h-main");
-      var over = m ? m.scrollHeight - m.clientHeight : 0;
-      root.dataset.deskOver = over;          // px missing for the desktop (read by tests/h2h_layout_check.py)
-      if (over > 1) { root.classList.add("h2h-tablet"); draw(false); }
-    }
+    var m = document.querySelector(".h2h-main");
+    // px the dashboard panel is missing (read by tests/h2h_layout_check.py)
+    document.documentElement.dataset.deskOver = wide.matches && m ? m.scrollHeight - m.clientHeight : 0;
   }
 
   function draw(animate) {
@@ -170,15 +170,16 @@
   document.addEventListener("sitenav:langchange", function () { translateStatic(); render(false); });
   document.addEventListener("sitenav:themechange", function () { render(false); });
   wide.addEventListener("change", function () { render(false); });
-  // Width always matters (the road and chart sizes); height only on wide screens (it
-  // chooses desktop or tablet). Phones fire resize on scroll too, so not their height.
-  var rt, lastW = window.innerWidth, lastH = window.innerHeight;
+  // Dashboard: only the zoom follows the window (the canvas keeps its size). Phones: the
+  // width changes the road and chart sizes; they fire resize on scroll too, so not the height.
+  var rt, lastW = window.innerWidth;
   window.addEventListener("resize", function () {
+    scale();
     clearTimeout(rt);
     rt = setTimeout(function () {
-      var w = window.innerWidth, h = window.innerHeight;
-      if (w === lastW && (!wide.matches || h === lastH)) return;
-      lastW = w; lastH = h;
+      var w = window.innerWidth;
+      if (wide.matches || w === lastW) return;
+      lastW = w;
       render(false);
     }, 200);
   });
