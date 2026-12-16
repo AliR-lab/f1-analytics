@@ -534,15 +534,15 @@
 @media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   /* The 1440×900 canvas, centred; scale.js zooms the page so it fills the window. 100%
      and not 100vh: under the zoom, vh would still count real pixels. */
-  html, body, body.ds-page { height: 100%; min-height: 0; overflow: hidden; }
-  .panel { position: absolute; left: calc(50% - 720px); top: calc(50% - 450px); width: 1440px; height: 900px; }
+  html, body, body.ds-page { height: var(--site-vh, 100%); min-height: 0; overflow: hidden; }   /* --site-vh: visible height (scale.js) */
+  .panel { position: absolute; left: calc(50% - 720px); top: calc(var(--site-vh, 100%) / 2 - 450px); width: 1440px; height: 900px; }
   :root { --home-col: 360px; }
   /* "See all" sits on the canvas, not on the window's corner */
   /* The colour blobs stay behind the card column of the canvas */
-  .blob--1 { left: calc(50% - 720px - 120px); top: calc(50% - 450px + 60px); }
-  .blob--2 { left: calc(50% - 720px + 120px); top: calc(50% - 450px + 420px); }
-  .blob--3 { left: calc(50% - 720px - 80px); top: calc(50% - 450px + 640px); }
-  :root .tms-sheet { right: calc(50% - 720px + var(--home-gutter) + 28px); bottom: calc(50% - 450px + 48px); max-width: none; height: 440px; }
+  .blob--1 { left: calc(50% - 720px - 120px); top: calc(var(--site-vh, 100%) / 2 - 450px + 60px); }
+  .blob--2 { left: calc(50% - 720px + 120px); top: calc(var(--site-vh, 100%) / 2 - 450px + 420px); }
+  .blob--3 { left: calc(50% - 720px - 80px); top: calc(var(--site-vh, 100%) / 2 - 450px + 640px); }
+  :root .tms-sheet { right: calc(50% - 720px + var(--home-gutter) + 28px); bottom: calc(var(--site-vh, 100%) / 2 - 450px + 48px); max-width: none; height: 440px; }
 
   .cards,
   .frame {
@@ -680,11 +680,12 @@
   .dash__head .eyebrow { font-size: 10.5px; }
   .dash__title { margin-top: 3px; font-size: 23px; }
   .dash--drivers .dash__title { font-size: 21px; }
-  /* the report button drops under the count when both do not fit on one line */
-  .dash__side { justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  /* Teams and Drivers alike: the count, then the report button on its own line, full width */
+  .dash__side { flex-direction: column; align-items: stretch; gap: 10px; }
   .dash__count { font-size: 10.5px; text-align: left; }
   .report-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
-  .dash__side .report-btn { align-self: auto; max-width: 100%; }
+  .dash__side .report-btn { align-self: stretch; width: 100%; max-width: 100%; }
+  .dash__side .report-btn .report-btn__go { margin-left: auto; }   /* icon and words on the left, the arrow on the right */
 
 }
 
@@ -961,8 +962,8 @@
   .report-dock {
     position: fixed;
     top: var(--dock-top, 80px);
-    /* The content's right edge: frame margin 12 + border 1 + section padding 14. */
-    right: 27px;
+    /* Clear of the bar's right end (bar inset 12 + room), floating over the content */
+    right: 34px;
     z-index: 70;
     display: inline-flex;
     align-items: center;
@@ -977,6 +978,10 @@
     text-decoration: none;
     opacity: 0;
     visibility: hidden;
+    /* Floats: a bit more blur than the pill, and a soft shadow under it */
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    backdrop-filter: blur(22px) saturate(190%);
+    box-shadow: var(--ds-elev-0), 0 10px 22px -8px rgba(40, 15, 30, 0.38), 0 3px 8px -2px rgba(40, 15, 30, 0.18);
     /* The move (size and place) is driven by panel/core.js, frame by frame, both
        ways with the same curve and duration (0.3s, --ds-ease); the swap with the
        pill is instant (they are on the same spot at that moment). */
@@ -989,11 +994,14 @@
   .report-dock:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
 }
 
-@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) and (prefers-reduced-motion: reduce) {
-  /* Only a fade. */
-  .report-dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
-  .report-dock.is-on { transition: opacity 0.2s ease, visibility 0s; }
-  .report-dock .report-btn__label, .report-dock .report-btn__go { transition: none; }
+/* Phone layout with reduced motion: only a fade. (Two nested queries: "not" would negate
+   the reduced-motion part too if it were in the same one.) */
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  @media (prefers-reduced-motion: reduce) {
+    .report-dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+    .report-dock.is-on { transition: opacity 0.2s ease, visibility 0s; }
+    .report-dock .report-btn__label, .report-dock .report-btn__go { transition: none; }
+  }
 }
 
 /* ---------- Wide screens: the dashboard fills the frame ---------- */

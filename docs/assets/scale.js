@@ -28,13 +28,31 @@
   var mq = window.matchMedia(dashboard ? QUERY : "(min-width: 1024px)");
   var root = document.documentElement;
 
+  // The height really visible. On iPad and iPhone, innerHeight and 100vh can include the
+  // browser's bars, so the canvas would be cut at the bottom; the visual viewport is what
+  // shows (times its pinch scale, so a pinch-zoom does not shrink the page). On a computer
+  // both are the same.
+  function visibleHeight() {
+    var vv = window.visualViewport;
+    return vv ? Math.min(window.innerHeight, vv.height * (vv.scale || 1)) : window.innerHeight;
+  }
+
+  // Dashboard: zoom = min(width / 1440, visible height / 900), and --site-vh = the visible
+  // height in the page's CSS px (after the zoom), which the CSS uses to centre the canvas
+  // and size <html>/<body> (100% and 100vh may count the hidden bars on iOS).
   function apply() {
     root.classList.toggle("site-wide", mq.matches);
-    if (dashboard) root.style.zoom = mq.matches ? Math.min(window.innerWidth / W, window.innerHeight / H) : "";
+    if (!dashboard) return;
+    if (!mq.matches) { root.style.zoom = ""; root.style.removeProperty("--site-vh"); return; }
+    var h = visibleHeight(), z = Math.min(window.innerWidth / W, h / H);
+    root.style.zoom = z;
+    root.style.setProperty("--site-vh", (h / z) + "px");
   }
 
   apply();
   window.addEventListener("resize", apply);
+  window.addEventListener("orientationchange", apply);   // turning the iPad
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", apply);
   if (mq.addEventListener) mq.addEventListener("change", apply);
 
   window.SiteScale = {

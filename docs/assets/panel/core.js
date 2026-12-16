@@ -623,7 +623,7 @@
     if (!narrowMQ.matches || !("IntersectionObserver" in window)) return;
     var bar = document.querySelector(".site-nav__bar");
     var top = Math.round(bar ? bar.getBoundingClientRect().bottom : 0);
-    html.style.setProperty("--dock-top", (top + 12) + "px");
+    html.style.setProperty("--dock-top", (top + 20) + "px");   // 20px under the bar: it never touches it
     dockIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var pill = e.target.querySelector(".report-btn");

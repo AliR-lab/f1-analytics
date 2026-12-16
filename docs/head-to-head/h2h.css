@@ -489,14 +489,15 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 /* ---------- 6. Dashboard (landscape window, scale >= 0.65): a 1440×900 canvas,
    scaled whole to the window (h2h-app.js), one screen, no scroll ---------- */
 @media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
-  /* 100% and not 100vh: under the zoom, vh would still count real pixels */
-  html { height: 100%; }
-  body { height: 100%; min-height: 0; overflow: hidden; }
+  /* the visible height (scale.js), not 100vh: under the zoom vh counts real pixels, and on
+     iOS it includes the browser's bars */
+  html { height: var(--site-vh, 100%); }
+  body { height: var(--site-vh, 100%); min-height: 0; overflow: hidden; }
   body::before { background-image: var(--h-bg-desktop); }
 
   .h2h {
     position: fixed;          /* on the 1440×900 canvas, centred; h2h-app.js zooms <html> */
-    top: calc(50% - 450px + var(--bar-h) + 12px);
+    top: calc(var(--site-vh, 100%) / 2 - 450px + var(--bar-h) + 12px);   /* --site-vh: visible height (scale.js) */
     left: calc(50% - 696px);
     width: 1392px;
     height: calc(900px - var(--bar-h) - 34px);
@@ -1547,4 +1548,12 @@ body { background: transparent; }
   :root[data-theme="dark"] .stage svg text { stroke: none !important; }
   /* without the glow, coloured names and values on tinted cells get a touch lighter (>= 4.5:1) */
   :root[data-theme="dark"] .stage :is(.age-cell__who, .perc-val, .perc-row .who span) { color: color-mix(in oklch, var(--cl) 82%, white); }
+}
+
+/* Touch screens in the dashboard (iPad landscape): Safari draws the drawer's names a little
+   wider than Chrome, so two neighbours ("K. Rosberg", "N. Rosberg") could touch. Each name
+   keeps at least 3px clear on both sides and, if it does not fit, takes a second line;
+   the font size never changes. Computers (mouse) are not affected. */
+@media (hover: none) and (pointer: coarse) and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  .picker .bubble__name { max-width: calc(100% - 6px); white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; }
 }
