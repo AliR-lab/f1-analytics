@@ -28,10 +28,9 @@
   })();
   var t = function (k, v) { return H2H.t(k, v); };
   var MAX = 4;
-  // Same query as the dashboard blocks of h2h.css: wider than tall, and the canvas scale
-  // min(w/1440, h/900) >= 0.65, i.e. at least 936 × 585.
-  var CANVAS_W = 1440, CANVAS_H = 900;
-  var wide = window.matchMedia("(min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px)");
+  // Dashboard or phone layout, and the zoom of the 1440×900 canvas: ../assets/scale.js
+  // (shared with the home page; same query as the dashboard blocks of h2h.css).
+  var wide = window.SiteScale.mq;
   var state = { sel: [], flipped: false };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -108,15 +107,11 @@
     selbox.innerHTML = top + body;
   }
 
-  // Dashboard: the whole page is zoomed so the 1440×900 canvas fills the window (the
+  // Dashboard: scale.js zooms the whole page so the 1440×900 canvas fills the window (the
   // panel is centred on it in h2h.css; what is left over shows the helmets background).
-  // CSS zoom keeps the text sharp, and the boxes keep their 1440×900 sizes for the charts.
-  function scale() {
-    var root = document.documentElement;
-    root.style.zoom = wide.matches ? Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H) : "";
-  }
+  // The boxes keep their 1440×900 sizes for the charts.
   function render(animate) {
-    scale();
+    window.SiteScale.apply();
     draw(animate);
     var m = document.querySelector(".h2h-main");
     // px the dashboard panel is missing (read by tests/h2h_layout_check.py)
@@ -166,7 +161,6 @@
   // width changes the road and chart sizes; they fire resize on scroll too, so not the height.
   var rt, lastW = window.innerWidth;
   window.addEventListener("resize", function () {
-    scale();
     clearTimeout(rt);
     rt = setTimeout(function () {
       var w = window.innerWidth;

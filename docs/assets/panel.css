@@ -5,9 +5,11 @@
    .t-day / .t-night); the bar comes from nav.css. Measurements from the mockups at
    1440 × 900 (desktop) and 390 × 844 (phone).
 
-   Two layouts, switched at 1024px (the same breakpoint as nav.css):
-   - wide: four cards on the left, the frame on the right, no page scroll. The
-     chosen section opens inside the frame, over the circuit photo.
+   Two layouts, chosen by assets/scale.js (the same as head-to-head/):
+   - dashboard (a landscape window where the 1440×900 canvas scales to >= 0.65): four
+     cards on the left, the frame on the right, no page scroll, designed on that
+     canvas and zoomed whole to the window. The chosen section opens inside the
+     frame, over the circuit photo.
    - phones: a row of compact cards under the bar, then a frame with the circuit and
      the title; choosing a card turns the frame into that section.
    The state lives in the URL (#escuderias, #pilotos, #cifras) and in
@@ -41,8 +43,8 @@
 .ds-page { overflow-x: hidden; }
 
 /* Things only one layout uses. */
-@media (max-width: 1023.98px) { .only-wide { display: none !important; } }
-@media (min-width: 1024px) { .only-narrow { display: none !important; } }
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) { .only-wide { display: none !important; } }
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) { .only-narrow { display: none !important; } }
 
 [data-slot]:empty { display: none; }
 
@@ -529,12 +531,18 @@
 /* =====================================================================
    Wide screens: no page scroll
    ===================================================================== */
-@media (min-width: 1024px) {
-  .panel { position: absolute; left: 0; right: 0; top: 0; height: max(100svh, 700px); }
-
-  /* Tall enough: the page does not scroll. Shorter windows scroll instead of
-     cutting anything off. */
-  @media (min-height: 700px) { html, body { overflow: hidden; } }
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  /* The 1440×900 canvas, centred; scale.js zooms the page so it fills the window. 100%
+     and not 100vh: under the zoom, vh would still count real pixels. */
+  html, body, body.ds-page { height: 100%; min-height: 0; overflow: hidden; }
+  .panel { position: absolute; left: calc(50% - 720px); top: calc(50% - 450px); width: 1440px; height: 900px; }
+  :root { --home-col: 360px; }
+  /* "See all" sits on the canvas, not on the window's corner */
+  /* The colour blobs stay behind the card column of the canvas */
+  .blob--1 { left: calc(50% - 720px - 120px); top: calc(50% - 450px + 60px); }
+  .blob--2 { left: calc(50% - 720px + 120px); top: calc(50% - 450px + 420px); }
+  .blob--3 { left: calc(50% - 720px - 80px); top: calc(50% - 450px + 640px); }
+  :root .tms-sheet { right: calc(50% - 720px + var(--home-gutter) + 28px); bottom: calc(50% - 450px + 48px); max-width: none; height: 440px; }
 
   .cards,
   .frame {
@@ -560,7 +568,7 @@
     width: min(860px, calc(100% - 80px));
   }
 
-  .home__title { font-size: clamp(32px, 2.8vw, 40px); }
+  .home__title { font-size: 40px; }
   .home__lead { font-size: 15.5px; }
 
   .caption { position: absolute; top: 16px; right: 18px; max-width: calc(100% - 36px - var(--switch-room)); }
@@ -578,28 +586,12 @@
   .dash--drivers .dash__title { font-size: 24px; }
 
 
-  /* Short windows (laptops at 720–820px): tighter cards, so the tower keeps its rows. */
-  @media (max-height: 820px) {
-    .cards { gap: 8px; }
-    .pcard { gap: 6px; padding: 11px 16px; }
-    .pcard h2 { font-size: 17px; }
-    .pcard__go { padding: 5px 11px; font-size: 12.5px; }
-    .pcard--h2h { padding: 9px 16px; }
-    .pcard--h2h p:not(.eyebrow) { font-size: 12px; }
-    .pcard--data { gap: 6px; padding: 10px 16px 11px; }
-    .pcard--data h2 { font-size: 16px; }
-    .flaps { gap: 4px; }
-    .flap { height: 20px; font-size: 12.5px; }
-    .flap--d { width: 15px; }
-    .tower li, .tower__tab { height: 23px; }
-    .pcard__note { font-size: 11.5px; }
-  }
 }
 
 /* =====================================================================
    Phones and narrow windows
    ===================================================================== */
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   /* The 9:16 photo, whole, behind the page (the blobs belong to the card column). */
   .photo__layer { --ratio: 9 / 16; }
   .blob { display: none; }
@@ -914,7 +906,7 @@
 
 .drv-slope__hint { margin: 0; font-size: 11px; color: var(--ds-text-muted); }
 /* Wide screens: the pointer and the hover already say the names can be clicked. */
-@media (min-width: 1024px) { .drv-slope__hint { display: none; } }
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) { .drv-slope__hint { display: none; } }
 .drv-slope__info { margin: 0; min-height: 2.8em; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
 
 /* ---------- Rules and limits ---------- */
@@ -932,7 +924,7 @@
 /* Wide screens: a narrower label column (the longest label, "PUNTUACIÓN", still fits)
    and tighter gaps, so the box fits without scrolling in all three languages (French
    at 1440×900 ran 25px over). */
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .drv-rulebox { gap: 7px; padding: 10px 14px; }
   .drv-limits span { line-height: 1.3; }
   .drv-rules > div { grid-template-columns: 74px 1fr; gap: 6px; padding-bottom: 4px; }
@@ -949,7 +941,7 @@
    Scrolling back up unfolds it onto the pill. Wide screens: unchanged. */
 .report-btn__icon, .report-dock { display: none; }
 
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .report-btn,
   .report-dock {
     gap: 8px;
@@ -996,7 +988,7 @@
   .report-dock:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
 }
 
-@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) and (prefers-reduced-motion: reduce) {
   /* Only a fade. */
   .report-dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
   .report-dock.is-on { transition: opacity 0.2s ease, visibility 0s; }
@@ -1004,12 +996,12 @@
 }
 
 /* ---------- Wide screens: the dashboard fills the frame ---------- */
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .dash--drivers .drv { flex: 1; }
 }
 
 /* ---------- Phones: one column ---------- */
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .drv-path { padding: 11px 0 12px; border-radius: 18px; }
   .drv-path__head { flex-direction: column; gap: 3px; padding: 0 12px; }
   .drv-path__lead { font-size: 12px; }
@@ -1137,21 +1129,14 @@
 .fig-src__links a:hover { text-decoration: underline; text-decoration-color: var(--ds-accent); }
 .fig-src__links a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .dash--figures .fig { flex: 1; min-height: 0; }
   .board { flex: 1; min-height: 0; padding: 18px 26px; }
 }
 
-/* Short windows: smaller flaps, so the four rows keep their air. */
-@media (min-width: 1024px) and (max-height: 820px) {
-  .board { padding: 14px 22px; }
-  .board .flap { height: 40px; font-size: 25px; }
-  .board .flap--d { width: 28px; }
-  .board__sub { font-size: 13px; }
-}
 
 /* Phones: each row is the label and the figure on one line, the detail below. */
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .fig { gap: 12px; }
   .board { padding: 8px 14px; border-radius: 20px; }
   .board__head { display: none; }
@@ -1191,10 +1176,6 @@
 .era-list b { font-weight: 600; }
 .era-record { margin: 0; padding-top: 7px; border-top: 1px solid var(--ds-g-edge); font-size: 12.5px; line-height: 1.35; }
 [data-slot="teams"]:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
-@media (min-width: 1024px) and (max-height: 820px) {
-  .era-list { gap: 3px 10px; font-size: 12px; }
-  .era-record { padding-top: 5px; font-size: 12px; }
-}
 
 /* -- The section -- */
 .tms { display: flex; flex-direction: column; gap: 12px; }
@@ -1307,7 +1288,7 @@
 .tms-plist--all .tms-prow { flex-shrink: 0; grid-template-columns: 22px minmax(0, 1fr) 110px 104px; height: 36px; padding: 0 12px; border-radius: 12px; background: var(--ds-g-edge); font-size: 13.5px; }
 .tms-sheet__foot { margin: 0; font-family: var(--ds-font-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--ds-text-muted); }
 
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .dash--teams .tms { flex: 1; min-height: 0; }
   .tms-chart { flex: 1; min-height: 0; }
   .tms-chart__plot { flex: 1; min-height: 150px; }
@@ -1317,19 +1298,8 @@
 }
 /* Short windows: the chart keeps its room; the sentences that repeat what the KPIs,
    the chips and the peak lists already say step aside. */
-@media (min-width: 1024px) and (max-height: 820px) {
-  .tms { gap: 10px; }
-  .tms-chart { gap: 5px; padding: 10px 14px 8px; }
-  .tms-chart__plot { min-height: 100px; }
-  .tms .tms-chip { height: 25px; }
-  .tms-info__desc, .tms-pcard__short, .era-record { display: none; }
-  .tms-kpi { padding: 8px 13px 9px; }
-  .tms-kpi__v { font-size: 25px; }
-  .tms-kpi__l { font-size: 11.5px; }
-  .tms-pcard { gap: 4px; padding: 8px 13px; }
-}
 
-@media (max-width: 1023.98px) {
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .tms-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
   .tms-kpi { padding: 10px 11px; border-radius: 16px; }
   .tms-kpi__tag { font-size: 8.5px; }
@@ -1366,4 +1336,20 @@
   .tms-win { flex-wrap: wrap; row-gap: 4px; }
   .tms-win__group { flex-basis: 100%; gap: 3px; }
   .tms .tms-win__opt { padding: 0 6px; }
+}
+
+/* The study in figures, small card (wide screens): Teams and Engines share the last row,
+   one half each, so the card is only one row taller than with three figures. */
+@media (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  .flaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .flaps li:nth-child(-n+3) { grid-column: 1 / -1; }
+  /* Teams takes the height of its content first; Drivers gets the rest, and its tower
+     already shows as many rows as fit (panel/core.js). */
+  .pcard--grow[data-view="teams"] { flex: 0 1 auto; }
+  /* Spaces only (never the type): on the 1440×900 canvas every card shows all of it,
+     the Drivers tower its five rows, Teams its eras and record, the six figures. */
+  .cards { gap: 6px; }
+  .pcard { gap: 6px; padding-top: 9px; padding-bottom: 9px; }
+  .pcard--h2h { padding-top: 9px; padding-bottom: 9px; }
+  .flaps { row-gap: 4px; }
 }

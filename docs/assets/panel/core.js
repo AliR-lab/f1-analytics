@@ -37,7 +37,7 @@
       close_label: "Cerrar {name} y volver al inicio",
       pending: "Datos pendientes de exportar",
       avg: "posición media", tied: "{names}, empatados en cabeza", leader: "{name}, en cabeza", and: " y ",
-      races: "CARRERAS", duels: "DUELOS", seasons: "TEMPORADAS",
+      races: "CARRERAS", duels: "DUELOS", seasons: "TEMPORADAS", teams: "ESCUDERÍAS", engines: "MOTORES",
       duels_hook: "{n} duelos analizados",
       drivers_count: "{n} pilotos", duels_count: "{n} duelos",
       record: "Récord: {name} ganó el {pct} de las carreras (media de {w} años, {year}).",
@@ -49,7 +49,7 @@
       close_label: "Close {name} and go back to the start",
       pending: "Data not exported yet",
       avg: "average position", tied: "{names}, tied at the top", leader: "{name}, at the top", and: " and ",
-      races: "RACES", duels: "DUELS", seasons: "SEASONS",
+      races: "RACES", duels: "DUELS", seasons: "SEASONS", teams: "TEAMS", engines: "ENGINES",
       duels_hook: "{n} duels analysed",
       drivers_count: "{n} drivers", duels_count: "{n} duels",
       record: "Record: {name} won {pct} of the races ({w}-year average, {year}).",
@@ -61,7 +61,7 @@
       close_label: "Fermer {name} et revenir à l'accueil",
       pending: "Données pas encore exportées",
       avg: "position moyenne", tied: "{names}, à égalité en tête", leader: "{name}, en tête", and: " et ",
-      races: "COURSES", duels: "DUELS", seasons: "SAISONS",
+      races: "COURSES", duels: "DUELS", seasons: "SAISONS", teams: "ÉCURIES", engines: "MOTEURS",
       duels_hook: "{n} duels analysés",
       drivers_count: "{n} pilotes", duels_count: "{n} duels",
       record: "Record : {name} a gagné {pct} des courses (moyenne sur {w} ans, {year}).",
@@ -198,7 +198,7 @@
     if (fromUser && view !== prev) {
       var target = view === "home" ? null : document.querySelector('.dash[data-view="' + view + '"] .dash__title');
       if (target) target.focus({ preventScroll: true });
-      if (!window.matchMedia("(min-width: 1024px)").matches && window.scrollY > 0) window.scrollTo(0, 0);
+      if (!window.SiteScale.mq.matches && window.scrollY > 0) window.scrollTo(0, 0);
     }
 
     viewHooks.forEach(function (fn) { fn(view, prev); });
@@ -229,7 +229,7 @@
     if (event.target.closest && event.target.closest("input, select, textarea")) return;
     var current = document.querySelector('.pcard.is-current .pcard__go');
     goHome();
-    if (current && window.matchMedia("(min-width: 1024px)").matches) current.focus({ preventScroll: true });
+    if (current && window.SiteScale.mq.matches) current.focus({ preventScroll: true });
   });
 
   window.addEventListener("hashchange", function () { render(true); });
@@ -293,12 +293,13 @@
     var card = list.closest(".pcard");
     var rows = list.children;
     for (var i = 0; i < rows.length; i++) rows[i].hidden = false;
-    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    if (!window.SiteScale.mq.matches) return;
     // The last thing in the card (the note) must end above the card's bottom padding.
+    // Layout px (offsets), not window px: under scale.js's zoom both stay in one unit.
     var last = card.lastElementChild;
     function overflows() {
-      var limit = card.getBoundingClientRect().bottom - parseFloat(getComputedStyle(card).paddingBottom);
-      return last.getBoundingClientRect().bottom > limit + 0.5;
+      var limit = card.clientHeight - parseFloat(getComputedStyle(card).paddingBottom);
+      return last.offsetTop + last.offsetHeight > limit + 0.5;
     }
     for (var j = rows.length - 1; j > 0 && overflows(); j--) rows[j].hidden = true;
   }
@@ -319,14 +320,17 @@
       .map(function (r) { return surname(r.name); });
   }
 
-  // -- The study in figures: split-flap rows (key_figures.json).
+  // -- The study in figures: split-flap rows (drivers/data/key_figures.json; teams and
+  //    engines with at least one win from teams/data/key_figures.json, notebook 01).
   function figureRows() {
-    var k = DATA.key;
-    return [
+    var k = DATA.key, tk = DATA.teamsKey;
+    var rows = [
       ["races", k.races_analysed],
       ["duels", k.qualifying_duels + k.race_duels],
       ["seasons", k.seasons]
     ];
+    if (tk) rows.push(["teams", tk.teams_with_wins], ["engines", tk.engines_with_wins]);
+    return rows;
   }
 
   // One figure as split-flap tiles: digits on a flap, separators bare and narrow (a
@@ -519,7 +523,7 @@
   //    starts from wherever the dock is. Reduced motion: only a fade (panel.css).
   var dock = document.querySelector(".report-dock");
   var dockLabel = dock && dock.querySelector(".report-btn__label");
-  var narrowMQ = window.matchMedia("(max-width: 1023.98px)");
+  var narrowMQ = window.matchMedia("not all and " + window.SiteScale.QUERY);   // the phone layout (scale.js)
   var dockIO = null, dockPill = null, docked = false, dockAnim = 0;
   var DOCK_MS = 300;
 

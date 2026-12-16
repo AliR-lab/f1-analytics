@@ -51,9 +51,10 @@
   <link rel="preload" href="assets/fonts/saira-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="assets/theme.css">
-  <link rel="stylesheet" href="assets/nav.css">
-  <link rel="stylesheet" href="assets/panel.css">
+  <link rel="stylesheet" href="assets/theme.css?v=20261216f">
+  <link rel="stylesheet" href="assets/nav.css?v=20261216f">
+  <link rel="stylesheet" href="assets/panel.css?v=20261216f">
+  <script src="assets/scale.js?v=20261216f"></script>
 </head>
 <body class="ds-page">
   <!-- Wide screens: the circuit photo, fixed behind everything (two theme layers), and
@@ -153,7 +154,8 @@
         <a class="pcard__go pcard__go--round" href="head-to-head/">→</a>
       </li>
 
-      <!-- The study in figures: split-flap rows from drivers/data/key_figures.json. -->
+      <!-- The study in figures: split-flap rows from drivers/data/key_figures.json and
+           teams/data/key_figures.json (teams and engines with a win). -->
       <li class="pcard pcard--fit pcard--data ds-glass-card" data-view="figures">
         <div class="pcard__top">
           <h2 data-i18n="figures_title">El estudio en cifras</h2>
@@ -232,7 +234,7 @@
             <h2 class="dash__title" id="figures-title" tabindex="-1" data-i18n="m_data_title">Lo que hay detrás</h2>
           </div>
         </div>
-        <!-- Filled by panel/figures.js from docs/drivers/data/key_figures.json. -->
+        <!-- Filled by panel/figures.js from docs/drivers/data/ and docs/teams/data/key_figures.json. -->
         <div class="fig" id="figures-body"></div>
       </section>
     </div>
@@ -242,7 +244,7 @@
        pill is about to scroll away (panel/core.js gives it the pill's link and label). -->
   <a class="report-dock" href="drivers/report.html" aria-hidden="true" tabindex="-1"><svg class="report-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M8.5 17.5l2.8-3 2.2 1.8 3-4"/></svg><span class="report-btn__label"></span> <span class="report-btn__go" aria-hidden="true">→</span></a>
 
-  <script src="assets/nav.js"></script>
+  <script src="assets/nav.js?v=20261216f"></script>
 
   <script>
     // Translations: Spanish lives in the HTML; nav.js applies these by key.
@@ -368,9 +370,9 @@
       }
     };
   </script>
-  <script src="assets/panel/core.js"></script>
-  <script src="assets/panel/drivers.js"></script>
-  <script src="assets/panel/figures.js"></script>
-  <script src="assets/panel/teams.js"></script>
+  <script src="assets/panel/core.js?v=20261216f"></script>
+  <script src="assets/panel/drivers.js?v=20261216f"></script>
+  <script src="assets/panel/figures.js?v=20261216f"></script>
+  <script src="assets/panel/teams.js?v=20261216f"></script>
 </body>
 </html>
