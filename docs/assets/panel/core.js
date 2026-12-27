@@ -398,6 +398,12 @@
       n.textContent = DATA.key ? " · " + DATA.key.first_year + "–" + DATA.key.last_year : "";
     });
 
+    // The count: under the title on phones, after the eyebrow on wide screens.
+    var line = document.querySelector('[data-count-line="drivers"]');
+    if (line) {
+      line.textContent = DATA.key ? (" · " + s("drivers_count", { n: fmt.num(DATA.key.drivers_qualifying) }) +
+        " · " + s("duels_count", { n: fmt.num(DATA.key.qualifying_duels + DATA.key.race_duels) })).toUpperCase() : "";
+    }
     var count = document.querySelector('[data-count="drivers"]');
     if (count) {
       count.textContent = "";
@@ -641,6 +647,35 @@
   onView(function () { requestAnimationFrame(watchDock); });
   narrowMQ.addEventListener("change", watchDock);
   onLang(function () { if (dockPill) { var p = dockPill; setDock(p, false, false); setDock(p, true, false); } });
+
+  // -- Drivers: the video, in a dialog. It opens playing and closes with ✕, Escape (the
+  //    browser's own; section 5 leaves it to an open dialog) or a click outside. Closed,
+  //    it stops, goes back to the start and the focus returns to the button.
+  var vid = document.querySelector(".vid");
+  var vidBtn = document.querySelector(".video-btn");
+  if (vid && vidBtn && vid.showModal) {
+    var film = vid.querySelector("video"), pressedOutside = false;
+    vidBtn.addEventListener("click", function () {
+      // ✕: at least 44 real px, also when the page is zoomed out (scale.js).
+      vid.style.setProperty("--vid-hit", Math.max(44, Math.ceil(44 / window.SiteScale.zoom())) + "px");
+      vid.showModal();
+      var playing = film.play();
+      if (playing) playing.catch(function () {});   // closed before it could start
+    });
+    // Stopped at once, without waiting for the "close" event (it can come late).
+    var stopFilm = function () { film.pause(); film.currentTime = 0; };
+    var closeVid = function () { stopFilm(); vid.close(); };
+    vid.querySelector(".vid__close").addEventListener("click", closeVid);
+    vid.addEventListener("cancel", function (e) { if (e.target === vid) stopFilm(); });   // Escape
+    // Only a press that starts and ends outside: dragging the video's bar out does not close it.
+    vid.addEventListener("pointerdown", function (e) { pressedOutside = e.target === vid; });
+    vid.addEventListener("click", function (e) { if (e.target === vid && pressedOutside) closeVid(); });
+    vid.addEventListener("close", function () {
+      stopFilm();
+      vidBtn.focus({ preventScroll: true });
+    });
+    onView(function () { if (vid.open) closeVid(); });   // the browser's Back button
+  }
 
   // -- The day/night switch at the start: a second control for the bar's theme
   //    button. Same setting, through nav.js (SiteNav.setTheme: localStorage and the

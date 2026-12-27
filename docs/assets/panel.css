@@ -298,8 +298,12 @@
 
 .dash__lead { max-width: 32em; margin: 0; font-size: 15px; line-height: 1.5; }
 
-/* "Full report →": always visible, always one line. */
-.report-btn {
+/* Drivers, wide screens: the count follows the eyebrow, on the same line. */
+.dash__count-line { white-space: nowrap; color: var(--ds-text-muted); }
+
+/* "Full report →": always visible, always one line. "Watch the video": the same pill. */
+.report-btn,
+.video-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -314,12 +318,15 @@
 }
 
 .ds-page a.report-btn { color: var(--ds-text); text-decoration: none; }
+.video-btn { padding: 0 20px 0 7px; border: 0; color: var(--ds-text); font-family: inherit; cursor: pointer; }
+.video-btn:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
 /* The short label replaces the long one when the long one does not fit on one line
    (panel/core.js adds .is-short). */
 .report-btn__short, .report-btn.is-short .report-btn__long { display: none; }
 .report-btn.is-short .report-btn__short { display: inline; }
 
-.report-btn__go {
+.report-btn__go,
+.video-btn__go {
   display: inline-grid;
   place-items: center;
   width: 32px;
@@ -328,6 +335,8 @@
   background: var(--ds-accent);
   color: var(--ds-on-accent);
 }
+.video-btn__go { order: -1; }   /* wide screens: ▶ before the words */
+.video-btn__go svg { width: 16px; height: 16px; }
 
 /* =====================================================================
    The four cards (wide screens)
@@ -584,6 +593,9 @@
   .dash__head { min-height: 52px; }
   .dash__title { font-size: 27px; }
   .dash--drivers .dash__title { font-size: 24px; }
+  /* Room for the two buttons, so the title stays on one line (French is the longest) */
+  .dash--drivers .dash__head, .dash--drivers .dash__side { gap: 8px; }
+  :root:lang(fr) .video-btn { gap: 8px; padding-right: 16px; }
 
 
 }
@@ -683,8 +695,10 @@
   /* Teams and Drivers alike: the count, then the report button on its own line, full width */
   .dash__side { flex-direction: column; align-items: stretch; gap: 10px; }
   .dash__count { font-size: 10.5px; text-align: left; }
-  .report-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
-  .dash__side .report-btn { align-self: stretch; width: 100%; max-width: 100%; }
+  .report-btn, .video-btn { align-self: flex-start; height: 44px; padding: 0 6px 0 16px; font-size: 14px; }
+  .dash__side .report-btn, .dash__side .video-btn { align-self: stretch; width: 100%; max-width: 100%; }
+  .dash__side .video-btn { order: 1; }   /* under "Full report" */
+  .dash__side .video-btn .video-btn__go { order: 0; margin-left: auto; }
   .dash__side .report-btn .report-btn__go { margin-left: auto; }   /* icon and words on the left, the arrow on the right */
 
 }
@@ -941,10 +955,11 @@
    inside it), which starts on the pill and folds to the right into a 52px glass
    ball, fixed under the bar: the words and the arrow fade, the red icon stays.
    Scrolling back up unfolds it onto the pill. Wide screens: unchanged. */
-.report-btn__icon, .report-dock { display: none; }
+.report-btn__icon, .video-btn__icon, .report-dock { display: none; }
 
 @media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
   .report-btn,
+  .video-btn,
   .report-dock {
     gap: 8px;
     height: 44px;
@@ -956,7 +971,7 @@
     box-shadow: var(--ds-elev-0);
   }
 
-  .report-btn__icon { display: block; flex-shrink: 0; width: 22px; height: 22px; color: var(--ds-accent-text); }
+  .report-btn__icon, .video-btn__icon { display: block; flex-shrink: 0; width: 22px; height: 22px; color: var(--ds-accent-text); }
   .dash__side:has(.report-btn) { min-height: 44px; }
 
   .report-dock {
@@ -1360,4 +1375,43 @@
   .pcard { gap: 6px; padding-top: 9px; padding-bottom: 9px; }
   .pcard--h2h { padding-top: 9px; padding-bottom: 9px; }
   .flaps { row-gap: 4px; }
+}
+
+/* ---------- The Drivers video: a dialog over the page ----------
+   Sizes in the page's CSS px (scale.js zooms them on wide screens). The width also
+   follows the visible height, so the 16:9 video and its title always fit. */
+.vid {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(1000px, calc(100% - 16px), calc((var(--site-vh, 100dvh) - 120px) * 16 / 9));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(var(--site-vh, 100dvh) - 16px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-g-hair);
+  border-radius: 26px;
+  background: var(--ds-g-opaque);
+  -webkit-backdrop-filter: var(--ds-g-blur);
+  backdrop-filter: var(--ds-g-blur);
+  box-shadow: var(--ds-g-shadow);
+  color: var(--ds-text);
+}
+.vid::backdrop { background: rgba(20, 14, 18, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.vid__card { padding: 12px 16px 16px; }
+.vid__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.vid__title { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.2; }
+.vid__time { white-space: nowrap; font-weight: 300; color: var(--ds-text-muted); }
+.vid__close { flex-shrink: 0; width: var(--vid-hit, 44px); height: var(--vid-hit, 44px); padding: 0; border: 1px solid var(--ds-g-hair); border-radius: 50%; background: var(--ds-g-solid); color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+.vid__close:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.vid__video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; }
+
+@media not all and (min-aspect-ratio: 1001/1000) and (min-width: 936px) and (min-height: 585px) {
+  .vid { border-radius: 22px; }
+  .vid__card { padding: 8px 10px 10px; }
+  .vid__top { margin-bottom: 8px; padding-left: 6px; }
+  .vid__title { font-size: 15px; }
+  .vid__video { border-radius: 14px; }
 }
