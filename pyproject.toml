@@ -8,7 +8,9 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "cryptography<49",
     "duckdb>=1.4.5",
+    "fastf1>=3.10.0",
     "matplotlib>=3.9.4",
     "pandas>=2.3.3",
     "plotly>=7.1.0",
